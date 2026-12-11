@@ -98,13 +98,6 @@
         </div>
 
         <div class="cab__seletor"></div>
-
-        <div class="cab__menu-fundo" data-acao="fechar-menu"></div>
-        <nav class="cab__menu" aria-label="Menu de setores">
-          <div class="cab__menu-titulo">${(window.ANTEVE_LAB && window.ANTEVE_LAB.appName) || 'Antevê'}</div>
-          ${setores.map(s => `<a class="cab__menu-link${s.id === paginaAtiva ? ' cab__menu-link--ativo' : ''}" href="${s.href}">${s.label}</a>`).join('')}
-        </nav>
-
         <div class="cab__toast" role="status"></div>
       </header>
     `;
@@ -126,8 +119,7 @@
       const alvo = e.target.closest('[data-acao]');
       if (!alvo) return;
       switch (alvo.dataset.acao) {
-        case 'menu': raiz.classList.add('cab--menu-aberto'); break;
-        case 'fechar-menu': raiz.classList.remove('cab--menu-aberto'); break;
+        case 'menu': window.Menu && window.Menu.abrir(); break;
         case 'anterior': mudarMes(-1); break;
         case 'proximo': mudarMes(1); break;
         case 'seletor': alternarSeletor(); break;
@@ -136,8 +128,12 @@
       }
     });
 
+    document.addEventListener('menu-item-selecionado', (e) => {
+      toast(`${e.detail.id.charAt(0).toUpperCase() + e.detail.id.slice(1)} — em breve`);
+    });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { raiz.classList.remove('cab--menu-aberto'); alternarSeletor(false); }
+      if (e.key === 'Escape') alternarSeletor(false);
     });
 
     atualizarMes();

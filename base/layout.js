@@ -6,6 +6,8 @@
 
 window.ANTEVE_LAB = {
   appName: 'Antevê Lab',
+  version: 'v0.3',
+  updatedAt: '11/12/2026',
   sectors: [
     { id: 'index', label: 'Index', href: 'index.html', status: 'Ativo' }
     // Novos setores serão adicionados aqui conforme formos criando!
@@ -15,7 +17,10 @@ window.ANTEVE_LAB = {
 function renderAppShell(activeId) {
   const { appName } = window.ANTEVE_LAB;
 
-  // Peça separada: pecas/cabecalho/
+  // Peças separadas: pecas/menu/ e pecas/cabecalho/
+  if (window.Menu && typeof window.Menu.iniciar === 'function') {
+    window.Menu.iniciar();
+  }
   if (typeof window.renderCabecalho === 'function') {
     window.renderCabecalho(activeId);
   }
