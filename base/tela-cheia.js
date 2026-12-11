@@ -33,14 +33,9 @@
     el.setAttribute('aria-label', titulo);
     el.innerHTML = `
       <div class="tc__barra">
-        <button type="button" class="tc__btn" data-tc="fechar" aria-label="Fechar">✕</button>
+        <span></span>
         <div class="tc__titulo">${titulo}</div>
-        <div class="tc__acoes">
-          <button type="button" class="tc__btn${id === 'ia' ? ' tc__btn--ativo' : ''}" data-tc="ia" aria-label="Antevê Inteligente">${ICONES.ia}</button>
-          <button type="button" class="tc__btn${id === 'alertas' ? ' tc__btn--ativo' : ''}" data-tc="alertas" aria-label="Alertas financeiros">
-            ${ICONES.sino}<span class="tc__badge" data-badge-alertas>${contagem()}</span>
-          </button>
-        </div>
+        <button type="button" class="tc__btn" data-tc="fechar" aria-label="Fechar">✕</button>
       </div>
       <div class="tc__corpo"></div>`;
     document.body.appendChild(el);
