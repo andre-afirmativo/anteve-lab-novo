@@ -42,16 +42,13 @@
   function atualizarMes() {
     const d = estado.data;
     const nome = raiz.querySelector('.cab__mes-nome');
-    const sub = raiz.querySelector('.cab__mes-ano');
+    nome.classList.toggle('cab__mes-nome--dia', estado.modo === 'dia');
     if (estado.modo === 'dia') {
-      nome.textContent = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`;
-      sub.textContent = `${d.toLocaleDateString('pt-BR', { weekday: 'long' })}, ${d.getFullYear()}`;
+      nome.textContent = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
     } else if (estado.modo === 'mes') {
       nome.textContent = MESES[d.getMonth()];
-      sub.textContent = d.getFullYear();
     } else {
       nome.textContent = d.getFullYear();
-      sub.textContent = 'Ano';
     }
     avisarMudanca();
   }
@@ -83,13 +80,12 @@
           <button class="cab__icon-btn" data-acao="menu" aria-label="Abrir menu">${ICONES.menu}</button>
 
           <div class="cab__mes">
-            <button class="cab__icon-btn" data-acao="anterior" aria-label="Mês anterior">${ICONES.esq}</button>
+            <button class="cab__icon-btn" data-acao="anterior" aria-label="Período anterior">${ICONES.esq}</button>
             <button class="cab__mes-btn" data-acao="seletor" aria-expanded="false" aria-label="Abrir calendário">
               <span class="cab__mes-nome"></span>
-              <span class="cab__mes-ano"></span>
               ${ICONES.baixo}
             </button>
-            <button class="cab__icon-btn" data-acao="proximo" aria-label="Próximo mês">${ICONES.dir}</button>
+            <button class="cab__icon-btn" data-acao="proximo" aria-label="Próximo período">${ICONES.dir}</button>
           </div>
 
           <div class="cab__acoes">

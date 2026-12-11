@@ -48,26 +48,29 @@
   height: 24px;
 }
 
-/* Mês no centro */
+/* Período no centro */
 .cab__mes {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: 2px;
+  min-width: 0;
+  padding-bottom: 12px;
 }
 
 .cab__mes-btn {
+  position: relative;
   border: none;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  padding: var(--space-1) var(--space-3);
+  justify-content: center;
+  padding: 6px var(--space-2);
   border-radius: var(--radius-md);
-  min-width: 150px;
   font-family: inherit;
+  min-width: 0;
 }
 
 .cab__mes-btn:hover,
@@ -80,21 +83,25 @@
   font-size: var(--font-size-xl);
   font-weight: 700;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
-.cab__mes-ano {
-  font-size: var(--font-size-xs);
-  color: var(--cab-text-muted);
+.cab__mes-nome--dia {
+  font-size: clamp(0.85rem, 3.6vw, 1.15rem);
 }
 
 .cab__mes-seta {
-  width: 18px;
-  height: 18px;
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
   transition: transform 0.2s ease;
 }
 
 .cab__mes-btn[aria-expanded="true"] .cab__mes-seta {
-  transform: rotate(180deg);
+  transform: translateX(-50%) rotate(180deg);
 }
 
 .cab__acoes {

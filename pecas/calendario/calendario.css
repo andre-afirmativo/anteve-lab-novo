@@ -59,6 +59,7 @@
   display: grid;
   grid-template-columns: 40px 1fr 40px;
   align-items: center;
+  padding-bottom: 10px;
 }
 
 .cal__seta {
@@ -78,21 +79,30 @@
 .cal__seta:hover { background: var(--color-surface-muted); }
 
 .cal__titulo {
+  position: relative;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: var(--font-size-lg);
   font-weight: 700;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  justify-self: center;
   cursor: pointer;
   border-radius: var(--radius-md);
-  padding: 2px 0;
+  padding: 6px 12px;
+  white-space: nowrap;
 }
 
-.cal__titulo i { display: flex; }
+.cal__titulo i {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+}
 .cal__titulo svg { width: 14px; height: 14px; }
 
 /* Área fixa: não muda de tamanho entre Dia, Mês e Ano */

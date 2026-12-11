@@ -90,7 +90,7 @@
         }).join('');
       } else {
         const base = Math.floor(ano / 12) * 12;
-        titulo.querySelector('span').textContent = `${base} – ${base + 11}`;
+        titulo.querySelector('span').textContent = ano;
         area.className = 'cal__area cal__area--grade';
         area.innerHTML = Array.from({ length: 12 }, (_, i) => base + i).map(a => {
           const ativo = a === st.valor.getFullYear() ? ' cal__item--ativo' : '';
@@ -127,7 +127,7 @@
       const y = st.cursor.getFullYear(), m = st.cursor.getMonth();
       switch (c.dataset.c) {
         case 'fechar': opcoes.onFechar && opcoes.onFechar(); break;
-        case 'subir': st.visao = { dia: 'mes', mes: 'ano', ano: 'dia' }[st.visao]; render(); break; // seta ⌄: dias → meses → anos → dias
+        case 'subir': st.visao = { dia: 'mes', mes: 'ano', ano: st.modo }[st.visao]; render(); break; // seta ⌄: cascata
         case 'ant':
         case 'prox': {
           const s = c.dataset.c === 'ant' ? -1 : 1;
