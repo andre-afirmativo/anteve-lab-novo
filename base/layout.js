@@ -6,8 +6,8 @@
 
 window.ANTEVE_LAB = {
   appName: 'Antevê Lab',
-  version: 'v0.6',
-  previousVersion: 'v0.5',
+  version: 'v0.7',
+  previousVersion: 'v0.6',
   updatedAt: '11/12/2026',
   sectors: [
     { id: 'index', label: 'Meu Mês', href: 'index.html', status: 'Em construção' } // index.html = Meu Mês (tela principal)
