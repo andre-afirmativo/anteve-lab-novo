@@ -6,7 +6,8 @@
 
 window.ANTEVE_LAB = {
   appName: 'Antevê Lab',
-  version: 'v0.3',
+  version: 'v0.4',
+  previousVersion: 'v0.3',
   updatedAt: '11/12/2026',
   sectors: [
     { id: 'index', label: 'Index', href: 'index.html', status: 'Ativo' }
@@ -17,9 +18,12 @@ window.ANTEVE_LAB = {
 function renderAppShell(activeId) {
   const { appName } = window.ANTEVE_LAB;
 
-  // Peças separadas: pecas/menu/ e pecas/cabecalho/
-  if (window.Menu && typeof window.Menu.iniciar === 'function') {
-    window.Menu.iniciar();
+  // Peças separadas: pecas/menu-lateral/, pecas/menu-inferior/ e pecas/cabecalho/
+  if (window.MenuLateral && typeof window.MenuLateral.iniciar === 'function') {
+    window.MenuLateral.iniciar();
+  }
+  if (window.MenuInferior && typeof window.MenuInferior.iniciar === 'function') {
+    window.MenuInferior.iniciar();
   }
   if (typeof window.renderCabecalho === 'function') {
     window.renderCabecalho(activeId);

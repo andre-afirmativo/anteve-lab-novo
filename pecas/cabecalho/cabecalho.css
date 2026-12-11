@@ -241,7 +241,7 @@
 .cab__toast {
   position: fixed;
   left: 50%;
-  bottom: var(--space-6);
+  bottom: 120px;
   transform: translateX(-50%) translateY(20px);
   background: var(--cab-bg);
   color: var(--cab-text);

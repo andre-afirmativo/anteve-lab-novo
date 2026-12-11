@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PEÇA: MENU LATERAL (DRAWER)
+   PEÇA: MENU LATERAL
    Personalização • Segurança • Suporte (Sobre e versão) • Sair
    Dados 100% fictícios.
    ========================================================================== */
@@ -63,7 +63,7 @@
   function iniciar() {
     if (raiz) return;
     const lab = window.ANTEVE_LAB || {};
-    const versao = lab.version || 'v0.3';
+    const versao = lab.version || 'v0.4';
     const atualizada = lab.updatedAt || '11/12/2026';
 
     raiz = document.createElement('div');
@@ -98,7 +98,7 @@
 
           <div class="menu__grupo">
             <div class="menu__grupo-titulo">Suporte</div>
-            ${item('sobre', IC.sobre, 'Sobre e versão', versao)}
+            ${item('sobre', IC.sobre, 'Sobre e versão')}
             ${item('ajuda', IC.ajuda, 'Ajuda')}
           </div>
         </div>
@@ -107,7 +107,8 @@
           <button type="button" class="menu__voltar" data-menu-acao="voltar">${IC.voltar} Voltar ao menu</button>
           <div class="menu__sobre-card">
             <div class="menu__sobre-linha"><span>App</span><span>${lab.appName || 'Antevê Lab'}</span></div>
-            <div class="menu__sobre-linha"><span>Versão</span><span>${versao}</span></div>
+            <div class="menu__sobre-linha"><span>Versão atual</span><span>${versao}</span></div>
+            <div class="menu__sobre-linha"><span>Versão anterior</span><span>${lab.previousVersion || '—'}</span></div>
             <div class="menu__sobre-linha"><span>Atualização</span><span>${atualizada}</span></div>
             <div class="menu__sobre-linha"><span>Ambiente</span><span>Dados fictícios</span></div>
           </div>
@@ -158,5 +159,5 @@
     });
   }
 
-  window.Menu = { iniciar, abrir, fechar };
+  window.MenuLateral = { iniciar, abrir, fechar };
 })();

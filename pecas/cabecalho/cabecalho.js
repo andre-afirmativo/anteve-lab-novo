@@ -119,7 +119,7 @@
       const alvo = e.target.closest('[data-acao]');
       if (!alvo) return;
       switch (alvo.dataset.acao) {
-        case 'menu': window.Menu && window.Menu.abrir(); break;
+        case 'menu': window.MenuLateral && window.MenuLateral.abrir(); break;
         case 'anterior': mudarMes(-1); break;
         case 'proximo': mudarMes(1); break;
         case 'seletor': alternarSeletor(); break;
@@ -130,6 +130,14 @@
 
     document.addEventListener('menu-item-selecionado', (e) => {
       toast(`${e.detail.id.charAt(0).toUpperCase() + e.detail.id.slice(1)} — em breve`);
+    });
+
+    const NOMES = { entrada: 'Entrada', saida: 'Saída', diarios: 'Diários', cartao: 'Cartão', economia: 'Economia', ia: 'Antevê Inteligente' };
+    document.addEventListener('lancamento-escolhido', (e) => {
+      toast(`${NOMES[e.detail.tipo] || e.detail.tipo} — em breve`);
+    });
+    document.addEventListener('menu-inferior-selecionado', (e) => {
+      toast(`${e.detail.id} — em breve`);
     });
 
     document.addEventListener('keydown', (e) => {

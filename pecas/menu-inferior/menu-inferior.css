@@ -1,0 +1,91 @@
+/* ==========================================================================
+   PEÇA: MENU INFERIOR
+   Barra fixa com recorte arredondado em volta do botão circular +.
+   ========================================================================== */
+
+.mi {
+  --mi-altura: 68px;
+  --mi-botao: 64px;
+  --mi-recorte: 40px; /* raio do recorte (botão + folga) */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  height: calc(var(--mi-altura) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+/* Barra com o "corte" circular no centro */
+.mi__barra {
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  -webkit-mask: radial-gradient(circle var(--mi-recorte) at 50% 0, transparent calc(var(--mi-recorte) - 0.5px), #000 var(--mi-recorte));
+  mask: radial-gradient(circle var(--mi-recorte) at 50% 0, transparent calc(var(--mi-recorte) - 0.5px), #000 var(--mi-recorte));
+  box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+  pointer-events: auto;
+}
+
+.mi__itens {
+  position: relative;
+  height: var(--mi-altura);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr calc(var(--mi-recorte) * 2) 1fr 1fr;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.mi__item {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: var(--space-2) 0;
+  white-space: nowrap;
+}
+
+.mi__item svg { width: 24px; height: 24px; }
+
+.mi__item--ativo {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.mi__mais {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: var(--mi-botao);
+  height: var(--mi-botao);
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--color-text);
+  color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  pointer-events: auto;
+  transition: transform 0.2s ease;
+}
+
+.mi__mais svg { width: 30px; height: 30px; transition: transform 0.2s ease; }
+.mi__mais:active { transform: translate(-50%, -50%) scale(0.96); }
+.mi__mais[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+/* Espaço para o conteúdo não ficar atrás da barra */
+body.tem-menu-inferior { padding-bottom: calc(68px + 40px); }
+body.tem-menu-inferior .app-footer { margin-bottom: 0; }
