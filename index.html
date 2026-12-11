@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antevê Lab — Index</title>
+  <link rel="stylesheet" href="base/theme.css" />
+  <link rel="stylesheet" href="base/components.css" />
+</head>
+<body>
+  <!-- Cabeçalho Mestre (vem de base/layout.js) -->
+  <div id="app-header"></div>
+
+  <!-- Conteúdo da Index -->
+  <main class="app-main">
+    <section class="page-hero">
+      <span class="badge badge--primary">Base Inicial • v1</span>
+      <h1 class="page-hero__title mt-4">Laboratório da Nova Ideia</h1>
+      <p class="page-hero__subtitle">
+        Esta é a página <strong>Index</strong>. Tudo que ajustarmos na Base Inicial
+        (cores, fontes, botões, cards e cabeçalho) atualiza automaticamente em
+        todas as páginas e setores que criarmos a partir daqui.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="section-title">Elementos Principais da Base</h2>
+      <div class="grid grid--2">
+        <article class="card">
+          <div class="card__header">
+            <h3 class="card__title">Card Padrão</h3>
+            <span class="badge badge--success">Ativo</span>
+          </div>
+          <p class="card__text">
+            Este é o modelo mestre de cartão. Podemos usar para perguntas,
+            resumos ou blocos de cada setor.
+          </p>
+          <div class="btn-group">
+            <button class="btn btn--primary" type="button" onclick="alert('Botão principal funcionando!')">
+              Ação Principal
+            </button>
+            <button class="btn btn--secondary" type="button" onclick="alert('Botão secundário funcionando!')">
+              Secundário
+            </button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <h3 class="card__title">Setores do App</h3>
+            <span class="badge">Em construção</span>
+          </div>
+          <p class="card__text">
+            Cada setor que criarmos ganhará sua própria página ligada a esta base,
+            usando dados fictícios para testar livremente antes de integrar ao Antevê.
+          </p>
+          <div class="btn-group">
+            <span class="badge badge--primary">1. Index (pronta)</span>
+            <span class="badge">2. Próximo setor...</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Mestre (vem de base/layout.js) -->
+  <div id="app-footer"></div>
+
+  <script src="base/layout.js"></script>
+  <script>
+    renderAppShell('index');
+  </script>
+</body>
+</html>
