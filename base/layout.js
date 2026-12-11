@@ -6,11 +6,11 @@
 
 window.ANTEVE_LAB = {
   appName: 'Antevê Lab',
-  version: 'v0.4',
-  previousVersion: 'v0.3',
+  version: 'v0.5',
+  previousVersion: 'v0.4',
   updatedAt: '11/12/2026',
   sectors: [
-    { id: 'index', label: 'Index', href: 'index.html', status: 'Ativo' }
+    { id: 'index', label: 'Meu Mês', href: 'index.html', status: 'Em construção' } // index.html = Meu Mês (tela principal)
     // Novos setores serão adicionados aqui conforme formos criando!
   ]
 };
@@ -25,6 +25,8 @@ function renderAppShell(activeId) {
   if (window.MenuInferior && typeof window.MenuInferior.iniciar === 'function') {
     window.MenuInferior.iniciar();
   }
+  if (window.AlertasFinanceiros) window.AlertasFinanceiros.iniciar();
+  if (window.AnteveInteligente) window.AnteveInteligente.iniciar();
   if (typeof window.renderCabecalho === 'function') {
     window.renderCabecalho(activeId);
   }

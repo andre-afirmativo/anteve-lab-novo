@@ -92,7 +92,7 @@
             <button class="cab__icon-btn cab__icon-btn--ia" data-acao="ia" aria-label="Antevê Inteligente" title="Antevê Inteligente">${ICONES.ia}</button>
             <button class="cab__icon-btn" data-acao="alertas" aria-label="Alerta Financeiro" title="Alerta Financeiro">
               ${ICONES.sino}
-              ${estado.alertas ? `<span class="cab__badge">${estado.alertas}</span>` : ''}
+              <span class="cab__badge" data-badge-alertas>${(window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.alertasNaoLidos) || ''}</span>
             </button>
           </div>
         </div>
@@ -123,8 +123,8 @@
         case 'anterior': mudarMes(-1); break;
         case 'proximo': mudarMes(1); break;
         case 'seletor': alternarSeletor(); break;
-        case 'ia': toast('Antevê Inteligente — em breve'); break;
-        case 'alertas': toast(`Alerta Financeiro — ${estado.alertas} alertas (fictícios)`); break;
+        case 'ia': window.AnteveInteligente && window.AnteveInteligente.abrir(); break;
+        case 'alertas': window.AlertasFinanceiros && window.AlertasFinanceiros.abrir(); break;
       }
     });
 
@@ -134,6 +134,7 @@
 
     const NOMES = { entrada: 'Entrada', saida: 'Saída', diarios: 'Diários', cartao: 'Cartão', economia: 'Economia', ia: 'Antevê Inteligente' };
     document.addEventListener('lancamento-escolhido', (e) => {
+      if (e.detail.tipo === 'ia') return window.AnteveInteligente && window.AnteveInteligente.abrir();
       toast(`${NOMES[e.detail.tipo] || e.detail.tipo} — em breve`);
     });
     document.addEventListener('menu-inferior-selecionado', (e) => {

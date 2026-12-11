@@ -1,0 +1,112 @@
+/* ==========================================================================
+   PEÇA: ANTEVÊ INTELIGENTE
+   ========================================================================== */
+
+.ia__dicas {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+}
+
+.ia__info {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ia__ola { font-size: var(--font-size-xl); font-weight: 700; }
+.ia__sub { color: var(--color-text-muted); font-size: var(--font-size-sm); margin: var(--space-2) 0 var(--space-3); }
+
+.ia__sugestao {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-base);
+  text-align: left;
+  display: grid;
+  grid-template-columns: 24px 1fr 16px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-1);
+  cursor: pointer;
+}
+
+.ia__sugestao:hover { background: var(--color-surface-muted); }
+.ia__sugestao svg { width: 20px; height: 20px; color: var(--color-text-muted); }
+
+/* Conversa */
+.ia__conversa { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+
+.ia__msg {
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 18px;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.ia__msg--eu { align-self: flex-end; background: var(--color-text); color: var(--color-surface); border-bottom-right-radius: 6px; }
+.ia__msg--ia { align-self: flex-start; background: var(--color-surface); border: 1px solid var(--color-border); border-bottom-left-radius: 6px; }
+
+/* Campo de entrada */
+.ia__entrada {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.ia__campo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 6px;
+}
+
+.ia__campo input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-base);
+  outline: none;
+  padding: 0 var(--space-2);
+}
+
+.ia__campo-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ia__campo-btn svg { width: 22px; height: 22px; }
+.ia__campo-btn:hover { background: var(--color-surface-muted); }
+.ia__campo-btn--enviar { background: var(--color-text); color: var(--color-surface); }
+.ia__campo-btn--enviar:hover { background: var(--color-text); opacity: 0.9; }
+.ia__campo-btn--ouvindo { background: var(--color-danger); color: #fff; }

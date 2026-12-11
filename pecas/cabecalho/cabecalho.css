@@ -113,6 +113,8 @@
   color: var(--cab-ia);
 }
 
+.cab__badge:empty { display: none; }
+
 .cab__badge {
   position: absolute;
   top: 4px;

@@ -1,0 +1,113 @@
+/* ==========================================================================
+   PEÇA: ALERTAS FINANCEIROS
+   ========================================================================== */
+
+.al__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.al__titulo { font-size: var(--font-size-xl); font-weight: 700; }
+
+.al__info {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.al__acoes { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); }
+
+.al__grupo {
+  border-left: 3px solid var(--color-danger);
+  padding-left: var(--space-4);
+  margin-bottom: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.al__grupo-titulo {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.al__secao { font-size: var(--font-size-lg); font-weight: 700; margin-bottom: var(--space-4); }
+
+.al__dia {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  margin: var(--space-5) 0 var(--space-2);
+}
+
+.al__valor-neg { color: var(--color-danger); font-weight: 700; white-space: nowrap; }
+
+.al__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.al__card:hover { background: var(--color-surface-muted); }
+
+.al__ponto {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+  border: 1.5px solid var(--color-text);
+}
+
+.al__card--lido .al__ponto { background: transparent; border-color: var(--color-text-muted); }
+.al__card--lido .al__nome { color: var(--color-text-muted); }
+
+.al__nome { font-size: var(--font-size-base); }
+.al__data { grid-column: 2; font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: 2px; }
+
+.al__legenda {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.al__legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.al__legenda .al__ponto { display: inline-block; }
+.al__legenda .al__ponto--vazio { background: transparent; border-color: var(--color-text-muted); }
+
+.al__link {
+  display: inline-block;
+  margin-top: var(--space-5);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.al__vazio { color: var(--color-text-muted); font-size: var(--font-size-sm); }
