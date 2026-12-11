@@ -48,4 +48,11 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+
+  /* Cabeçalho — neutro por enquanto (cores definidas no final) */
+  --cab-bg: var(--color-surface);
+  --cab-text: var(--color-text);
+  --cab-text-muted: var(--color-text-muted);
+  --cab-hover: var(--color-surface-muted);
+  --cab-ia: var(--color-text);
 }

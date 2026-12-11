@@ -13,30 +13,11 @@ window.ANTEVE_LAB = {
 };
 
 function renderAppShell(activeId) {
-  const { appName, sectors } = window.ANTEVE_LAB;
+  const { appName } = window.ANTEVE_LAB;
 
-  const headerMount = document.getElementById('app-header');
-  if (headerMount) {
-    const navLinks = sectors
-      .map((sector) => {
-        const isActive = sector.id === activeId ? ' app-nav__link--active' : '';
-        return `<a class="app-nav__link${isActive}" href="${sector.href}">${sector.label}</a>`;
-      })
-      .join('');
-
-    headerMount.innerHTML = `
-      <header class="app-header">
-        <div class="app-header__inner">
-          <a class="app-brand" href="index.html">
-            <span class="app-brand__dot"></span>
-            <span>${appName}</span>
-          </a>
-          <nav class="app-nav" aria-label="Navegação de setores">
-            ${navLinks}
-          </nav>
-        </div>
-      </header>
-    `;
+  // Peça separada: pecas/cabecalho/
+  if (typeof window.renderCabecalho === 'function') {
+    window.renderCabecalho(activeId);
   }
 
   const footerMount = document.getElementById('app-footer');

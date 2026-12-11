@@ -1,0 +1,259 @@
+/* ==========================================================================
+   PEÇA: CABEÇALHO
+   Mexeu aqui, muda o cabeçalho de TODAS as páginas.
+   ========================================================================== */
+
+.cab {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--cab-bg);
+  color: var(--cab-text);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cab__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cab__icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.cab__icon-btn:hover,
+.cab__icon-btn:focus-visible {
+  background: var(--cab-hover);
+  outline: none;
+}
+
+.cab__icon-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Mês no centro */
+.cab__mes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.cab__mes-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  min-width: 150px;
+  font-family: inherit;
+}
+
+.cab__mes-btn:hover,
+.cab__mes-btn:focus-visible {
+  background: var(--cab-hover);
+  outline: none;
+}
+
+.cab__mes-nome {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cab__mes-ano {
+  font-size: var(--font-size-xs);
+  color: var(--cab-text-muted);
+}
+
+.cab__mes-seta {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.cab__mes-btn[aria-expanded="true"] .cab__mes-seta {
+  transform: rotate(180deg);
+}
+
+.cab__acoes {
+  display: flex;
+  align-items: center;
+}
+
+.cab__icon-btn--ia {
+  color: var(--cab-ia);
+}
+
+.cab__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--cab-bg);
+}
+
+/* Seletor de meses (abre pela seta para baixo) */
+.cab__seletor {
+  display: none;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.cab__seletor--aberto {
+  display: block;
+}
+
+.cab__seletor-ano {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.cab__seletor-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.cab__seletor-mes {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: inherit;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.cab__seletor-mes:hover {
+  background: var(--cab-hover);
+}
+
+.cab__seletor-mes--ativo {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: 700;
+}
+
+.cab__seletor-hoje {
+  display: block;
+  margin: var(--space-3) auto 0;
+  border: none;
+  background: transparent;
+  color: var(--cab-ia);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Menu lateral */
+.cab__menu-fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 40;
+}
+
+.cab__menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(280px, 80vw);
+  background: var(--cab-bg);
+  color: var(--cab-text);
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  z-index: 50;
+  padding: var(--space-5) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cab--menu-aberto .cab__menu { transform: translateX(0); }
+.cab--menu-aberto .cab__menu-fundo { opacity: 1; pointer-events: auto; }
+
+.cab__menu-titulo {
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.cab__menu-link {
+  color: inherit;
+  text-decoration: none;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.cab__menu-link:hover { background: var(--cab-hover); }
+.cab__menu-link--ativo { background: var(--cab-hover); font-weight: 600; }
+
+/* Aviso rápido (toast) */
+.cab__toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%) translateY(20px);
+  background: var(--cab-bg);
+  color: var(--cab-text);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 60;
+}
+
+.cab__toast--visivel {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 380px) {
+  .cab__mes-btn { min-width: 110px; padding: var(--space-1); }
+  .cab__mes-nome { font-size: var(--font-size-lg); }
+}
