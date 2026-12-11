@@ -18,13 +18,12 @@
   };
 
   const estado = {
-    mes: new Date().getMonth(),
-    ano: new Date().getFullYear(),
-    anoSeletor: new Date().getFullYear(),
+    data: new Date(),
+    modo: 'mes', // 'dia' | 'mes' | 'ano'
     alertas: 5 // fictício
   };
 
-  let raiz;
+  let raiz, calendario;
 
   function toast(msg) {
     const el = raiz.querySelector('.cab__toast');
@@ -35,30 +34,34 @@
   }
 
   function avisarMudanca() {
-    document.dispatchEvent(new CustomEvent('mes-alterado', { detail: { mes: estado.mes, ano: estado.ano } }));
+    document.dispatchEvent(new CustomEvent('periodo-alterado', {
+      detail: { data: new Date(estado.data), modo: estado.modo }
+    }));
   }
 
   function atualizarMes() {
-    raiz.querySelector('.cab__mes-nome').textContent = MESES[estado.mes];
-    raiz.querySelector('.cab__mes-ano').textContent = estado.ano;
-    renderSeletor();
+    const d = estado.data;
+    const nome = raiz.querySelector('.cab__mes-nome');
+    const sub = raiz.querySelector('.cab__mes-ano');
+    if (estado.modo === 'dia') {
+      nome.textContent = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`;
+      sub.textContent = `${d.toLocaleDateString('pt-BR', { weekday: 'long' })}, ${d.getFullYear()}`;
+    } else if (estado.modo === 'mes') {
+      nome.textContent = MESES[d.getMonth()];
+      sub.textContent = d.getFullYear();
+    } else {
+      nome.textContent = d.getFullYear();
+      sub.textContent = 'Ano';
+    }
     avisarMudanca();
   }
 
   function mudarMes(delta) {
-    estado.mes += delta;
-    if (estado.mes < 0) { estado.mes = 11; estado.ano--; }
-    if (estado.mes > 11) { estado.mes = 0; estado.ano++; }
-    estado.anoSeletor = estado.ano;
+    const d = estado.data;
+    if (estado.modo === 'dia') estado.data = new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
+    else if (estado.modo === 'mes') estado.data = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+    else estado.data = new Date(d.getFullYear() + delta, 0, 1);
     atualizarMes();
-  }
-
-  function renderSeletor() {
-    raiz.querySelector('.cab__seletor-ano span').textContent = estado.anoSeletor;
-    raiz.querySelector('.cab__seletor-grid').innerHTML = MESES.map((m, i) => {
-      const ativo = i === estado.mes && estado.anoSeletor === estado.ano ? ' cab__seletor-mes--ativo' : '';
-      return `<button type="button" class="cab__seletor-mes${ativo}" data-mes="${i}">${m.slice(0, 3)}</button>`;
-    }).join('');
   }
 
   function alternarSeletor(abrir) {
@@ -67,8 +70,8 @@
     const aberto = abrir ?? btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', aberto);
     painel.classList.toggle('cab__seletor--aberto', aberto);
+    if (aberto) calendario.abrir(estado.data, estado.modo);
   }
-
   window.renderCabecalho = function (paginaAtiva) {
     const montagem = document.getElementById('app-header');
     if (!montagem) return;
@@ -81,7 +84,7 @@
 
           <div class="cab__mes">
             <button class="cab__icon-btn" data-acao="anterior" aria-label="Mês anterior">${ICONES.esq}</button>
-            <button class="cab__mes-btn" data-acao="seletor" aria-expanded="false" aria-label="Escolher mês">
+            <button class="cab__mes-btn" data-acao="seletor" aria-expanded="false" aria-label="Abrir calendário">
               <span class="cab__mes-nome"></span>
               <span class="cab__mes-ano"></span>
               ${ICONES.baixo}
@@ -98,15 +101,7 @@
           </div>
         </div>
 
-        <div class="cab__seletor">
-          <div class="cab__seletor-ano">
-            <button class="cab__icon-btn" data-acao="ano-anterior" aria-label="Ano anterior">${ICONES.esq}</button>
-            <span></span>
-            <button class="cab__icon-btn" data-acao="ano-proximo" aria-label="Próximo ano">${ICONES.dir}</button>
-          </div>
-          <div class="cab__seletor-grid"></div>
-          <button class="cab__seletor-hoje" data-acao="hoje">Voltar para o mês atual</button>
-        </div>
+        <div class="cab__seletor"></div>
 
         <div class="cab__menu-fundo" data-acao="fechar-menu"></div>
         <nav class="cab__menu" aria-label="Menu de setores">
@@ -120,15 +115,18 @@
 
     raiz = montagem.querySelector('.cab');
 
+    calendario = window.Calendario.criar(raiz.querySelector('.cab__seletor'), {
+      valor: estado.data,
+      modo: estado.modo,
+      onModo: (modo) => { estado.modo = modo; atualizarMes(); },
+      onSelecionar: (data, modo) => {
+        estado.data = data; estado.modo = modo;
+        atualizarMes(); alternarSeletor(false);
+      },
+      onFechar: () => alternarSeletor(false)
+    });
+
     raiz.addEventListener('click', (e) => {
-      const mesBtn = e.target.closest('[data-mes]');
-      if (mesBtn) {
-        estado.mes = Number(mesBtn.dataset.mes);
-        estado.ano = estado.anoSeletor;
-        atualizarMes();
-        alternarSeletor(false);
-        return;
-      }
       const alvo = e.target.closest('[data-acao]');
       if (!alvo) return;
       switch (alvo.dataset.acao) {
@@ -136,14 +134,7 @@
         case 'fechar-menu': raiz.classList.remove('cab--menu-aberto'); break;
         case 'anterior': mudarMes(-1); break;
         case 'proximo': mudarMes(1); break;
-        case 'seletor': estado.anoSeletor = estado.ano; renderSeletor(); alternarSeletor(); break;
-        case 'ano-anterior': estado.anoSeletor--; renderSeletor(); break;
-        case 'ano-proximo': estado.anoSeletor++; renderSeletor(); break;
-        case 'hoje': {
-          const h = new Date();
-          estado.mes = h.getMonth(); estado.ano = estado.anoSeletor = h.getFullYear();
-          atualizarMes(); alternarSeletor(false); break;
-        }
+        case 'seletor': alternarSeletor(); break;
         case 'ia': toast('Antevê Inteligente — em breve'); break;
         case 'alertas': toast(`Alerta Financeiro — ${estado.alertas} alertas (fictícios)`); break;
       }
