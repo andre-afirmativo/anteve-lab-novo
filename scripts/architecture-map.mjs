@@ -12,7 +12,8 @@ import { pathToFileURL } from 'node:url';
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs', 'arquitetura');
 const IGNORE_DIRS = new Set(['.git', 'node_modules', 'dist', 'coverage']);
-const EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml']);
+const EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.md', '.svg', '.xml', '.txt', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm']);
+const TEXT_EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.md', '.svg', '.xml', '.txt']);
 const GENERATED = '<!-- Gerado automaticamente por scripts/architecture-map.mjs. -->';
 
 const rel = file => path.relative(ROOT, file).split(path.sep).join('/');
@@ -317,14 +318,56 @@ function parseGitNameStatus(output) {
   });
 }
 
-function resolveRelativeImport(sourceFile, target, availableFiles) {
-  if (!target || !target.startsWith('.')) return { target, local: false, resolved: true };
-  const clean = target.split(/[?#]/, 1)[0];
-  const base = path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
-  const candidates = [base, base + '.js', base + '.mjs', base + '.json',
-    path.posix.join(base, 'index.js'), path.posix.join(base, 'index.mjs')];
+function resolveLocalReference(sourceFile, target, availableFiles) {
+  const raw = String(target || '').trim();
+  if (!raw || raw.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) {
+    return { target: raw, local: false, resolved: true, path: '' };
+  }
+  const clean = raw.split(/[?#]/, 1)[0].replace(/\\/g, '/');
+  if (!clean) return { target: raw, local: false, resolved: true, path: '' };
+  const base = clean.startsWith('/')
+    ? path.posix.normalize(clean.slice(1))
+    : path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
+  const candidates = [base, base + '.js', base + '.mjs', base + '.json', base + '.css',
+    path.posix.join(base, 'index.html'), path.posix.join(base, 'index.js'), path.posix.join(base, 'index.mjs')];
   const resolvedPath = candidates.find(candidate => availableFiles.has(candidate));
-  return { target, local: true, resolved: Boolean(resolvedPath), path: resolvedPath || base };
+  return { target: raw, local: true, resolved: Boolean(resolvedPath), path: resolvedPath || base };
+}
+
+function resolveRelativeImport(sourceFile, target, availableFiles) {
+  return resolveLocalReference(sourceFile, target, availableFiles);
+}
+
+function extractLocalResourceReferences(sourceFile, source) {
+  const ext = path.posix.extname(sourceFile).toLowerCase();
+  const references = [];
+  const add = (target, kind) => {
+    const value = String(target || '').trim();
+    if (!value || value.startsWith('#') || /^var\(/i.test(value)) return;
+    references.push({ file: sourceFile, target: value, kind });
+  };
+
+  if (ext === '.html' || ext === '.svg' || ext === '.xml') {
+    const attributes = /\b(?:src|href|poster|data-src)\s*=\s*(["'])(.*?)\1/gi;
+    for (const match of source.matchAll(attributes)) add(match[2], 'HTML/XML resource');
+    const srcset = /\bsrcset\s*=\s*(["'])(.*?)\1/gi;
+    for (const match of source.matchAll(srcset)) {
+      for (const entry of match[2].split(',')) add(entry.trim().split(/\s+/)[0], 'srcset resource');
+    }
+  }
+
+  if (ext === '.css') {
+    const urls = /url\(\s*(?:(["'])(.*?)\1|([^)'"]+))\s*\)/gi;
+    for (const match of source.matchAll(urls)) add(match[2] || match[3], 'CSS url()');
+    const imports = /@import\s+(?:url\(\s*)?(["'])(.*?)\1\s*\)?/gi;
+    for (const match of source.matchAll(imports)) add(match[2], 'CSS @import');
+  }
+
+  if (ext === '.js' || ext === '.mjs') {
+    const urls = /new\s+URL\(\s*(["'])(.*?)\1\s*,\s*import\.meta\.url\s*\)/g;
+    for (const match of source.matchAll(urls)) add(match[2], 'JavaScript new URL()');
+  }
+  return references;
 }
 
 function detectFileChanges() {
@@ -354,7 +397,11 @@ function detectFileChanges() {
 async function main() {
   const files = await walk(ROOT);
   const content = new Map();
-  for (const file of files) content.set(rel(file), await fs.readFile(file, 'utf8'));
+  for (const file of files) {
+    if (TEXT_EXTENSIONS.has(path.extname(file).toLowerCase())) {
+      content.set(rel(file), await fs.readFile(file, 'utf8'));
+    }
+  }
 
   let sha = process.env.GITHUB_SHA || 'não disponível';
   if (sha === 'não disponível') {
@@ -380,7 +427,7 @@ async function main() {
     routes.push({ id: match[1], title: match[3], source: 'registro-base' });
   }
   for (const [file, source] of content) {
-    if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
+    if (!/\.(js|mjs)$/.test(file)) continue;
     for (const route of extractDynamicRoutes(source, file)) {
       if (!routes.some(existing => existing.id === route.id)) routes.push(route);
     }
@@ -448,14 +495,17 @@ async function main() {
     if (/\bIDBDatabase\b|\bopenDatabase\b|\bsupabase\b|\bfirebase\b/i.test(source)) dataSignals.database.push(file);
   }
 
-  const localRefs = [...index.matchAll(/(?:src|href)="([^"]+)"/g)]
-    .map(match => match[1].split('?')[0].split('#')[0])
-    .filter(value => value && !/^(https?:|data:|#)/i.test(value));
-  const missingRefs = localRefs.filter(value => !content.has(value));
+  const availableFiles = new Set(files.map(rel));
+  const localResourceReferences = [...content.entries()].flatMap(([file, source]) =>
+    extractLocalResourceReferences(file, source).map(reference => {
+      const resolved = resolveLocalReference(file, reference.target, availableFiles);
+      return { ...reference, resolved: resolved.resolved, path: resolved.path };
+    })
+  );
+  const missingRefs = localResourceReferences.filter(reference => !reference.resolved);
 
   const imports = [];
   const missingImports = [];
-  const availableFiles = new Set(files.map(rel));
   const dynamicImports = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
@@ -712,9 +762,11 @@ async function main() {
   const dependencies = [
     '# MAPA DE DEPENDÊNCIAS E IMPACTOS — ANTEVÊ LAB NOVO',
     '',
-    '## Referências carregadas por index.html',
+    '## Referências locais em HTML, CSS e JavaScript',
     '',
-    list(localRefs),
+    table(['Arquivo de origem', 'Referência', 'Tipo', 'Resolução'], localResourceReferences.map(reference =>
+      [reference.file, reference.target, reference.kind, reference.resolved ? reference.path : 'ERRO: não localizado']
+    )),
     '',
     '## Importações estáticas identificadas',
     '',
@@ -809,6 +861,7 @@ async function main() {
     '- Eventos personalizados detectados: ' + emitted.size,
     '- Contratos de eventos documentados: ' + eventContracts.size,
     '- Importações locais validadas: ' + imports.filter(item => item.local && item.resolved).length,
+    '- Recursos locais validados: ' + localResourceReferences.filter(item => item.resolved).length,
     '- Componentes com análise de consumidores: ' + componentConsumers.length,
     '- Nomes de eventos não resolvidos estaticamente: ' + unresolvedEvents.length,
     '- Erros encontrados: ' + errors.length,
@@ -821,7 +874,7 @@ async function main() {
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Referências locais do index.html', missingRefs.length ? 'Falhou' : 'Aprovado'],
+      ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
       ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
       ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Equilíbrio de chaves CSS (ignorando strings e comentários)', errors.some(error => /\.css:/.test(error)) ? 'Falhou' : 'Aprovado']
@@ -870,7 +923,7 @@ async function main() {
     branch, sha, sourceFingerprint, files: files.length, pages: pages.size, routes: routes.length,
     dynamicRoutes: routes.filter(route => route.source === 'registro-dinâmico-estático'),
     events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
-    imports, dynamicImports, unresolvedEvents, missingImports, fileChanges,
+    imports, dynamicImports, localResourceReferences, unresolvedEvents, missingImports, fileChanges,
     components: componentConsumers.map(item => ({ name: item.name, api: item.apiMembers, consumers: item.consumers })),
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
@@ -894,6 +947,7 @@ export {
   parseGitNameStatus,
   keepCustomEventListeners,
   resolveRelativeImport,
+  extractLocalResourceReferences,
   classifyFileImpact
 };
 
