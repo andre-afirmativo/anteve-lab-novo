@@ -103,7 +103,7 @@ Arquivo: `app-v2/src/screens/finance/ResourceDirectory.jsx`.
 | Organização | Lista de Compras | `/lista-compras` |
 | Organização | Lixeira | `/lixeira` |
 
-A classificação acima documenta a origem. No destino, os 19 itens são destinos a serem organizados dentro do menu lateral único; não manter “Recursos” como um segundo menu. A ordem e a apresentação final devem respeitar a organização visual aprovada para o menu lateral.
+A classificação acima documenta a origem. No destino, somente 18 destinos serão reconstruídos e organizados dentro do menu lateral único. ANTEVÊ Inteligente está excluído deste conjunto e não terá item ou rota de Recursos. Contas permanece como exceção com somente o título, sem conteúdo interno. Não manter “Recursos” como um segundo menu.
 
 ### Navegação inferior da origem — não reproduzir
 
@@ -132,7 +132,7 @@ A tabela separa páginas independentes de rotas auxiliares. Aliases são endere�
 | Visão geral | Dashboard | `/dashboard` | `screens/finance/Reports.tsx` | Situação financeira, previsão, movimentações por tipo, maiores gastos, ritmo diário, economia, objetivos, desafios e cashback. |
 | Financeiro | Diários / Orçamentos | `/previsao`, `/orcamentos` | `screens/finance/Reports.tsx` | Planejamento mensal, valores registrados, disponível, média por dia e limite diário. Os dois caminhos usam o mesmo módulo. |
 | Financeiro | Cartões | `/cartoes` | `screens/finance/Resources.tsx` | Cartões cadastrados, cores individuais, limites, compras, parcelas e faturas. |
-| Financeiro | Contas | `/contas` | `screens/finance/Resources.tsx` | Gestão e visualização das contas de economia/contas vinculadas. Reutiliza o módulo Savings em modo de contas. |
+| Financeiro | Contas | `/contas` | `screens/finance/Resources.tsx` | Exceção do destino: somente o título “Contas”, sem conteúdo interno, botões, formulários, menus ou funcionalidades. |
 | Financeiro | Economia | `/meta`, `/economias` | `screens/finance/Resources.tsx` | Meta de economia, contas, aportes, resgates, saldos e extrato. `/meta` abre uma visualização específica do mesmo módulo. |
 | Financeiro | Atividades | `/atividades`, `/lancamentos` | `screens/finance/Activities.tsx` | Lista de movimentações, busca, filtros, histórico e ações sobre os lançamentos. Os dois caminhos usam o mesmo módulo. |
 | Financeiro | Lançamentos de um dia | `/dia/:day` | `screens/finance/DayScreen.tsx` | Detalhe contextual do dia, totais, movimentos, faturas e ação para novo lançamento. Não é item independente do menu. |
@@ -228,7 +228,7 @@ Referência conferida em `main`: `31f238e83f4be4edbb42fd8336e088fa3d8e38a8`.
 | Estrutura do menu lateral | Reproduzida e publicada na PR #33. Tem os três grupos, dez itens da V2, cabeçalho fictício, acesso demonstrativo ao perfil, Sair demonstrativo e item condicional de diferenças. |
 | Tela Aparência | Reproduzida como módulo independente e publicada na PR #35; rota `#/aparencia`. |
 | Demais itens do menu lateral | Ainda provisórios; não tratar como telas reproduzidas. |
-| Meu Mês, Perspectiva, Dashboard, Recursos, Entrada, Saída, Diários, Cartão e Economia | Há módulos/rotas-base no LAB NOVO, mas não equivalem à reprodução integral das telas V2 descritas neste inventário. Validar cada módulo antes de considerá-lo concluído. |
+| Meu Mês, Perspectiva, Dashboard, Entrada, Saída, Diários, Cartão e Economia | Há módulos/rotas-base no LAB NOVO, mas não equivalem à reprodução integral das telas V2 descritas neste inventário. Validar cada módulo antes de considerá-lo concluído. |
 | Navegação global exclusiva pelo menu lateral | **Ainda não implementada.** A versão atual ainda mantém menu inferior e botão `+`; a troca para menu lateral único pertence à integração final. |
 | Conexões financeiras reais | Não presumir. O ambiente atual tem dados fictícios e não comprova motor financeiro, banco, persistência de dados financeiros ou sincronização real. |
 
