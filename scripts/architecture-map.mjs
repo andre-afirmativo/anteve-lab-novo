@@ -196,6 +196,30 @@ function extractResourceSections(source) {
   });
 }
 
+function extractMenuGroups(source) {
+  const match = String(source || '').match(/\bconst\s+grupos\s*=\s*\[/);
+  if (!match) return [];
+  const openIndex = match.index + match[0].lastIndexOf('[');
+  const arraySource = extractBalanced(source, openIndex, '[', ']');
+  if (!arraySource) return [];
+  return splitTopLevelArray(arraySource).map(groupSource => {
+    const props = parseTopLevelProperties(groupSource);
+    const title = readStringLiteral(props.find(item => item.name === 'titulo')?.value);
+    const itemsExpression = props.find(item => item.name === 'itens')?.value || '';
+    const itemsStart = itemsExpression.indexOf('[');
+    const itemsSource = itemsStart >= 0 ? extractBalanced(itemsExpression, itemsStart, '[', ']') : '';
+    const items = splitTopLevelArray(itemsSource).map(itemSource => {
+      const fields = parseTopLevelProperties(itemSource);
+      return {
+        id: readStringLiteral(fields.find(item => item.name === 'id')?.value),
+        title: readStringLiteral(fields.find(item => item.name === 'texto')?.value),
+        route: readStringLiteral(fields.find(item => item.name === 'rota')?.value)
+      };
+    });
+    return { title, items };
+  });
+}
+
 function readStringLiteral(expression) {
   const value = String(expression || '').trim();
   const quote = value[0];
@@ -388,10 +412,15 @@ function extractDynamicUrlTemplates(source, file = '') {
 function discoverPageModules(filePaths) {
   const pages = new Map();
   for (const file of filePaths) {
-    const match = String(file).match(/^paginas\/([^/]+)\/\1\.(js|mjs|css)$/);
+    const match = String(file).match(/^paginas\/([^/]+)\/([^/]+)\.(js|mjs|css)$/);
     if (!match) continue;
-    const slug = match[1];
-    const kind = match[2] === 'css' ? 'css' : 'js';
+    const folder = match[1];
+    const filename = match[2];
+    // Páginas-base usam paginas/<slug>/<slug>.*. As telas de Recursos
+    // ficam independentes em paginas/recursos/<slug>.*.
+    if (folder !== filename && folder !== 'recursos') continue;
+    const slug = folder === 'recursos' && filename !== 'recursos' ? 'recursos/' + filename : folder;
+    const kind = match[3] === 'css' ? 'css' : 'js';
     if (!pages.has(slug)) pages.set(slug, {});
     pages.get(slug)[kind] = file;
   }
@@ -554,8 +583,10 @@ async function main() {
   const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || 'execução local';
   const index = content.get('index.html') || '';
   const registry = content.get('base/registro-paginas.js') || '';
-  const menu = content.get('pecas/menu-inferior/menu-inferior.js') || '';
-  const sheet = content.get('pecas/folha-lancamentos/folha-lancamentos.js') || '';
+  const menu = index.includes('pecas/menu-inferior/menu-inferior.js') ? (content.get('pecas/menu-inferior/menu-inferior.js') || '') : '';
+  const sheet = index.includes('pecas/folha-lancamentos/folha-lancamentos.js') ? (content.get('pecas/folha-lancamentos/folha-lancamentos.js') || '') : '';
+  const sideMenu = content.get('pecas/menu-lateral/menu-lateral.js') || '';
+  const sideMenuGroups = extractMenuGroups(sideMenu);
 
   const pages = discoverPageModules(files.map(rel));
 
@@ -653,8 +684,8 @@ async function main() {
       imports.push({ file, target, resolved: result.resolved, local: result.local, path: result.path || '' });
       if (result.local && !result.resolved) missingImports.push({ file, target });
     }
-    if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{arquivo\}\/\$\{arquivo\}\.js/.test(source)) {
-      dynamicImports.push({ file, target: 'paginas/<arquivo>/<arquivo>.js', type: 'módulo de página dinâmico por registro' });
+    if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{base\}\.js/.test(source)) {
+      dynamicImports.push({ file, target: 'paginas/<slug>/<slug>.js ou paginas/recursos/<slug>.js', type: 'módulo de página dinâmico por registro' });
     }
     dynamicResources.push(...extractDynamicUrlTemplates(source, file));
   }
@@ -676,28 +707,19 @@ async function main() {
   const independentComponents = discoverIndependentComponents(
     files.map(rel), imports, content
   );
-  const resourcesSource = content.get('paginas/recursos/recursos.js') || '';
-  const resourceSections = extractResourceSections(resourcesSource);
-  const resourceItemCount = resourceSections.reduce((total, section) => total + section.items.length, 0);
-  const resourceIds = resourceSections.flatMap(section => section.items.map(item => item.id));
-  const resourceTitles = resourceSections.map(section => section.title);
-  const expectedResourceSections = ['Financeiro', 'Ferramentas', 'Consultas', 'Organização'];
-  const resourcesPageIntentionallyEmpty = resourceSections.length === 0 &&
-    /A página Recursos permanece intencionalmente sem conteúdo interno\./.test(resourcesSource);
-  const resourceStructurePass = resourcesPageIntentionallyEmpty || (
-    resourceSections.length === 4 && resourceItemCount === 15 &&
-    JSON.stringify(resourceTitles) === JSON.stringify(expectedResourceSections) &&
-    resourceSections.every(section => section.title && section.items.every(item => item.id && item.title)) &&
-    new Set(resourceIds).size === resourceIds.length
-  );
+
 
   const errors = [];
   const warnings = [];
-  const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia'];
-  const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
-  const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
+  const requiredRoutes = [
+    'meu-mes', 'perspectiva', 'dashboard', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia',
+    'recursos/contas', 'recursos/cartoes', 'recursos/diarios', 'recursos/economia', 'recursos/objetivos', 'recursos/desafios', 'recursos/cashback',
+    'recursos/calculadora', 'recursos/porcentagem', 'recursos/juros-compostos', 'recursos/parcelas', 'recursos/metas',
+    'recursos/resumo-mes', 'recursos/atividades', 'recursos/exportar', 'recursos/notas', 'recursos/lista-compras', 'recursos/lixeira'
+  ];
+  const expectedBottomItems = [];
+  const expectedPlusItems = [];
   const routeIds = new Set(routes.map(route => route.id));
-  if (!resourceStructurePass) errors.push('Estrutura de Recursos inválida: esperado página intencionalmente vazia ou a estrutura aprovada de quatro grupos e quinze itens.');
 
   if (!index) errors.push('index.html não encontrado.');
   errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
@@ -720,6 +742,12 @@ async function main() {
   }
   if (!index.includes('base/registro-paginas.js') || !index.includes('base/navegacao.js')) {
     errors.push('index.html não carrega registro de páginas e roteador.');
+  }
+  if (index.includes('pecas/menu-inferior/menu-inferior.js') || index.includes('pecas/folha-lancamentos/folha-lancamentos.js')) {
+    errors.push('A navegação global deve usar somente o menu lateral; menu inferior e botão + não devem ser carregados.');
+  }
+  for (const group of sideMenuGroups) for (const item of group.items) {
+    if (item.route && !routeIds.has(item.route)) errors.push('Item do menu lateral sem rota registrada: ' + item.title + ' → ' + item.route + '.');
   }
   if (missingRefs.length) errors.push('Referências locais não resolvidas: ' + missingRefs.map(item => item.file + ' → ' + item.target + ' (' + item.kind + ')').join('; ') + '.');
   if (missingImports.length) {
@@ -767,6 +795,7 @@ async function main() {
     '## Arquitetura observada',
     '',
     '- Shell global: index.html, com pontos únicos app-header, app-page e app-footer.',
+    '- Navegação global única: menu lateral; menu inferior e botão + não são carregados.',
     '- Inicialização: base/layout.js.',
     '- Registro de páginas: base/registro-paginas.js.',
     '- Navegação por hash: base/navegacao.js.',
@@ -789,33 +818,24 @@ async function main() {
   const navigation = [
     '# MAPA DE TELAS E NAVEGAÇÃO — ANTEVÊ LAB NOVO',
     '',
-    '## Menu inferior — ordem detectada',
+    '## Menu lateral — grupos e destinos',
     '',
-    table(['Posição', 'ID', 'Item'], bottomItems.map((item, index) => [index + 1, item.id, item.title])),
+    table(['Grupo', 'Item', 'ID', 'Rota'], sideMenuGroups.flatMap(group => group.items.map(item => [group.title, item.title, item.id, item.route ? '#/' + item.route : 'Ação sem rota nesta etapa']))),
     '',
-    '## Botão + — opções detectadas',
-    '',
-    table(['ID', 'Opção', 'Rota'], plusItems.map(item => [item.id, item.title, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota detectada'])),
+    '- Menu inferior: desativado.',
+    '- Botão + / folha de lançamentos: desativados.',
     '',
     '## Rotas registradas',
     '',
     table(['Endereço', 'Título', 'Módulo'], routes.map(route => {
       const slug = route.id.split('/').pop();
-      const page = pages.get(slug);
+      const page = pages.get(route.id) || pages.get(slug);
       return ['#/' + route.id, route.title, page ? (page.js || 'JS ausente') : 'módulo não localizado'];
     })),
     '',
-    '## Recursos',
+    '## Organização dos destinos',
     '',
-    resourcesPageIntentionallyEmpty
-      ? 'A página Recursos está intencionalmente sem conteúdo interno; apenas o título e a rota permanecem.'
-      : [
-        table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
-          [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
-        ))),
-        '',
-        'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.'
-      ].join('\\n'),
+    'Não existe página/catálogo Recursos. Os destinos independentes ficam agrupados diretamente no único menu lateral.',
     '',
     '## Ciclo de navegação',
     '',
@@ -833,10 +853,11 @@ async function main() {
     '',
     table(['Página', 'Módulo', 'Estado pelo conteúdo encontrado'], [...pages.entries()].map(([slug, page]) => {
       const source = page.js ? (content.get(page.js) || '') : '';
-      const state = slug === 'recursos'
-        ? (resourcesPageIntentionallyEmpty ? 'Página intencionalmente vazia; somente título e rota' : resourceStructurePass ? 'Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados' : 'Estrutura de Recursos inválida')
-        : (/em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
-          ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado'));
+      const state = slug.startsWith('recursos/') && page.js && page.css && /export\s+(?:async\s+)?function\s+montar\b/.test(source)
+        ? 'Tela reconstruída em módulo próprio; validar no navegador'
+        : /em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
+          ? 'Estrutura inicial / em construção'
+          : (page.js ? 'Módulo independente encontrado; validar no navegador' : 'Não implementado');
       return [slug, page.js || 'ausente', state];
     })),
     '',
@@ -846,11 +867,11 @@ async function main() {
     '',
     '## Fluxos conhecidos',
     '',
-    '- Menu inferior → botão + → Folha de Lançamentos.',
-    '- Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.',
+    '- Menu lateral → grupos Financeiro, Ferramentas, Consultas e Organização → rotas independentes.',
     '- Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.',
+    '- Menu inferior e folha de lançamentos não são carregados nesta arquitetura de navegação única.',
     '- Alertas e ANTEVÊ Inteligente utilizam TelaCheia.',
-    resourcesPageIntentionallyEmpty ? '- Recursos mantém apenas a página, o título e a rota; não há conteúdo interno.' : '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
+    '- Não existe catálogo Recursos; as 18 telas de destino são acessadas pelo menu lateral único.',
     footer
   ].join('\n');
 
@@ -983,17 +1004,18 @@ async function main() {
     '',
     list(files.map(rel).filter(file => file.startsWith('base/') || file.startsWith('scripts/') || file.startsWith('.github/') || file === 'index.html')),
     '',
-    'Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.',
+    'Novas telas devem ser registradas em base/registro-paginas.js e incluídas explicitamente no menu lateral. Não existe página ou catálogo intermediário Recursos.',
     footer
   ].join('\n');
 
   const catalog = [
     '# CATÁLOGO DE COMPONENTES GLOBAIS — ANTEVÊ LAB NOVO',
     '',
-    'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.* encontrada no arquivo.',
+    'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.*. A coluna Carregado pelo Shell distingue componentes ativos de módulos legados que permanecem no repositório, mas não são montados.',
     '',
-    table(['Componente', 'Exposição global', 'Tipo de API', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
+    table(['Componente', 'Exposição global', 'Tipo de API', 'Membros públicos detectados', 'Arquivo', 'Carregado pelo Shell', 'Descrição inicial'], components.map(item => [
       item.name, item.exposed, item.kind, item.apiMembers.join(', ') || 'API sem membros listáveis', item.file,
+      index.includes(item.file) ? 'Sim' : 'Não — legado/desativado',
       item.description || 'Descrição funcional deve ser conferida.'
     ])),
     '',
@@ -1029,11 +1051,10 @@ async function main() {
     table(['Verificação', 'Resultado'], [
       ['index.html presente', index ? 'Aprovado' : 'Falhou'],
       ['Pontos únicos do Shell', mountsPass ? 'Aprovado' : 'Falhou'],
-      ['Dez páginas-base e módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
+      ['27 rotas de tela com módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Recursos vazio ou estrutura fixa válida', resourceStructurePass ? 'Aprovado' : 'Falhou'],
+      ['Menu inferior desativado', index.includes('pecas/menu-inferior/menu-inferior.js') ? 'Falhou' : 'Aprovado'],
+      ['Botão + desativado', index.includes('pecas/folha-lancamentos/folha-lancamentos.js') ? 'Falhou' : 'Aprovado'],
       ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
       ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
       ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
@@ -1097,6 +1118,7 @@ export {
   extractBalanced,
   splitTopLevelArray,
   extractResourceSections,
+  extractMenuGroups,
   parseTopLevelProperties,
   readStringLiteral,
   collectStringConstants,

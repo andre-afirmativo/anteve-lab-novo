@@ -12,7 +12,24 @@
 | entrada | paginas/entrada/entrada.js | paginas/entrada/entrada.css |
 | meu-mes | paginas/meu-mes/meu-mes.js | paginas/meu-mes/meu-mes.css |
 | perspectiva | paginas/perspectiva/perspectiva.js | paginas/perspectiva/perspectiva.css |
-| recursos | paginas/recursos/recursos.js | paginas/recursos/recursos.css |
+| recursos/atividades | paginas/recursos/atividades.js | paginas/recursos/atividades.css |
+| recursos/calculadora | paginas/recursos/calculadora.js | paginas/recursos/calculadora.css |
+| recursos/cartoes | paginas/recursos/cartoes.js | paginas/recursos/cartoes.css |
+| recursos/cashback | paginas/recursos/cashback.js | paginas/recursos/cashback.css |
+| recursos/contas | paginas/recursos/contas.js | paginas/recursos/contas.css |
+| recursos/desafios | paginas/recursos/desafios.js | paginas/recursos/desafios.css |
+| recursos/diarios | paginas/recursos/diarios.js | paginas/recursos/diarios.css |
+| recursos/economia | paginas/recursos/economia.js | paginas/recursos/economia.css |
+| recursos/exportar | paginas/recursos/exportar.js | paginas/recursos/exportar.css |
+| recursos/juros-compostos | paginas/recursos/juros-compostos.js | paginas/recursos/juros-compostos.css |
+| recursos/lista-compras | paginas/recursos/lista-compras.js | paginas/recursos/lista-compras.css |
+| recursos/lixeira | paginas/recursos/lixeira.js | paginas/recursos/lixeira.css |
+| recursos/metas | paginas/recursos/metas.js | paginas/recursos/metas.css |
+| recursos/notas | paginas/recursos/notas.js | paginas/recursos/notas.css |
+| recursos/objetivos | paginas/recursos/objetivos.js | paginas/recursos/objetivos.css |
+| recursos/parcelas | paginas/recursos/parcelas.js | paginas/recursos/parcelas.css |
+| recursos/porcentagem | paginas/recursos/porcentagem.js | paginas/recursos/porcentagem.css |
+| recursos/resumo-mes | paginas/recursos/resumo-mes.js | paginas/recursos/resumo-mes.css |
 | saida | paginas/saida/saida.js | paginas/saida/saida.css |
 
 ## Componentes em pecas/
@@ -26,6 +43,7 @@
 | folha-lancamentos | FolhaLancamentos | abrir, fechar, alternar | pecas/folha-lancamentos/folha-lancamentos.js | pecas/folha-lancamentos/folha-lancamentos.css |
 | menu-inferior | MenuInferior | iniciar, ativar | pecas/menu-inferior/menu-inferior.js | pecas/menu-inferior/menu-inferior.css |
 | menu-lateral | MenuLateral | iniciar, abrir, fechar | pecas/menu-lateral/menu-lateral.js | pecas/menu-lateral/menu-lateral.css |
+| ui | AnteveUI | icon, button, money, progress, field, select, textarea, checkbox, range, escape | pecas/ui/ui.js | pecas/ui/ui.css |
 
 ## Componentes independentes por página
 
@@ -52,9 +70,9 @@
 - scripts/browser-smoke.test.mjs
 - scripts/version-bump.mjs
 
-Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.
+Novas telas devem ser registradas em base/registro-paginas.js e incluídas explicitamente no menu lateral. Não existe página ou catálogo intermediário Recursos.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 25d640948b102c2437f1.

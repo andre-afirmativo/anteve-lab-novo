@@ -16,12 +16,6 @@
     return String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
   }
 
-  function estadoAtivo(pagina, id) {
-    if (pagina && pagina.itemMenuInferior) return pagina.itemMenuInferior;
-    if (String(id).startsWith('recursos/')) return 'recursos';
-    return null;
-  }
-
   function mostrarErro(titulo, mensagem) {
     container.innerHTML = `
       <section class="pagina pagina--erro" role="alert">
@@ -63,7 +57,6 @@
       paginaAtual = null;
       container.setAttribute('aria-busy', 'false');
       mostrarErro('Página não encontrada', 'Este endereço ainda não está registrado no aplicativo.');
-      window.MenuInferior?.ativar(null);
       document.title = 'Página não encontrada — Antevê Lab';
       return;
     }
@@ -107,7 +100,6 @@
       desmontarPagina = typeof resultado === 'function' ? resultado : null;
       paginaAtual = id;
       container.setAttribute('aria-busy', 'false');
-      window.MenuInferior?.ativar(estadoAtivo(registro, id));
       document.title = `${registro.titulo} — Antevê Lab`;
       document.dispatchEvent(new CustomEvent('pagina-carregada', {
         detail: { id, titulo: registro.titulo }
@@ -117,7 +109,6 @@
       console.error('Falha ao carregar página:', erro);
       container.setAttribute('aria-busy', 'false');
       mostrarErro('Não foi possível abrir esta página', 'O módulo apresentou um erro ao ser carregado. Tente novamente ou volte para Meu Mês.');
-      window.MenuInferior?.ativar(estadoAtivo(registro, id));
     }
   }
 

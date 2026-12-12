@@ -1,14 +1,14 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Fingerprint do código: 91eed6171d6403e9d1a1
-- Arquivos analisados: 51
-- Mudanças de arquivos detectadas: 1
+- Fingerprint do código: 25d640948b102c2437f1
+- Arquivos analisados: 87
+- Mudanças de arquivos detectadas: 49
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
-- Recursos locais validados: 23
+- Recursos locais validados: 21
 - Recursos dinâmicos identificados: 2
-- Componentes com análise de consumidores: 7
+- Componentes com análise de consumidores: 8
 - Componentes independentes por página: 0
 - Nomes de eventos não resolvidos estaticamente: 0
 - Erros encontrados: 0
@@ -18,11 +18,10 @@
 | --- | --- |
 | index.html presente | Aprovado |
 | Pontos únicos do Shell | Aprovado |
-| Dez páginas-base e módulos JS/CSS | Aprovado |
+| 27 rotas de tela com módulos JS/CSS | Aprovado |
 | Correspondência entre páginas e rotas dinâmicas | Aprovado |
-| Ordem exata do menu inferior | Aprovado |
-| Opções e rotas do botão + | Aprovado |
-| Recursos vazio ou estrutura fixa válida | Aprovado |
+| Menu inferior desativado | Aprovado |
+| Botão + desativado | Aprovado |
 | Referências locais HTML/CSS/JavaScript | Aprovado |
 | Importações relativas | Aprovado |
 | Sintaxe JavaScript (inclui scripts de automação e testes) | Aprovado |
@@ -41,4 +40,4 @@ A automação não substitui testes visuais, de responsividade, acessibilidade o
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 25d640948b102c2437f1.

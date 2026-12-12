@@ -13,7 +13,7 @@
 
 Este documento organiza as telas, rotas, módulos e fluxos encontrados na V2 para orientar a reprodução no ANTEVÊ LAB NOVO. Ele registra a referência e a arquitetura desejada; não copia código, regras financeiras, credenciais, sessões ou integrações do repositório de origem.
 
-Esta etapa é **somente mapeamento documental**. Nenhuma tela, rota, regra de negócio ou componente funcional foi modificado. O repositório V2 foi consultado em modo de leitura.
+Este documento permanece como inventário de referência da V2. A reconstrução funcional está sendo executada em branch dedicada do repositório de destino, com módulos próprios e estados demonstrativos. O repositório V2 continua sendo consultado somente em modo de leitura.
 
 A regra de navegação definida para o LAB NOVO é:
 
@@ -29,7 +29,7 @@ Consequências dessa regra:
 - Páginas e módulos deverão continuar independentes durante a reprodução. Não antecipar conexões financeiras, persistência, sincronização ou dependências entre telas.
 - A integração final da navegação e dos fluxos compartilhados acontece depois que as telas necessárias estiverem reproduzidas e validadas individualmente.
 
-**Importante:** a versão publicada atual do LAB NOVO ainda contém o menu inferior e o botão `+`, pois esta etapa não alterou o aplicativo. A regra de menu lateral único está mapeada como destino obrigatório para a etapa de integração final; não declarar que já está implementada.
+**Estado de implementação:** nesta branch de reconstrução, o menu lateral já é a única navegação global: menu inferior, botão `+` e catálogo Recursos não são carregados. Essa alteração ainda depende de validação e integração na main; portanto, a versão publicada atual não deve ser considerada atualizada.
 
 ## 2. Menu lateral encontrado na V2
 
@@ -103,7 +103,7 @@ Arquivo: `app-v2/src/screens/finance/ResourceDirectory.jsx`.
 | Organização | Lista de Compras | `/lista-compras` |
 | Organização | Lixeira | `/lixeira` |
 
-A classificação acima documenta a origem. No destino, os 19 itens são destinos a serem organizados dentro do menu lateral único; não manter “Recursos” como um segundo menu. A ordem e a apresentação final devem respeitar a organização visual aprovada para o menu lateral.
+A classificação acima documenta a origem. No destino, somente 18 destinos serão reconstruídos e organizados dentro do menu lateral único. ANTEVÊ Inteligente está excluído deste conjunto e não terá item ou rota de Recursos. Contas permanece como exceção com somente o título, sem conteúdo interno. Não manter “Recursos” como um segundo menu.
 
 ### Navegação inferior da origem — não reproduzir
 
@@ -132,7 +132,7 @@ A tabela separa páginas independentes de rotas auxiliares. Aliases são endere�
 | Visão geral | Dashboard | `/dashboard` | `screens/finance/Reports.tsx` | Situação financeira, previsão, movimentações por tipo, maiores gastos, ritmo diário, economia, objetivos, desafios e cashback. |
 | Financeiro | Diários / Orçamentos | `/previsao`, `/orcamentos` | `screens/finance/Reports.tsx` | Planejamento mensal, valores registrados, disponível, média por dia e limite diário. Os dois caminhos usam o mesmo módulo. |
 | Financeiro | Cartões | `/cartoes` | `screens/finance/Resources.tsx` | Cartões cadastrados, cores individuais, limites, compras, parcelas e faturas. |
-| Financeiro | Contas | `/contas` | `screens/finance/Resources.tsx` | Gestão e visualização das contas de economia/contas vinculadas. Reutiliza o módulo Savings em modo de contas. |
+| Financeiro | Contas | `/contas` | `screens/finance/Resources.tsx` | Exceção do destino: somente o título “Contas”, sem conteúdo interno, botões, formulários, menus ou funcionalidades. |
 | Financeiro | Economia | `/meta`, `/economias` | `screens/finance/Resources.tsx` | Meta de economia, contas, aportes, resgates, saldos e extrato. `/meta` abre uma visualização específica do mesmo módulo. |
 | Financeiro | Atividades | `/atividades`, `/lancamentos` | `screens/finance/Activities.tsx` | Lista de movimentações, busca, filtros, histórico e ações sobre os lançamentos. Os dois caminhos usam o mesmo módulo. |
 | Financeiro | Lançamentos de um dia | `/dia/:day` | `screens/finance/DayScreen.tsx` | Detalhe contextual do dia, totais, movimentos, faturas e ação para novo lançamento. Não é item independente do menu. |
@@ -225,11 +225,11 @@ Referência conferida em `main`: `31f238e83f4be4edbb42fd8336e088fa3d8e38a8`.
 
 | Parte | Estado confirmado no LAB NOVO |
 |---|---|
-| Estrutura do menu lateral | Reproduzida e publicada na PR #33. Tem os três grupos, dez itens da V2, cabeçalho fictício, acesso demonstrativo ao perfil, Sair demonstrativo e item condicional de diferenças. |
+| Estrutura do menu lateral | Base global preservada; nesta branch foram incluídos os 18 destinos do conjunto Financeiro, Ferramentas, Consultas e Organização. |
 | Tela Aparência | Reproduzida como módulo independente e publicada na PR #35; rota `#/aparencia`. |
-| Demais itens do menu lateral | Ainda provisórios; não tratar como telas reproduzidas. |
-| Meu Mês, Perspectiva, Dashboard, Recursos, Entrada, Saída, Diários, Cartão e Economia | Há módulos/rotas-base no LAB NOVO, mas não equivalem à reprodução integral das telas V2 descritas neste inventário. Validar cada módulo antes de considerá-lo concluído. |
-| Navegação global exclusiva pelo menu lateral | **Ainda não implementada.** A versão atual ainda mantém menu inferior e botão `+`; a troca para menu lateral único pertence à integração final. |
+| 18 destinos do conjunto Recursos | Reconstruídos em módulos próprios nesta branch, com dados demonstrativos; aguardam validação integral. |
+| Meu Mês, Perspectiva, Dashboard, Entrada, Saída, Diários, Cartão e Economia | Há módulos/rotas-base no LAB NOVO, mas não equivalem à reprodução integral das telas V2 descritas neste inventário. Validar cada módulo antes de considerá-lo concluído. |
+| Navegação global exclusiva pelo menu lateral | Implementada nesta branch; menu inferior, botão `+` e catálogo Recursos não são carregados. Ainda não integrada à main. |
 | Conexões financeiras reais | Não presumir. O ambiente atual tem dados fictícios e não comprova motor financeiro, banco, persistência de dados financeiros ou sincronização real. |
 
 ## 8. Plano de execução retomado a partir deste mapa
