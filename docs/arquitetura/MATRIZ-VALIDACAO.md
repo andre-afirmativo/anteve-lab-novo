@@ -9,6 +9,7 @@
 - Recursos locais validados: 22
 - Recursos dinâmicos identificados: 2
 - Componentes com análise de consumidores: 7
+- Componentes independentes por página: 0
 - Nomes de eventos não resolvidos estaticamente: 0
 - Erros encontrados: 0
 - Avisos: 2

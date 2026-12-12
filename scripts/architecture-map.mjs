@@ -327,6 +327,44 @@ function extractDynamicUrlTemplates(source, file = '') {
   return references;
 }
 
+function discoverPageModules(filePaths) {
+  const pages = new Map();
+  for (const file of filePaths) {
+    const match = String(file).match(/^paginas\/([^/]+)\/\1\.(js|mjs|css)$/);
+    if (!match) continue;
+    const slug = match[1];
+    const kind = match[2] === 'css' ? 'css' : 'js';
+    if (!pages.has(slug)) pages.set(slug, {});
+    pages.get(slug)[kind] = file;
+  }
+  return pages;
+}
+
+function discoverIndependentComponents(filePaths, imports, content) {
+  const availableFiles = new Set(filePaths);
+  const componentFiles = filePaths.filter(file =>
+    /^paginas\/[^/]+\/componentes\/.+\.(?:js|mjs)$/.test(file)
+  );
+  return componentFiles.map(file => {
+    const match = file.match(/^paginas\/([^/]+)\/componentes\/(.+)\.(?:js|mjs)$/);
+    const source = content.get(file) || '';
+    const exports = [...source.matchAll(/\bexport\s+(?:(?:async\s+)?function|class|const|let|var)\s+([A-Za-z_$][\w$]*)/g)]
+      .map(item => item[1]);
+    const consumers = imports
+      .filter(item => item.local && item.resolved && item.path === file)
+      .map(item => item.file);
+    const css = file.replace(/\.(?:js|mjs)$/, '.css');
+    return {
+      page: match ? match[1] : '',
+      name: match ? path.posix.basename(match[2]) : path.posix.basename(file),
+      file,
+      css: availableFiles.has(css) ? css : '',
+      exports,
+      consumers: [...new Set(consumers)]
+    };
+  });
+}
+
 function parseGitNameStatus(output) {
   return String(output || '').split(/\r?\n/).filter(Boolean).flatMap(line => {
     const [status, first, second] = line.split('\t');
@@ -448,13 +486,7 @@ async function main() {
   const menu = content.get('pecas/menu-inferior/menu-inferior.js') || '';
   const sheet = content.get('pecas/folha-lancamentos/folha-lancamentos.js') || '';
 
-  const pageFiles = files.map(rel).filter(p => /^paginas\/[^/]+\/[^/]+\.(js|mjs|css)$/.test(p));
-  const pages = new Map();
-  for (const file of pageFiles) {
-    const parts = file.split('/');
-    if (!pages.has(parts[1])) pages.set(parts[1], {});
-    pages.get(parts[1])[path.extname(file).slice(1)] = file;
-  }
+  const pages = discoverPageModules(files.map(rel));
 
   const routes = [];
   const routePattern = /\['([^']+)',\s*criarRegistro\(\s*'([^']+)'\s*,\s*'([^']+)'/g;
@@ -569,6 +601,10 @@ async function main() {
     }
     return { ...component, consumers };
   });
+
+  const independentComponents = discoverIndependentComponents(
+    files.map(rel), imports, content
+  );
 
   const errors = [];
   const warnings = [];
@@ -847,6 +883,12 @@ async function main() {
     table(['Componente', 'API global', 'Consumidores detectados'], componentConsumers.map(item => [
       item.name, item.exposed, item.consumers.join(', ') || 'Nenhum consumidor estático identificado'
     ])),
+    '',
+    '## Consumidores de componentes independentes',
+    '',
+    table(['Página', 'Componente', 'Arquivo', 'Consumidores'], independentComponents.map(item => [
+      item.page, item.name, item.file, item.consumers.join(', ') || 'Nenhum importador estático identificado'
+    ])),
     '- paginas/<slug>/: impacto primário na própria página; conferir contratos e componentes usados.',
     '- Eventos e contratos: conferir emissores e consumidores.',
     footer
@@ -863,6 +905,13 @@ async function main() {
     '',
     table(['Módulo', 'API global', 'Membros públicos detectados', 'JavaScript', 'CSS esperado'], components.map(item => [
       item.name, item.exposed, item.apiMembers.join(', ') || 'não identificado', item.file, item.file.replace(/\.js$/, '.css')
+    ])),
+    '',
+    '## Componentes independentes por página',
+    '',
+    table(['Página', 'Componente', 'Exports', 'JavaScript', 'CSS', 'Consumidores'], independentComponents.map(item => [
+      item.page, item.name, item.exports.join(', ') || 'não identificado', item.file,
+      item.css || 'CSS próprio não identificado', item.consumers.join(', ') || 'Nenhum importador estático identificado'
     ])),
     '',
     '## Base, automação e entrada',
@@ -907,6 +956,7 @@ async function main() {
     '- Recursos locais validados: ' + localResourceReferences.filter(item => item.resolved).length,
     '- Recursos dinâmicos identificados: ' + dynamicResources.length,
     '- Componentes com análise de consumidores: ' + componentConsumers.length,
+    '- Componentes independentes por página: ' + independentComponents.length,
     '- Nomes de eventos não resolvidos estaticamente: ' + unresolvedEvents.length,
     '- Erros encontrados: ' + errors.length,
     '- Avisos: ' + warnings.length,
@@ -969,6 +1019,7 @@ async function main() {
     events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
     imports, dynamicImports, dynamicResources, localResourceReferences, unresolvedEvents, missingImports, fileChanges,
     components: componentConsumers.map(item => ({ name: item.name, api: item.apiMembers, consumers: item.consumers })),
+    independentComponents,
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
 
@@ -985,6 +1036,8 @@ export {
   inferExpressionType,
   collectObjectConstants,
   extractImportSpecifiers,
+  discoverPageModules,
+  discoverIndependentComponents,
   extractDynamicUrlTemplates,
   parseComponentApi,
   extractDynamicRoutes,

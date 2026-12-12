@@ -78,6 +78,11 @@
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
 | Adicionado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
+## Consumidores de componentes independentes
+
+| Página | Componente | Arquivo | Consumidores |
+| --- | --- | --- | --- |
+
 ## Critérios de impacto
 
 - base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.
