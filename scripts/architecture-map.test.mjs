@@ -236,11 +236,11 @@ test('discoverPageModules reconhece páginas-base e módulos independentes do gr
       js: 'paginas/meu-mes/meu-mes.js',
       css: 'paginas/meu-mes/meu-mes.css'
     }],
-    ['cartoes', {
+    ['recursos/cartoes', {
       js: 'paginas/recursos/cartoes.js',
       css: 'paginas/recursos/cartoes.css'
     }],
-    ['contas', {
+    ['recursos/contas', {
       js: 'paginas/recursos/contas.js',
       css: 'paginas/recursos/contas.css'
     }]
