@@ -12,24 +12,24 @@
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
 | meu-mes | paginas/meu-mes/meu-mes.js | Módulo independente encontrado; validar no navegador |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
-| recursos/atividades | paginas/recursos/atividades.js | Módulo independente encontrado; validar no navegador |
-| recursos/calculadora | paginas/recursos/calculadora.js | Módulo independente encontrado; validar no navegador |
-| recursos/cartoes | paginas/recursos/cartoes.js | Estrutura inicial / em construção |
-| recursos/cashback | paginas/recursos/cashback.js | Módulo independente encontrado; validar no navegador |
-| recursos/contas | paginas/recursos/contas.js | Módulo independente encontrado; validar no navegador |
-| recursos/desafios | paginas/recursos/desafios.js | Módulo independente encontrado; validar no navegador |
-| recursos/diarios | paginas/recursos/diarios.js | Módulo independente encontrado; validar no navegador |
-| recursos/economia | paginas/recursos/economia.js | Módulo independente encontrado; validar no navegador |
-| recursos/exportar | paginas/recursos/exportar.js | Módulo independente encontrado; validar no navegador |
-| recursos/juros-compostos | paginas/recursos/juros-compostos.js | Módulo independente encontrado; validar no navegador |
-| recursos/lista-compras | paginas/recursos/lista-compras.js | Módulo independente encontrado; validar no navegador |
-| recursos/lixeira | paginas/recursos/lixeira.js | Módulo independente encontrado; validar no navegador |
-| recursos/metas | paginas/recursos/metas.js | Módulo independente encontrado; validar no navegador |
-| recursos/notas | paginas/recursos/notas.js | Módulo independente encontrado; validar no navegador |
-| recursos/objetivos | paginas/recursos/objetivos.js | Módulo independente encontrado; validar no navegador |
-| recursos/parcelas | paginas/recursos/parcelas.js | Módulo independente encontrado; validar no navegador |
-| recursos/porcentagem | paginas/recursos/porcentagem.js | Módulo independente encontrado; validar no navegador |
-| recursos/resumo-mes | paginas/recursos/resumo-mes.js | Módulo independente encontrado; validar no navegador |
+| recursos/atividades | paginas/recursos/atividades.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/calculadora | paginas/recursos/calculadora.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/cartoes | paginas/recursos/cartoes.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/cashback | paginas/recursos/cashback.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/contas | paginas/recursos/contas.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/desafios | paginas/recursos/desafios.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/diarios | paginas/recursos/diarios.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/economia | paginas/recursos/economia.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/exportar | paginas/recursos/exportar.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/juros-compostos | paginas/recursos/juros-compostos.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/lista-compras | paginas/recursos/lista-compras.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/lixeira | paginas/recursos/lixeira.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/metas | paginas/recursos/metas.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/notas | paginas/recursos/notas.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/objetivos | paginas/recursos/objetivos.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/parcelas | paginas/recursos/parcelas.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/porcentagem | paginas/recursos/porcentagem.js | Tela reconstruída em módulo próprio; validar no navegador |
+| recursos/resumo-mes | paginas/recursos/resumo-mes.js | Tela reconstruída em módulo próprio; validar no navegador |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
 
 ## Peças compartilhadas detectadas
