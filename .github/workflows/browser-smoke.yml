@@ -48,27 +48,33 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/anteve-lab-server.log 2>&1 &
           echo $! > /tmp/anteve-lab-server.pid
 
-      - name: Aguardar publicação do Pages para este commit
+      - name: Aguardar publicação do Pages para a versão mais recente da main
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          for tentativa in $(seq 1 60); do
+          for tentativa in $(seq 1 90); do
+            main_sha=$(curl -fsS \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/main" \
+              | jq -r '.sha // empty' || true)
+
             resposta=$(curl -fsS \
               -H "Accept: application/vnd.github+json" \
               -H "Authorization: Bearer $GITHUB_TOKEN" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=50" || true)
 
-            if echo "$resposta" | jq -e --arg sha "$GITHUB_SHA" \
+            if [ -n "$main_sha" ] && echo "$resposta" | jq -e --arg sha "$main_sha" \
               '.workflow_runs[]? | select(.name == "pages build and deployment" and .head_sha == $sha and .status == "completed" and .conclusion == "success")' >/dev/null; then
-              echo "GitHub Pages publicou o commit $GITHUB_SHA."
+              echo "GitHub Pages publicou a versão atual da main: $main_sha."
               exit 0
             fi
 
             sleep 5
           done
 
-          echo "::error::Não foi confirmada a publicação do GitHub Pages para o commit $GITHUB_SHA."
+          echo "::error::Não foi confirmada a publicação do GitHub Pages para a versão mais recente da main."
           exit 1
 
       - name: Aguardar aplicação local ou publicada
