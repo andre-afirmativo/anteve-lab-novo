@@ -36,7 +36,25 @@
 
 ## Recursos
 
-Recursos é o ponto de entrada destinado às páginas futuras. O registro permite adicionar novos módulos com IDs iniciados por recursos/. A tela consulta o registro e atualiza sua lista quando ocorre registro-paginas-atualizado.
+| Grupo | Item | ID | Destino |
+| --- | --- | --- | --- |
+| Financeiro | Contas | recursos/contas | Sem rota registrada |
+| Financeiro | Cartões | cartao | #/cartao |
+| Financeiro | Diários | diarios | #/diarios |
+| Financeiro | Economia | economia | #/economia |
+| Financeiro | Objetivos | recursos/objetivos | Sem rota registrada |
+| Financeiro | Desafios | recursos/desafios | Sem rota registrada |
+| Financeiro | Cashback | recursos/cashback | Sem rota registrada |
+| Financeiro | ANTEVÊ Inteligente | recursos/anteve-inteligente | Sem rota registrada |
+| Ferramentas | Calculadoras e simuladores | recursos/calculadoras-simuladores | Sem rota registrada |
+| Consultas | Atividades | recursos/atividades | Sem rota registrada |
+| Consultas | Maiores gastos | recursos/maiores-gastos | Sem rota registrada |
+| Consultas | Exportar informações | recursos/exportar-informacoes | Sem rota registrada |
+| Organização | Notas | recursos/notas | Sem rota registrada |
+| Organização | Lista de Compras | recursos/lista-compras | Sem rota registrada |
+| Organização | Lixeira | recursos/lixeira | Sem rota registrada |
+
+A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.
 
 ## Ciclo de navegação
 
@@ -48,4 +66,4 @@ Recursos é o ponto de entrada destinado às páginas futuras. O registro permit
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: fa36c078fc394687ade3.
+Fingerprint do código: 6d181057a3474de8af96.
