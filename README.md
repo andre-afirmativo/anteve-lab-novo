@@ -9,6 +9,7 @@ Laboratório web isolado para prototipar e testar novas ideias do Antevê com da
 - Cada página possui módulo JavaScript e CSS próprios em paginas/<slug>/.
 - Navegação por hash routes (#/meu-mes, #/perspectiva etc.).
 - Menu inferior: Meu Mês, Perspectiva, +, Dashboard e Recursos.
+- Aparência possui módulo próprio em `paginas/aparencia/`, rota `#/aparencia` e entrada pelo item correspondente do menu lateral.
 - O botão + abre Entrada, Saída, Diários, Cartão e Economia.
 - Recursos apresenta uma lista fixa de quatro grupos e 15 itens, na ordem definida em paginas/recursos/recursos.js.
 - Um item só fica navegável quando sua rota já está registrada. Itens sem módulo permanecem visíveis, sem link.
@@ -27,7 +28,11 @@ Laboratório web isolado para prototipar e testar novas ideias do Antevê com da
 
 O menu lateral compartilhado está sendo reproduzido a partir da estrutura da V2: Personalização (Aparência, Período do resumo e Notificações), Segurança (Privacidade, Bloqueio, Meus aparelhos e Cópias de segurança) e Suporte (Versão, Ajuda e Enviar sugestões). O cabeçalho de perfil e a opção Sair são ações independentes e usam identidade fictícia no LAB NOVO.
 
-O cabeçalho usa o avatar genérico e o nome fictício “Usuário Lab”; nenhum arquivo de foto, conta ou sessão é consultado. As opções permanecem sem navegação até que suas páginas sejam reproduzidas. Por enquanto, os cliques exibem o aviso provisório “em breve”. A opção condicional “Diferenças entre aparelhos” pode ser exibida no estado de demonstração com `window.ANTEVE_LAB.showDeviceDifferences = true`; ela não consulta sincronização real.
+O cabeçalho usa o avatar genérico e o nome fictício “Usuário Lab”; nenhum arquivo de foto, conta ou sessão é consultado. A tela Aparência já possui módulo independente e é a única opção de configuração conectada à sua rota. As demais opções permanecem sem navegação e exibem o aviso provisório “em breve”. A opção condicional “Diferenças entre aparelhos” pode ser exibida no estado de demonstração com `window.ANTEVE_LAB.showDeviceDifferences = true`; ela não consulta sincronização real.
+
+## Tela Aparência
+
+A tela `#/aparencia` reproduz as opções de tema, cor de destaque, animações, estilo dos ícones, apresentação dos indicadores e ícones personalizados. As preferências ficam no armazenamento local do navegador, sem conta, banco ou sincronização. O gerenciador global está em `base/preferencias-aparencia.js` e aplica o tema antes da montagem do Shell.
 
 ## Mapeamento arquitetural automático
 
