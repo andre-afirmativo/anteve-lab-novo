@@ -77,7 +77,6 @@
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
 | Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
-
 ## Critérios de impacto
 
 - base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.
