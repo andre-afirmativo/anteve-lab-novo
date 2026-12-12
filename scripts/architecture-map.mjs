@@ -682,7 +682,8 @@ async function main() {
   const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
   const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
-  const routeIds = new Set(routes.map(route => route.id));\n  if (!resourceStructurePass) errors.push('Estrutura fixa de Recursos inválida: esperado 4 grupos e 15 itens estáticos, com títulos e IDs únicos.');
+  const routeIds = new Set(routes.map(route => route.id));
+  if (!resourceStructurePass) errors.push('Estrutura fixa de Recursos inválida: esperado 4 grupos e 15 itens estáticos, com títulos e IDs únicos.');
 
   if (!index) errors.push('index.html não encontrado.');
   errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
