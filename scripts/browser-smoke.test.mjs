@@ -312,7 +312,8 @@ test('Controles visíveis possuem nomes acessíveis e a página mantém landmark
       await aguardarRota(page, slug);
 
       const estrutura = await page.evaluate(() => {
-        const controlesSemNome = [...document.querySelectorAll('button:visible, a:visible, input:visible, select:visible, textarea:visible')]
+        const controlesSemNome = [...document.querySelectorAll('button, a, input, select, textarea')]
+          .filter(elemento => elemento.getClientRects().length > 0)
           .filter(elemento => {
             const aria = elemento.getAttribute('aria-label') || elemento.getAttribute('aria-labelledby');
             const texto = (elemento.innerText || elemento.value || elemento.getAttribute('title') || '').trim();
