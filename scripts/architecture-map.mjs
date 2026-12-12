@@ -388,10 +388,15 @@ function extractDynamicUrlTemplates(source, file = '') {
 function discoverPageModules(filePaths) {
   const pages = new Map();
   for (const file of filePaths) {
-    const match = String(file).match(/^paginas\/([^/]+)\/\1\.(js|mjs|css)$/);
+    const match = String(file).match(/^paginas\/([^/]+)\/([^/]+)\.(js|mjs|css)$/);
     if (!match) continue;
-    const slug = match[1];
-    const kind = match[2] === 'css' ? 'css' : 'js';
+    const folder = match[1];
+    const filename = match[2];
+    // Páginas-base usam paginas/<slug>/<slug>.*. As telas de Recursos
+    // ficam independentes em paginas/recursos/<slug>.*.
+    if (folder !== filename && folder !== 'recursos') continue;
+    const slug = folder === 'recursos' && filename !== 'recursos' ? filename : folder;
+    const kind = match[3] === 'css' ? 'css' : 'js';
     if (!pages.has(slug)) pages.set(slug, {});
     pages.get(slug)[kind] = file;
   }
@@ -426,7 +431,8 @@ function discoverIndependentComponents(filePaths, imports, content) {
 function validateRequiredPageModules(requiredRoutes, pages, routeIds, content) {
   const errors = [];
   for (const id of requiredRoutes) {
-    const page = pages.get(id);
+    const slug = String(id).split('/').pop();
+    const page = pages.get(slug);
     if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
     if (!page || !page.js || !page.css) errors.push('Página-base ' + id + ': JS ou CSS ausente.');
     if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
@@ -693,7 +699,12 @@ async function main() {
 
   const errors = [];
   const warnings = [];
-  const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia'];
+  const requiredRoutes = [
+    'meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia',
+    'recursos/contas', 'recursos/cartoes', 'recursos/diarios', 'recursos/economia', 'recursos/objetivos', 'recursos/desafios', 'recursos/cashback',
+    'recursos/calculadora', 'recursos/porcentagem', 'recursos/juros-compostos', 'recursos/parcelas', 'recursos/metas',
+    'recursos/resumo-mes', 'recursos/atividades', 'recursos/exportar', 'recursos/notas', 'recursos/lista-compras', 'recursos/lixeira'
+  ];
   const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
   const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const routeIds = new Set(routes.map(route => route.id));
