@@ -1,0 +1,69 @@
+name: Validar execução no navegador
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/arquitetura/**'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/arquitetura/**'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-smoke-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://andre-afirmativo.github.io/anteve-lab-novo' || 'http://127.0.0.1:4173' }}
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Instalar Playwright
+        run: npm install --no-save --no-package-lock playwright
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Iniciar servidor local para Pull Request e execução manual
+        if: github.event_name != 'workflow_run'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/anteve-lab-server.log 2>&1 &
+          echo $! > /tmp/anteve-lab-server.pid
+
+      - name: Aguardar aplicação local ou publicada
+        run: |
+          for tentativa in $(seq 1 30); do
+            if curl -fsS "$PLAYWRIGHT_BASE_URL/" >/dev/null; then
+              echo "Aplicação respondeu em $PLAYWRIGHT_BASE_URL"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::A aplicação não respondeu em $PLAYWRIGHT_BASE_URL"
+          cat /tmp/anteve-lab-server.log 2>/dev/null || true
+          exit 1
+
+      - name: Testes reais de navegador
+        run: node --test tests/browser-smoke.test.mjs
