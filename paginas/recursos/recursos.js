@@ -1,4 +1,42 @@
-/* Recursos é o ponto de entrada para páginas futuras. Não duplica o Shell. */
+/* Recursos organiza os módulos por área e mantém o Shell global. */
+
+const secoes = [
+  {
+    titulo: 'Financeiro',
+    itens: [
+      ['Contas', 'recursos/contas'],
+      ['Cartões', 'recursos/cartoes'],
+      ['Diários', 'recursos/diarios'],
+      ['Economia', 'recursos/economia'],
+      ['Objetivos', 'recursos/objetivos'],
+      ['Desafios', 'recursos/desafios'],
+      ['Cashback', 'recursos/cashback'],
+      ['ANTEVÊ Inteligente', 'recursos/anteve-inteligente']
+    ]
+  },
+  {
+    titulo: 'Consultas',
+    itens: [
+      ['Atividades', 'recursos/atividades'],
+      ['Maiores gastos', 'recursos/maiores-gastos']
+    ]
+  },
+  {
+    titulo: 'Ferramentas',
+    itens: [
+      ['Calculadoras e simuladores', 'recursos/calculadoras-simuladores'],
+      ['Exportar informações', 'recursos/exportar-informacoes']
+    ]
+  },
+  {
+    titulo: 'Organização',
+    itens: [
+      ['Notas', 'recursos/notas'],
+      ['Lista de Compras', 'recursos/lista-compras'],
+      ['Lixeira', 'recursos/lixeira']
+    ]
+  }
+];
 
 export function montar({ container }) {
   const pagina = document.createElement('section');
@@ -7,57 +45,60 @@ export function montar({ container }) {
   const cabecalho = document.createElement('header');
   cabecalho.className = 'pagina__cabecalho';
 
-  const rotulo = document.createElement('span');
-  rotulo.className = 'pagina__rotulo';
-  rotulo.textContent = 'Área de expansão';
-
   const titulo = document.createElement('h1');
   titulo.className = 'pagina__titulo';
   titulo.textContent = 'Recursos';
-
-  const descricao = document.createElement('p');
-  descricao.className = 'pagina__descricao';
-  descricao.textContent = 'Esta área receberá as páginas e ferramentas futuras do ANTEVÊ.';
+  cabecalho.append(titulo);
 
   const lista = document.createElement('div');
   lista.className = 'pagina__lista-recursos';
 
-  const estado = document.createElement('p');
-  estado.className = 'pagina__estado';
+  const secoesRenderizadas = secoes.map(secao => {
+    const grupo = document.createElement('section');
+    grupo.className = 'recursos__secao';
 
-  cabecalho.append(rotulo, titulo, descricao);
-  pagina.append(cabecalho, lista, estado);
+    const tituloSecao = document.createElement('h2');
+    tituloSecao.className = 'recursos__titulo-secao';
+    tituloSecao.textContent = secao.titulo;
+
+    const itens = document.createElement('div');
+    itens.className = 'recursos__itens';
+
+    const linhas = secao.itens.map(([nome, id]) => {
+      const linha = document.createElement('div');
+      linha.className = 'recursos__item';
+      linha.dataset.recursoId = id;
+      linha.textContent = nome;
+      itens.appendChild(linha);
+      return linha;
+    });
+
+    grupo.append(tituloSecao, itens);
+    lista.appendChild(grupo);
+    return { secao, linhas };
+  });
+
+  pagina.append(cabecalho, lista);
   container.replaceChildren(pagina);
 
-  function atualizarLista() {
-    const recursos = window.RegistroPaginas.listarRecursos();
-    lista.replaceChildren();
+  function atualizarLinks() {
+    for (const { secao, linhas } of secoesRenderizadas) {
+      secao.itens.forEach(([nome, id], index) => {
+        const registro = window.RegistroPaginas.obter(id);
+        const linhaAtual = linhas[index];
+        const elemento = registro ? document.createElement('a') : document.createElement('div');
+        elemento.className = 'recursos__item';
+        elemento.textContent = nome;
 
-    if (!recursos.length) {
-      estado.textContent = 'As páginas futuras aparecerão aqui quando forem adicionadas ao registro de Recursos.';
-      return;
+        if (registro) elemento.href = `#/${registro.id}`;
+        linhaAtual.replaceWith(elemento);
+        linhas[index] = elemento;
+      });
     }
-
-    estado.textContent = '';
-    recursos.forEach(recurso => {
-      const link = document.createElement('a');
-      link.className = 'pagina__recurso-link';
-      link.href = `#/${recurso.id}`;
-
-      const texto = document.createElement('span');
-      texto.textContent = recurso.titulo;
-
-      const seta = document.createElement('span');
-      seta.setAttribute('aria-hidden', 'true');
-      seta.textContent = '›';
-
-      link.append(texto, seta);
-      lista.appendChild(link);
-    });
   }
 
-  document.addEventListener('registro-paginas-atualizado', atualizarLista);
-  atualizarLista();
+  document.addEventListener('registro-paginas-atualizado', atualizarLinks);
+  atualizarLinks();
 
-  return () => document.removeEventListener('registro-paginas-atualizado', atualizarLista);
+  return () => document.removeEventListener('registro-paginas-atualizado', atualizarLinks);
 }
