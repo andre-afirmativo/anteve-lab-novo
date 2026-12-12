@@ -657,6 +657,8 @@ test('Menu lateral reproduz a hierarquia da V2 sem conectar páginas ainda inexi
     await page.locator('.menu__item[data-menu-item="notas"]').click();
     await aguardarRota(page, 'notas');
     assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Notas');
+    await page.evaluate(destino => window.Navegacao.navegar(destino), rotaInicial);
+    await aguardarRota(page, rotaInicial);
 
     await page.locator('.cab [data-acao="menu"]').click();
     await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
