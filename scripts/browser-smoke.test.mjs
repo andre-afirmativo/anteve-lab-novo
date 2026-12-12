@@ -22,7 +22,7 @@ before(async()=>{browser=await chromium.launch({headless:true});});
 after(async()=>{if(browser)await browser.close();});
 
 async function abrirAplicativo(viewport={width:1365,height:900},hash='#/meu-mes'){
- const page=await browser.newPage({viewport}),runtimeErrors=[];
+ const page=await browser.newPage({viewport}),runtimeErrors=[],expectedRoute=hash.replace(/^#\\/?/,'')||'meu-mes';
  page.on('pageerror',error=>runtimeErrors.push(error.message));
  page.on('console',message=>{if(message.type()==='error')runtimeErrors.push('console: '+message.text());});
  await page.goto(BASE_URL+'/'+hash,{waitUntil:'domcontentloaded'});
@@ -33,7 +33,7 @@ async function abrirAplicativo(viewport={width:1365,height:900},hash='#/meu-mes'
   throw new Error('Página inicial não montou: '+JSON.stringify(debug)+'; erros: '+runtimeErrors.join(' | '));
  }
  const initial=await page.evaluate(()=>({route:window.Navegacao?.paginaAtual(),hash:location.hash,title:document.querySelector('#app-page h1')?.textContent}));
- if(initial.route!=='meu-mes')throw new Error('Falha na rota inicial: '+JSON.stringify(initial)+'; erros: '+runtimeErrors.join(' | '));
+ if(initial.route!==expectedRoute)throw new Error('Falha na rota inicial: '+JSON.stringify(initial)+'; esperado: '+expectedRoute+'; erros: '+runtimeErrors.join(' | '));
  await page.locator('body > .menu-raiz').waitFor({state:'attached'});
  await page.waitForSelector('#app-footer .app-footer');
  return{page,runtimeErrors};
@@ -103,6 +103,24 @@ test('Shell único, menu lateral e 18 telas independentes',async()=>{
   assert.deepEqual(contas,{title:'Contas',children:1,descendants:1});
   assert.deepEqual(runtimeErrors,[]);
  }finally{await page.close();}
+});
+
+test('As 18 rotas de Recursos abrem diretamente e mantêm o módulo após atualização',async()=>{
+ const resources=PAGE_ROUTES.filter(slug=>slug.startsWith('recursos/'));
+ for(const slug of resources){
+  const {page,runtimeErrors}=await abrirAplicativo({width:390,height:844},'#/'+slug);
+  try{
+   await verificarCssDaPagina(page,slug);
+   assert.equal((await page.locator('#app-page h1').textContent()).trim(),TITLES[slug]);
+   assert.deepEqual(runtimeErrors,[]);
+   if(['recursos/cartoes','recursos/lixeira'].includes(slug)){
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(destino=>window.Navegacao?.paginaAtual()===destino,slug,{timeout:10000});
+    await verificarCssDaPagina(page,slug);
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(),TITLES[slug]);
+   }
+  }finally{await page.close();}
+ }
 });
 
 test('Controles principais das telas mantêm estados e cálculos locais',async()=>{
