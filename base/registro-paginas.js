@@ -3,11 +3,10 @@
   const scriptAtual = document.currentScript;
   const raiz = new URL('../', scriptAtual.src);
 
-  function criarRegistro(id, titulo, descricao, arquivo, itemMenuInferior) {
+  function criarRegistro(id, titulo, descricao, arquivo) {
     const base = arquivo.includes('/') ? arquivo : arquivo + '/' + arquivo;
     return {
       id, titulo, descricao,
-      itemMenuInferior: itemMenuInferior || null,
       css: new URL(`paginas/${base}.css?v=16`, raiz).href,
       carregar: () => import(new URL(`paginas/${base}.js?v=16`, raiz).href)
     };
@@ -49,7 +48,7 @@
     if (!id.startsWith('recursos/')) throw new Error('Páginas futuras devem usar o namespace recursos/nome-da-pagina.');
     if (paginas.has(id)) throw new Error('A página "' + id + '" já está registrada.');
     if (!definicao.titulo || typeof definicao.carregar !== 'function') throw new Error('A página precisa de titulo e função carregar().');
-    const pagina = {id,titulo:String(definicao.titulo),descricao:String(definicao.descricao||''),css:definicao.css||null,carregar:definicao.carregar,itemMenuInferior:null};
+    const pagina = {id,titulo:String(definicao.titulo),descricao:String(definicao.descricao||''),css:definicao.css||null,carregar:definicao.carregar};
     paginas.set(id,pagina);
     document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
     return pagina;
