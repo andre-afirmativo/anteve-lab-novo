@@ -2,7 +2,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-const BASE_URL = (process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173').replace(/\\/+$/, '');
+const BASE_URL = (process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173').replace(/\/+$/, '');
 const PAGE_ROUTES = [
   'meu-mes','perspectiva','dashboard','entrada','saida','diarios','cartao','economia','aparencia',
   'recursos/contas','recursos/cartoes','recursos/diarios','recursos/economia','recursos/objetivos','recursos/desafios','recursos/cashback',
