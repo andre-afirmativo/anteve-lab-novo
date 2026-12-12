@@ -5,6 +5,8 @@ import {
   cssError,
   extractBalanced,
   extractImportSpecifiers,
+  discoverPageModules,
+  discoverIndependentComponents,
   extractDynamicUrlTemplates,
   extractLocalResourceReferences,
   resolveLocalReference,
@@ -185,6 +187,49 @@ test('resolveRelativeImport valida somente caminhos relativos e reconhece extens
   });
   assert.equal(resolveRelativeImport('base/app.js', 'https://cdn.example/app.js', available).local, false);
   assert.equal(resolveRelativeImport('base/app.js', './missing.js', available).resolved, false);
+});
+
+test('discoverPageModules seleciona somente JS e CSS com o slug da página', () => {
+  const files = [
+    'paginas/relatorios/relatorios.js',
+    'paginas/relatorios/relatorios.css',
+    'paginas/relatorios/tema.css',
+    'paginas/relatorios/componentes/resumo-relatorios.css',
+    'paginas/meu-mes/meu-mes.js',
+    'paginas/meu-mes/meu-mes.css'
+  ];
+  assert.deepEqual([...discoverPageModules(files).entries()], [
+    ['relatorios', {
+      js: 'paginas/relatorios/relatorios.js',
+      css: 'paginas/relatorios/relatorios.css'
+    }],
+    ['meu-mes', {
+      js: 'paginas/meu-mes/meu-mes.js',
+      css: 'paginas/meu-mes/meu-mes.css'
+    }]
+  ]);
+});
+
+test('discoverIndependentComponents identifica componente da página, CSS, exports e importadores', () => {
+  const file = 'paginas/relatorios/componentes/resumo-relatorios.js';
+  const css = 'paginas/relatorios/componentes/resumo-relatorios.css';
+  const importer = 'paginas/relatorios/relatorios.js';
+  const content = new Map([[file, 'export function criarResumoRelatorios() {}']]);
+  const imports = [{
+    file: importer,
+    target: './componentes/resumo-relatorios.js',
+    local: true,
+    resolved: true,
+    path: file
+  }];
+  assert.deepEqual(discoverIndependentComponents([file, css, importer], imports, content), [{
+    page: 'relatorios',
+    name: 'resumo-relatorios',
+    file,
+    css,
+    exports: ['criarResumoRelatorios'],
+    consumers: [importer]
+  }]);
 });
 
 test('extractDynamicUrlTemplates documenta os caminhos JS e CSS de páginas independentes', () => {
