@@ -747,13 +747,13 @@ Essa exceção vale somente para a frente atual de reprodução integral V2 no L
 
 ### 2026-12-12 — Inventário geral V2 e diretriz de navegação lateral única (PR #37)
 
-- **Estado:** em validação documental na PR #37.
+- **Estado:** integrado e validado.
 - **Resumo:** inventário das telas, rotas, aliases, módulos e fluxos de referência V2; definição do menu lateral como único menu global do LAB NOVO; registro da reprodução independente por grupos e de uma única publicação Web ao final do conjunto.
 - **Módulo(s):** documentação de arquitetura e continuidade; nenhum módulo funcional alterado.
 - **Arquivos/documentos:** `docs/arquitetura/INVENTARIO-REFERENCIA-V2-E-MENU-LATERAL.md`, `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
-- **PR:** [#37 — Inventário das telas V2 e navegação exclusiva pelo menu lateral](https://github.com/andre-afirmativo/anteve-lab-novo/pull/37).
-- **Commit que incluiu a primeira versão desta diretriz na PR:** `72b93225e9a16f1b2e1902199134fb55b213ad44`.
-- **Testes:** revisão cruzada dos componentes de menu, registro de rotas e módulos de tela da branch de referência concluída; checks automáticos da PR pendentes.
-- **Publicação Web:** não aplicável nesta etapa documental; nenhum arquivo funcional foi modificado.
-- **Limites:** o repositório V2 foi somente consultado. A navegação lateral única ainda não foi implementada no aplicativo publicado.
-- **Próxima retomada:** concluir os checks e integrar a documentação; em seguida, iniciar a reprodução em grupos na branch dedicada, com validações internas e uma única Web final.
+- **PR:** [#37 — Inventário das telas V2 e navegação exclusiva pelo menu lateral](https://github.com/andre-afirmativo/anteve-lab-novo/pull/37), integrada por squash.
+- **Commit integrado:** `bcfd4fb9af84128c6793508f6fdc3d53e931f891`.
+- **Testes:** sincronização dos mapas aprovada na PR (run [48987233780](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48987233780)) e após o merge (run [48987374970](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48987374970)); smoke test de navegador aprovado na PR (12/12, run [48987233793](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48987233793)) e após o merge (12/12, run [48987374927](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48987374927)).
+- **Publicação Web:** nenhuma nova versão funcional foi solicitada ou produzida. O workflow de Pages foi acionado automaticamente no push documental e terminou com sucesso (run [48987373476](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48987373476)); nenhum arquivo funcional ou número de versão do aplicativo foi alterado.
+- **Limites:** o repositório V2 foi somente consultado. A navegação lateral única ainda não foi implementada no aplicativo publicado; foi registrada como arquitetura de destino.
+- **Próxima retomada:** iniciar a reprodução das telas em grupos, em branch dedicada, mantendo os módulos independentes, sem integração/publicação parcial e com uma única Web final.
