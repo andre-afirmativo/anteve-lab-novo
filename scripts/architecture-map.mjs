@@ -197,7 +197,7 @@ function extractResourceSections(source) {
 }
 
 function extractMenuGroups(source) {
-  const match = String(source || '').match(/\\bconst\\s+grupos\\s*=\\s*\\[/);
+  const match = String(source || '').match(/\bconst\s+grupos\s*=\s*\[/);
   if (!match) return [];
   const openIndex = match.index + match[0].lastIndexOf('[');
   const arraySource = extractBalanced(source, openIndex, '[', ']');
