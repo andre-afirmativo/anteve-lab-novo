@@ -1,6 +1,17 @@
 /* Recursos é o ponto de entrada para páginas futuras. Não duplica o Shell. */
 
 export function montar({ container }) {
+  // Fixture temporária da Fase 7: simula registro dinâmico de uma página futura.
+  if (!window.RegistroPaginas.obter('recursos/validacao-fase7')) {
+    window.RegistroPaginas.registrar({
+      id: 'recursos/validacao-fase7',
+      titulo: 'Validação Fase 7',
+      descricao: 'Página temporária usada para validar o mapa arquitetural.',
+      css: new URL('../validacao-fase7/validacao-fase7.css', import.meta.url).href,
+      carregar: () => import('../validacao-fase7/validacao-fase7.js')
+    });
+  }
+
   const pagina = document.createElement('section');
   pagina.className = 'pagina pagina--recursos';
 
