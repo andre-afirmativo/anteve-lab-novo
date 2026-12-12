@@ -21,13 +21,15 @@
 | pagina-carregada | base/navegacao.js | Não detectado | Sem consumidor detectado |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | Não detectado | Sem consumidor detectado |
 | registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js | Emissão e consumo detectados |
+| relatorios-atualizados | paginas/relatorios/relatorios.js | paginas/relatorios/componentes/resumo-relatorios.js | Emissão e consumo detectados |
 
 ## Contratos de dados dos eventos personalizados
 
 | Evento | Emissor | Payload detail detectado |
 | --- | --- | --- |
 | pagina-carregada | base/navegacao.js | id: expressão; titulo: expressão |
-| registro-paginas-atualizado | base/registro-paginas.js | sem payload detail detectado |
+| registro-paginas-atualizado | base/registro-paginas.js | id: expressão; titulo: expressão |
+| relatorios-atualizados | paginas/relatorios/relatorios.js | id: string; titulo: string; versao: number; ativo: boolean |
 | alertas-atualizados | pecas/alertas/alertas.js | sem payload detail detectado |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | data: date; modo: expressão |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | aberta: expressão |
@@ -50,4 +52,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: 121056d5c1d061a8a854.

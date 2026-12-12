@@ -12,6 +12,7 @@
 | meu-mes | paginas/meu-mes/meu-mes.js | Estrutura inicial / em construção |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
 | recursos | paginas/recursos/recursos.js | Módulo encontrado; validar no navegador |
+| relatorios | paginas/relatorios/relatorios.js | Módulo encontrado; validar no navegador |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
 
 ## Peças compartilhadas detectadas
@@ -25,6 +26,7 @@
 | folha-lancamentos | FolhaLancamentos | pecas/folha-lancamentos/folha-lancamentos.js |
 | menu-inferior | MenuInferior | pecas/menu-inferior/menu-inferior.js |
 | menu-lateral | MenuLateral | pecas/menu-lateral/menu-lateral.js |
+| painel-acoes | PainelAcoes | pecas/painel-acoes/painel-acoes.js |
 
 ## Fluxos conhecidos
 
@@ -37,4 +39,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: 121056d5c1d061a8a854.

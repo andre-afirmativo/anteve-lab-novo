@@ -12,6 +12,7 @@
 | meu-mes | paginas/meu-mes/meu-mes.js | paginas/meu-mes/meu-mes.css |
 | perspectiva | paginas/perspectiva/perspectiva.js | paginas/perspectiva/perspectiva.css |
 | recursos | paginas/recursos/recursos.js | paginas/recursos/recursos.css |
+| relatorios | paginas/relatorios/relatorios.js | paginas/relatorios/relatorios.css |
 | saida | paginas/saida/saida.js | paginas/saida/saida.css |
 
 ## Componentes em pecas/
@@ -25,6 +26,13 @@
 | folha-lancamentos | FolhaLancamentos | abrir, fechar, alternar | pecas/folha-lancamentos/folha-lancamentos.js | pecas/folha-lancamentos/folha-lancamentos.css |
 | menu-inferior | MenuInferior | iniciar, ativar | pecas/menu-inferior/menu-inferior.js | pecas/menu-inferior/menu-inferior.css |
 | menu-lateral | MenuLateral | iniciar, abrir, fechar | pecas/menu-lateral/menu-lateral.js | pecas/menu-lateral/menu-lateral.css |
+| painel-acoes | PainelAcoes | iniciar, atualizar | pecas/painel-acoes/painel-acoes.js | pecas/painel-acoes/painel-acoes.css |
+
+## Componentes independentes por página
+
+| Página | Componente | Exports | JavaScript | CSS | Consumidores |
+| --- | --- | --- | --- | --- | --- |
+| relatorios | resumo-relatorios | criarResumoRelatorios | paginas/relatorios/componentes/resumo-relatorios.js | paginas/relatorios/componentes/resumo-relatorios.css | paginas/relatorios/relatorios.js |
 
 ## Base, automação e entrada
 
@@ -32,7 +40,7 @@
 - base/components.css
 - base/layout.js
 - base/navegacao.js
-- base/pagina.css
+- base/pagina-layout-teste.css
 - base/registro-paginas.js
 - base/tela-cheia.css
 - base/tela-cheia.js
@@ -46,4 +54,4 @@ Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: 121056d5c1d061a8a854.
