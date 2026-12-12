@@ -29,7 +29,7 @@ Consequências dessa regra:
 - Páginas e módulos deverão continuar independentes durante a reprodução. Não antecipar conexões financeiras, persistência, sincronização ou dependências entre telas.
 - A integração final da navegação e dos fluxos compartilhados acontece depois que as telas necessárias estiverem reproduzidas e validadas individualmente.
 
-**Importante:** a versão publicada atual do LAB NOVO ainda contém o menu inferior e o botão `+`, pois esta etapa não alterou o aplicativo. A regra de menu lateral único está mapeada como destino obrigatório para a etapa de integração final; não declarar que já está implementada.
+**Estado de implementação:** nesta branch de reconstrução, o menu lateral já é a única navegação global: menu inferior, botão `+` e catálogo Recursos não são carregados. Essa alteração ainda depende de validação e integração na main; portanto, a versão publicada atual não deve ser considerada atualizada.
 
 ## 2. Menu lateral encontrado na V2
 
@@ -225,11 +225,11 @@ Referência conferida em `main`: `31f238e83f4be4edbb42fd8336e088fa3d8e38a8`.
 
 | Parte | Estado confirmado no LAB NOVO |
 |---|---|
-| Estrutura do menu lateral | Reproduzida e publicada na PR #33. Tem os três grupos, dez itens da V2, cabeçalho fictício, acesso demonstrativo ao perfil, Sair demonstrativo e item condicional de diferenças. |
+| Estrutura do menu lateral | Base global preservada; nesta branch foram incluídos os 18 destinos do conjunto Financeiro, Ferramentas, Consultas e Organização. |
 | Tela Aparência | Reproduzida como módulo independente e publicada na PR #35; rota `#/aparencia`. |
-| Demais itens do menu lateral | Ainda provisórios; não tratar como telas reproduzidas. |
+| 18 destinos do conjunto Recursos | Reconstruídos em módulos próprios nesta branch, com dados demonstrativos; aguardam validação integral. |
 | Meu Mês, Perspectiva, Dashboard, Entrada, Saída, Diários, Cartão e Economia | Há módulos/rotas-base no LAB NOVO, mas não equivalem à reprodução integral das telas V2 descritas neste inventário. Validar cada módulo antes de considerá-lo concluído. |
-| Navegação global exclusiva pelo menu lateral | **Ainda não implementada.** A versão atual ainda mantém menu inferior e botão `+`; a troca para menu lateral único pertence à integração final. |
+| Navegação global exclusiva pelo menu lateral | Implementada nesta branch; menu inferior, botão `+` e catálogo Recursos não são carregados. Ainda não integrada à main. |
 | Conexões financeiras reais | Não presumir. O ambiente atual tem dados fictícios e não comprova motor financeiro, banco, persistência de dados financeiros ou sincronização real. |
 
 ## 8. Plano de execução retomado a partir deste mapa
