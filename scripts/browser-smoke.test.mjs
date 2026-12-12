@@ -140,7 +140,7 @@ test('Controles principais das telas mantêm estados e cálculos locais',async()
   await page.locator('[data-form="card"] input[name="closing"]').fill('10');
   await page.locator('[data-form="card"] input[name="due"]').fill('18');
   await page.locator('[data-form="card"] button[type="submit"]').click();
-  await page.getByText('Cartão teste',{exact:true}).waitFor();
+  await page.locator('.ui-card-account h2').filter({hasText:'Cartão teste'}).waitFor();
   const testCard=page.locator('.ui-card-account').filter({hasText:'Cartão teste'});
   await testCard.locator('details').filter({hasText:'Gerenciar cartão'}).locator('summary').click();
   await testCard.getByRole('button',{name:'Editar'}).click();
@@ -221,6 +221,10 @@ test('Fluxos locais de objetivos, desafios, economia, cashback, lixeira e export
   await page.locator('[data-form="objective"] input[name="name"]').fill('Objetivo teste');
   await page.locator('[data-form="objective"] input[name="start"]').fill('2026-12-12');
   await page.locator('[data-form="objective"] input[name="end"]').fill('2027-06-30');
+  assert.equal(await page.locator('[data-form="objective"] input[name="name"]').inputValue(),'Objetivo teste');
+  assert.equal(await page.locator('[data-form="objective"] input[name="start"]').inputValue(),'2026-12-12');
+  assert.equal(await page.locator('[data-form="objective"] input[name="end"]').inputValue(),'2027-06-30');
+  assert.equal(await page.locator('[data-form="objective"]').count(),1);
   await page.locator('[data-form="objective"] input[name="target"]').fill('1200');
   await page.locator('[data-form="objective"] button[type="submit"]').click();
   const objective=page.locator('.ui-entity').filter({hasText:'Objetivo teste'});

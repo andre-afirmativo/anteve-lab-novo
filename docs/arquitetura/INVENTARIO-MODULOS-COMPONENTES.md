@@ -75,4 +75,4 @@ Novas telas devem ser registradas em base/registro-paginas.js e incluídas expli
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 25d640948b102c2437f1.
+Fingerprint do código: e9fbd3265d07df3e9434.
