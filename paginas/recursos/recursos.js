@@ -2,9 +2,7 @@
 
 const secoes = [
   { titulo: 'Financeiro', ids: [
-    'recursos/contas', 'recursos/cartoes', 'recursos/diarios',
-    'recursos/economia', 'recursos/objetivos', 'recursos/desafios',
-    'recursos/cashback', 'recursos/anteve-inteligente'
+    'entrada', 'saida', 'diarios', 'cartao', 'economia'
   ]},
   { titulo: 'Consultas', ids: [
     'recursos/atividades', 'recursos/maiores-gastos'
