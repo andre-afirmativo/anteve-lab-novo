@@ -4,28 +4,28 @@
 
 | Arquivo de origem | Referência | Tipo | Resolução |
 | --- | --- | --- | --- |
-| index.html | base/theme.css?v=5 | HTML/XML resource | base/theme.css |
-| index.html | base/components.css?v=5 | HTML/XML resource | base/components.css |
-| index.html | base/pagina.css?v=5 | HTML/XML resource | base/pagina.css |
-| index.html | base/tela-cheia.css?v=5 | HTML/XML resource | base/tela-cheia.css |
-| index.html | pecas/anteve-inteligente/anteve-inteligente.css?v=5 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.css |
-| index.html | pecas/alertas/alertas.css?v=5 | HTML/XML resource | pecas/alertas/alertas.css |
-| index.html | pecas/calendario/calendario.css?v=5 | HTML/XML resource | pecas/calendario/calendario.css |
-| index.html | pecas/menu-lateral/menu-lateral.css?v=5 | HTML/XML resource | pecas/menu-lateral/menu-lateral.css |
-| index.html | pecas/menu-inferior/menu-inferior.css?v=5 | HTML/XML resource | pecas/menu-inferior/menu-inferior.css |
-| index.html | pecas/folha-lancamentos/folha-lancamentos.css?v=5 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.css |
-| index.html | pecas/cabecalho/cabecalho.css?v=5 | HTML/XML resource | pecas/cabecalho/cabecalho.css |
-| index.html | base/layout.js?v=5 | HTML/XML resource | base/layout.js |
-| index.html | base/tela-cheia.js?v=5 | HTML/XML resource | base/tela-cheia.js |
-| index.html | pecas/anteve-inteligente/anteve-inteligente.js?v=5 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.js |
-| index.html | pecas/alertas/alertas.js?v=5 | HTML/XML resource | pecas/alertas/alertas.js |
-| index.html | pecas/calendario/calendario.js?v=5 | HTML/XML resource | pecas/calendario/calendario.js |
-| index.html | pecas/menu-lateral/menu-lateral.js?v=5 | HTML/XML resource | pecas/menu-lateral/menu-lateral.js |
-| index.html | pecas/menu-inferior/menu-inferior.js?v=5 | HTML/XML resource | pecas/menu-inferior/menu-inferior.js |
-| index.html | pecas/folha-lancamentos/folha-lancamentos.js?v=5 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.js |
-| index.html | pecas/cabecalho/cabecalho.js?v=5 | HTML/XML resource | pecas/cabecalho/cabecalho.js |
-| index.html | base/registro-paginas.js?v=5 | HTML/XML resource | base/registro-paginas.js |
-| index.html | base/navegacao.js?v=5 | HTML/XML resource | base/navegacao.js |
+| index.html | base/theme.css?v=6 | HTML/XML resource | base/theme.css |
+| index.html | base/components.css?v=6 | HTML/XML resource | base/components.css |
+| index.html | base/pagina.css?v=6 | HTML/XML resource | base/pagina.css |
+| index.html | base/tela-cheia.css?v=6 | HTML/XML resource | base/tela-cheia.css |
+| index.html | pecas/anteve-inteligente/anteve-inteligente.css?v=6 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.css |
+| index.html | pecas/alertas/alertas.css?v=6 | HTML/XML resource | pecas/alertas/alertas.css |
+| index.html | pecas/calendario/calendario.css?v=6 | HTML/XML resource | pecas/calendario/calendario.css |
+| index.html | pecas/menu-lateral/menu-lateral.css?v=6 | HTML/XML resource | pecas/menu-lateral/menu-lateral.css |
+| index.html | pecas/menu-inferior/menu-inferior.css?v=6 | HTML/XML resource | pecas/menu-inferior/menu-inferior.css |
+| index.html | pecas/folha-lancamentos/folha-lancamentos.css?v=6 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.css |
+| index.html | pecas/cabecalho/cabecalho.css?v=6 | HTML/XML resource | pecas/cabecalho/cabecalho.css |
+| index.html | base/layout.js?v=6 | HTML/XML resource | base/layout.js |
+| index.html | base/tela-cheia.js?v=6 | HTML/XML resource | base/tela-cheia.js |
+| index.html | pecas/anteve-inteligente/anteve-inteligente.js?v=6 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.js |
+| index.html | pecas/alertas/alertas.js?v=6 | HTML/XML resource | pecas/alertas/alertas.js |
+| index.html | pecas/calendario/calendario.js?v=6 | HTML/XML resource | pecas/calendario/calendario.js |
+| index.html | pecas/menu-lateral/menu-lateral.js?v=6 | HTML/XML resource | pecas/menu-lateral/menu-lateral.js |
+| index.html | pecas/menu-inferior/menu-inferior.js?v=6 | HTML/XML resource | pecas/menu-inferior/menu-inferior.js |
+| index.html | pecas/folha-lancamentos/folha-lancamentos.js?v=6 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.js |
+| index.html | pecas/cabecalho/cabecalho.js?v=6 | HTML/XML resource | pecas/cabecalho/cabecalho.js |
+| index.html | base/registro-paginas.js?v=6 | HTML/XML resource | base/registro-paginas.js |
+| index.html | base/navegacao.js?v=6 | HTML/XML resource | base/navegacao.js |
 
 ## Importações estáticas identificadas
 
@@ -42,8 +42,8 @@
 
 | Origem | Padrão de caminho | Base da URL | Tipo |
 | --- | --- | --- | --- |
-| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.css?v=5 | raiz | stylesheet dinâmica |
-| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.js?v=5 | raiz | módulo dinâmico |
+| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.css?v=6 | raiz | stylesheet dinâmica |
+| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.js?v=6 | raiz | módulo dinâmico |
 
 ## Eventos
 
@@ -74,10 +74,8 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
-| Modificado | — | paginas/recursos/recursos.css | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | .github/workflows/browser-smoke.yml | Automação: conferir geração e validação documental. |
+| Modificado | — | .github/workflows/version-bump.yml | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -106,4 +104,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 17ed4229516375a1814e.
+Fingerprint do código: 260e07eead1cb986bea3.
