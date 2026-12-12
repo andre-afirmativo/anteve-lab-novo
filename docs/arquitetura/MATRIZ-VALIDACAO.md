@@ -19,7 +19,7 @@
 | Correspondência entre páginas e rotas dinâmicas | Aprovado |
 | Ordem exata do menu inferior | Aprovado |
 | Opções e rotas do botão + | Aprovado |
-| Referências locais do index.html | Aprovado |
+| Referências locais HTML/CSS/JavaScript | Aprovado |
 | Importações relativas | Aprovado |
 | Sintaxe JavaScript (inclui scripts de automação e testes) | Aprovado |
 | Equilíbrio de chaves CSS (ignorando strings e comentários) | Aprovado |
