@@ -164,6 +164,24 @@ function resolveStringExpression(expression, constants) {
   return constants.has(identifier) ? readStringLiteral(constants.get(identifier)) : null;
 }
 
+function collectObjectConstants(source) {
+  const constants = new Map();
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\{/g;
+  for (const match of source.matchAll(pattern)) {
+    const objectStart = source.indexOf('{', match.index + match[0].length - 1);
+    const objectSource = extractBalanced(source, objectStart, '{', '}');
+    if (objectSource) constants.set(match[1], objectSource);
+  }
+  return constants;
+}
+
+function extractImportSpecifiers(source) {
+  const targets = [];
+  const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g;
+  for (const match of source.matchAll(pattern)) targets.push(match[1]);
+  return [...new Set(targets)];
+}
+
 function inferExpressionType(expression) {
   const value = String(expression || '').trim();
   if (/^(['"\\x60])/.test(value)) return 'string';
