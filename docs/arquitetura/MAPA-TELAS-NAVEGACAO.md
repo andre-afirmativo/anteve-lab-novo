@@ -48,4 +48,4 @@ A página Recursos está intencionalmente sem conteúdo interno; apenas o títul
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 215ebc9c08edd8f92b16.
+Fingerprint do código: 046816aa13b1dd3608ee.
