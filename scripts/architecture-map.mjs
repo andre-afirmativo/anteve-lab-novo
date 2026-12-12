@@ -853,7 +853,7 @@ async function main() {
     '',
     table(['Página', 'Módulo', 'Estado pelo conteúdo encontrado'], [...pages.entries()].map(([slug, page]) => {
       const source = page.js ? (content.get(page.js) || '') : '';
-      const state = slug.startsWith('recursos/') && page.js && page.css && /export\\s+(?:async\\s+)?function\\s+montar\\b/.test(source)
+      const state = slug.startsWith('recursos/') && page.js && page.css && /export\s+(?:async\s+)?function\s+montar\b/.test(source)
         ? 'Tela reconstruída em módulo próprio; validar no navegador'
         : /em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
           ? 'Estrutura inicial / em construção'
