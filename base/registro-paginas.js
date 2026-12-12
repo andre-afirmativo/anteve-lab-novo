@@ -8,8 +8,8 @@
     return {
       id, titulo, descricao,
       itemMenuInferior: itemMenuInferior || null,
-      css: new URL('paginas/' + base + '.css?v=16', raiz).href,
-      carregar: () => import(new URL('paginas/' + base + '.js?v=16', raiz).href)
+      css: new URL(`paginas/${base}.css?v=16`, raiz).href,
+      carregar: () => import(new URL(`paginas/${base}.js?v=16`, raiz).href)
     };
   }
 
