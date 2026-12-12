@@ -177,7 +177,8 @@
       if (!selecionado) return;
 
       const rota = selecionado.dataset.menuRota;
-      if (rota && window.Navegacao && window.Navegacao.navegar(rota)) {
+      if (rota && window.Navegacao) {
+        window.Navegacao.navegar(rota);
         fechar();
         return;
       }
