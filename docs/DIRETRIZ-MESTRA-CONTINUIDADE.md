@@ -615,3 +615,16 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Publicação Web:** pendente após integração e aprovação dos checks.
 - **Pendências e riscos:** confirmar nos testes que a página exibe apenas o cabeçalho “Recursos”, que o evento `registro-paginas-atualizado` não insere conteúdo e que as demais rotas continuam funcionando.
 - **Próxima retomada:** concluir checks, integrar por Pull Request, acompanhar versionamento e Pages e conferir o endereço permanente.
+
+### 2026-12-12 — Fechamento da alteração: página Recursos vazia (PR #31)
+
+- **Estado:** EXECUTADA, INTEGRADA, VALIDADA e PUBLICADA.
+- **Correção do registro anterior:** a implementação inicialmente registrada como pendente foi concluída. A página mantém a rota `#/recursos` e apenas o título “Recursos”; não monta grupos, itens, ícones, setas, links ou conteúdo dinâmico.
+- **PR:** [#31 — Deixa a página Recursos sem conteúdo interno](https://github.com/andre-afirmativo/anteve-lab-novo/pull/31), integrada.
+- **Commit de integração:** `e384b828d1101d259b2b30500e47470a306d52b5`.
+- **Checks da PR:** mapeador aprovado (run [48978310576](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48978310576), 22/22 testes); navegador aprovado (run [48978310566](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48978310566), 10/10 testes).
+- **Pós-merge:** sincronização arquitetural aprovada (run [48978435986](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48978435986)); versionamento aprovado (run [48978435982](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48978435982)); GitHub Pages publicado com sucesso (run [48978463203](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48978463203)); smoke test contra a publicação aprovado (run [48978436029](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48978436029), 10/10 testes, sem falhas).
+- **Versão publicada:** `v0.8.12`, anterior `v0.8.11`, em 12/12/2026.
+- **Commit confirmado pelo Pages:** `29295090760286e732cde890064416e6db95a08f`.
+- **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
+- **Pendências desta alteração:** nenhuma.
