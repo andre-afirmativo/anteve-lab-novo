@@ -498,6 +498,13 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       { secao: 'Consultas', nomes: ['Atividades', 'Maiores gastos', 'Exportar informações'] },
       { secao: 'Organização', nomes: ['Notas', 'Lista de Compras', 'Lixeira'] }
     ]);
+    assert.equal(await page.locator('#app-page a.recursos__item').count(), 3,
+      'Somente Cartões, Diários e Economia possuem rotas reais neste momento.');
+    assert.equal(await page.locator('#app-page .recursos__item--indisponivel').count(), 12,
+      'Itens ainda sem módulo devem permanecer visíveis sem links quebrados.');
+    assert.equal(await page.locator('#app-page .recursos__nome').filter({ hasText: /^(Entrada|Saída)$/ }).count(), 0,
+      'Entrada e Saída não fazem parte da estrutura de Recursos aprovada.');
+    assert.equal(await page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' }).count(), 0);
 
     await page.evaluate(() => {
       const idContas = ['recursos', 'contas'].join('/');
