@@ -603,3 +603,15 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Pendências da limpeza:** nenhuma pendência obrigatória da etapa 2.
 - **Limite desta entrega:** a limpeza não implementa o motor financeiro real, persistência, banco de dados ou sincronização. As páginas que ainda estão em estrutura inicial continuam identificadas como em construção; este encerramento valida a fundação Web, a estrutura de Recursos, a navegação e a limpeza aprovada, não a homologação de funcionalidades financeiras que ainda não existem.
 - **Próxima retomada:** abrir a Web no endereço permanente e executar a homologação do escopo entregue; depois, definir a próxima funcionalidade real a desenvolver.
+
+### 2026-12-12 — Esvaziamento da página Recursos
+
+- **Estado:** implementação na branch `fix/recursos-pagina-vazia`; validação e integração pendentes.
+- **Resumo:** remover o conteúdo interno de Recursos, mantendo a página, a rota `#/recursos` e o título “Recursos”. Removidos os quatro grupos, quinze itens, ícones, setas, links e o listener que reconstruía a lista após alterações do registro de páginas. A estrutura global, o menu inferior e as demais rotas permanecem fora do escopo.
+- **Arquivos funcionais/testes:** `paginas/recursos/recursos.js`, `paginas/recursos/recursos.css`, `scripts/browser-smoke.test.mjs`, `scripts/architecture-map.mjs`, `scripts/architecture-map.test.mjs` e os nove mapas arquiteturais.
+- **PR:** pendente de abertura nesta atualização.
+- **Commit integrado:** pendente.
+- **Testes:** validação do mapeador e teste de navegador atualizados; execução dos checks pendente.
+- **Publicação Web:** pendente após integração e aprovação dos checks.
+- **Pendências e riscos:** confirmar nos testes que a página exibe apenas o cabeçalho “Recursos”, que o evento `registro-paginas-atualizado` não insere conteúdo e que as demais rotas continuam funcionando.
+- **Próxima retomada:** concluir checks, integrar por Pull Request, acompanhar versionamento e Pages e conferir o endereço permanente.

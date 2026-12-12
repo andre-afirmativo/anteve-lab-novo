@@ -55,7 +55,7 @@
 | menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | pecas/cabecalho/cabecalho.js |
 | pagina-carregada | base/navegacao.js | — |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | — |
-| registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js |
+| registro-paginas-atualizado | base/registro-paginas.js | — |
 
 ## Contratos de eventos
 
@@ -75,6 +75,11 @@
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
 | Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
+| Modificado | — | paginas/recursos/recursos.css | Página independente: impacto primário no próprio módulo e seus contratos. |
+| Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
+| Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -103,4 +108,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 84d015e60ad3fd9f87b9.
+Fingerprint do código: 215ebc9c08edd8f92b16.

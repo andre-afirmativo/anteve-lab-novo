@@ -52,6 +52,7 @@ test('extractResourceSections identifica os grupos e itens fixos sem confundir v
     ] }
   ]);
   assert.deepEqual(extractResourceSections('const secoes = obterSecoes();'), []);
+  assert.deepEqual(extractResourceSections('const secoes = [];'), []);
 });
 
 test('parseTopLevelProperties separa propriedades, shorthand e métodos', () => {

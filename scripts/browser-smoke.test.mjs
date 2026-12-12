@@ -462,7 +462,7 @@ test('Escape fecha calendário, menu lateral e folha de lançamentos', async () 
 });
 
 
-test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta seus listeners', async () => {
+test('Recursos mantém somente a página e o título, sem conteúdo interno', async () => {
   const { page, runtimeErrors } = await abrirAplicativo();
 
   try {
@@ -474,72 +474,36 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       listarRecursos: typeof window.RegistroPaginas.listarRecursos
     }));
     assert.equal(apiRegistro.listar, 'function', 'O registro geral de páginas deve permanecer extensível.');
-    assert.equal(apiRegistro.listarRecursos, 'undefined', 'A listagem dinâmica antiga de Recursos foi removida.');
+    assert.equal(apiRegistro.listarRecursos, 'undefined', 'A listagem dinâmica antiga de Recursos continua removida.');
 
-    const secoes = await page.locator('#app-page .recursos__titulo-secao').allTextContents();
-    assert.deepEqual(secoes, ['Financeiro', 'Ferramentas', 'Consultas', 'Organização']);
+    const estrutura = await page.locator('#app-page .pagina--recursos').evaluate(pagina => ({
+      children: [...pagina.children].map(elemento => elemento.className),
+      title: pagina.querySelector('h1')?.textContent.trim(),
+      text: pagina.textContent.trim(),
+      descendants: pagina.querySelectorAll('*').length
+    }));
+    assert.deepEqual(estrutura, {
+      children: ['pagina__cabecalho'],
+      title: 'Recursos',
+      text: 'Recursos',
+      descendants: 2
+    }, 'A página deve manter apenas o cabeçalho e o título.');
 
-    const itens = await page.locator('#app-page .recursos__secao').evaluateAll(grupos =>
-      grupos.map(grupo => ({
-        secao: grupo.querySelector('.recursos__titulo-secao').textContent.trim(),
-        nomes: [...grupo.querySelectorAll('.recursos__nome')].map(item => item.textContent.trim())
-      }))
+    assert.equal(
+      await page.locator('#app-page .recursos__secao, #app-page .recursos__item, #app-page .pagina__lista-recursos').count(),
+      0,
+      'Nenhum grupo, item ou lista deve ser montado.'
     );
-    assert.deepEqual(itens, [
-      { secao: 'Financeiro', nomes: ['Contas', 'Cartões', 'Diários', 'Economia', 'Objetivos', 'Desafios', 'Cashback', 'ANTEVÊ Inteligente'] },
-      { secao: 'Ferramentas', nomes: ['Calculadoras e simuladores'] },
-      { secao: 'Consultas', nomes: ['Atividades', 'Maiores gastos', 'Exportar informações'] },
-      { secao: 'Organização', nomes: ['Notas', 'Lista de Compras', 'Lixeira'] }
-    ]);
-    assert.equal(itens.length, 4, 'Recursos deve manter exatamente quatro grupos.');
-    assert.equal(itens.reduce((total, grupo) => total + grupo.nomes.length, 0), 15,
-      'Recursos deve manter exatamente quinze itens na ordem aprovada.');
-    assert.equal(await page.locator('#app-page a.recursos__item').count(), 3,
-      'Somente Cartões, Diários e Economia possuem rotas reais neste momento.');
-    assert.equal(await page.locator('#app-page .recursos__item--indisponivel[aria-disabled="true"]:not([href])').count(), 12,
-      'Itens ainda sem módulo devem permanecer visíveis sem links quebrados.');
-    assert.equal(await page.locator('#app-page .recursos__nome').filter({ hasText: /^(Entrada|Saída)$/ }).count(), 0,
-      'Entrada e Saída não fazem parte da estrutura de Recursos aprovada.');
-    assert.equal(await page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' }).count(), 0);
 
-    await page.evaluate(() => {
-      const idContas = ['recursos', 'contas'].join('/');
-      const idExtra = ['recursos', 'recurso-extra-smoke'].join('/');
-      window.RegistroPaginas.registrar({
-        id: idContas,
-        titulo: 'Contas cadastradas',
-        carregar: async () => ({ montar({ container }) {
-          container.innerHTML = '<section><h1>Contas cadastradas</h1></section>';
-        } })
-      });
-      window.RegistroPaginas.registrar({
-        id: idExtra,
-        titulo: 'Recurso extra de teste',
-        carregar: async () => ({ montar({ container }) {
-          container.innerHTML = '<section><h1>Recurso extra de teste</h1></section>';
-        } })
-      });
-    });
-
-    const contas = page.locator('#app-page a[data-recurso-id="recursos/contas"]');
-    await contas.waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#app-page [data-recurso-id="recursos/recurso-extra-smoke"]').count(), 0,
-      'Registros fora da estrutura aprovada não devem ser exibidos.');
-    await contas.click();
-    await aguardarRota(page, 'recursos/contas');
-    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Contas cadastradas');
-
-    await page.evaluate(() => window.Navegacao.navegar('recursos'));
-    await aguardarRota(page, 'recursos');
-    await page.evaluate(() => window.Navegacao.navegar('meu-mes'));
-    await aguardarRota(page, 'meu-mes');
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('registro-paginas-atualizado')));
-    await page.evaluate(() => window.Navegacao.navegar('recursos'));
-    await aguardarRota(page, 'recursos');
-    assert.equal(await page.locator('#app-page .recursos__secao').count(), 4);
+    assert.equal(
+      (await page.locator('#app-page .pagina--recursos').textContent()).trim(),
+      'Recursos',
+      'Atualizações do registro não devem inserir conteúdo na página vazia.'
+    );
 
     assert.deepEqual(runtimeErrors, [], 'A tela Recursos não deve gerar exceções JavaScript.');
   } finally {
     await page.close();
   }
-});
+});;
