@@ -484,6 +484,9 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       { secao: 'Consultas', nomes: ['Atividades', 'Maiores gastos', 'Exportar informações'] },
       { secao: 'Organização', nomes: ['Notas', 'Lista de Compras', 'Lixeira'] }
     ]);
+    assert.equal(itens.length, 4, 'Recursos deve manter exatamente quatro grupos.');
+    assert.equal(itens.reduce((total, grupo) => total + grupo.nomes.length, 0), 15,
+      'Recursos deve manter exatamente quinze itens na ordem aprovada.');
     assert.equal(await page.locator('#app-page a.recursos__item').count(), 3,
       'Somente Cartões, Diários e Economia possuem rotas reais neste momento.');
     assert.equal(await page.locator('#app-page .recursos__item--indisponivel[aria-disabled="true"]:not([href])').count(), 12,
