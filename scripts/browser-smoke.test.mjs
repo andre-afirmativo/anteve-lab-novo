@@ -204,7 +204,6 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
           }
         })
       });
-      window.Navegacao.navegar('recursos');
     });
 
     await page.evaluate(() => window.Navegacao.navegar('recursos/browser-smoke'));
