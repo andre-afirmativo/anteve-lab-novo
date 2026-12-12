@@ -514,12 +514,12 @@ async function main() {
   }
 
   const availableFiles = new Set(files.map(rel));
-  const localResourceReferences = [...content.entries()].flatMap(([file, source]) =>
-    extractLocalResourceReferences(file, source).map(reference => {
+  const localResourceReferences = [...content.entries()]
+    .filter(([file]) => !file.startsWith('scripts/'))
+    .flatMap(([file, source]) => extractLocalResourceReferences(file, source).map(reference => {
       const resolved = resolveLocalReference(file, reference.target, availableFiles);
       return { ...reference, resolved: resolved.resolved, path: resolved.path };
-    })
-  );
+    }));
   const missingRefs = localResourceReferences.filter(reference => !reference.resolved);
 
   const imports = [];
@@ -608,7 +608,7 @@ async function main() {
   if (!index.includes('base/registro-paginas.js') || !index.includes('base/navegacao.js')) {
     errors.push('index.html não carrega registro de páginas e roteador.');
   }
-  if (missingRefs.length) errors.push('Referências locais ausentes no index.html: ' + missingRefs.join(', ') + '.');
+  if (missingRefs.length) errors.push('Referências locais não resolvidas: ' + missingRefs.map(item => item.file + ' → ' + item.target + ' (' + item.kind + ')').join('; ') + '.');
   if (missingImports.length) {
     for (const item of missingImports) errors.push('Importação local não resolvida em ' + item.file + ': ' + item.target + '.');
   }
