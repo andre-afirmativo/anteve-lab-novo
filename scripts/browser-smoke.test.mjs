@@ -500,7 +500,7 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
     ]);
     assert.equal(await page.locator('#app-page a.recursos__item').count(), 3,
       'Somente Cartões, Diários e Economia possuem rotas reais neste momento.');
-    assert.equal(await page.locator('#app-page .recursos__item--indisponivel').count(), 12,
+    assert.equal(await page.locator('#app-page .recursos__item--indisponivel[aria-disabled="true"]:not([href])').count(), 12,
       'Itens ainda sem módulo devem permanecer visíveis sem links quebrados.');
     assert.equal(await page.locator('#app-page .recursos__nome').filter({ hasText: /^(Entrada|Saída)$/ }).count(), 0,
       'Entrada e Saída não fazem parte da estrutura de Recursos aprovada.');
