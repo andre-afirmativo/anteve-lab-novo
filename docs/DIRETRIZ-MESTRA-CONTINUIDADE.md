@@ -694,3 +694,66 @@ Este registro corretivo atualiza o estado provisório da entrada anterior, prese
 - **Limites preservados:** nenhum arquivo foi alterado no repositório de referência V2. Não foram criadas ou conectadas outras telas. As preferências não usam conta real, servidor, banco ou sincronização; ficam no armazenamento local deste LAB.
 - **Pendências desta entrega:** nenhuma pendência funcional ou de publicação.
 - **Próxima retomada:** aguardar a próxima prioridade definida pelo usuário, mantendo o escopo de cada tela isolado até sua reprodução e validação.
+
+
+## 13. Diretriz específica — reprodução integral das telas V2 no LAB NOVO
+
+Esta seção registra a orientação expressa do usuário em 12/12/2026 para a próxima frente de trabalho. Ela vale para o conjunto de reprodução das telas V2 descrito no documento \`docs/arquitetura/INVENTARIO-REFERENCIA-V2-E-MENU-LATERAL.md\` e prevalece sobre cadências anteriores de publicação por tela.
+
+### 13.1 Navegação única
+
+- **O menu lateral é o único menu global de navegação do ANTEVÊ LAB NOVO.**
+- Todas as páginas independentes deverão ser acessíveis pelo menu lateral.
+- Não criar nem manter menu inferior como navegação entre páginas.
+- Não criar o botão \`+\` como segundo menu, seletor global ou navegação paralela.
+- Não reproduzir o diretório \`Recursos\` como uma segunda estrutura de navegação.
+- Um atalho no cabeçalho não pode ser um caminho concorrente para abrir páginas independentes. Controles próprios da tela, como seleção de período, filtros e ações locais, continuam permitidos.
+- Abas, formulários, diálogos, folhas, detalhes e etapas internas de uma funcionalidade não são menus globais; devem permanecer contextuais à tela responsável.
+- O menu lateral deverá abrigar todos os destinos independentes necessários, incluindo os destinos atualmente distribuídos na navegação inferior, no diretório Recursos e em atalhos da V2. A organização final dos grupos deve ser conferida contra o inventário antes da integração.
+
+**Estado atual:** a \`main\` publicada ainda contém menu inferior e botão \`+\`. Esta regra está definida para a arquitetura de destino, mas só será considerada implementada após a etapa final de integração e validação. O mapeamento documental não altera o comportamento publicado.
+
+### 13.2 Reprodução independente das telas
+
+- Reproduzir as telas por módulos independentes, cada um com sua própria responsabilidade e estrutura visual.
+- Não ligar telas entre si antecipadamente nem criar dependências financeiras só para simular integração.
+- Não portar automaticamente serviços, estado, regras de negócio, autenticação, sincronização, persistência ou chamadas de API da V2.
+- Validar cada tela isoladamente: conteúdo, estados, interações locais, responsividade, acessibilidade e testes pertinentes.
+- Manter fluxos auxiliares (por exemplo, detalhes de um lançamento, formulário de edição e seleção de data) vinculados à tela/funcionalidade de origem; não transformar cada variação em um novo menu.
+- Tratar como pendente qualquer função da V2 cuja existência esteja apenas no código ou cuja homologação não esteja documentada.
+
+### 13.3 Cadência desta frente — uma única Web ao final
+
+Para este conjunto amplo de reprodução, fica definida a seguinte exceção específica à regra geral de publicação por entrega funcional das seções 9 e 12.3:
+
+1. Concluir o inventário de páginas, rotas, módulos e componentes antes de iniciar a reprodução em lote.
+2. Trabalhar as telas em grupos, em uma branch dedicada de integração, preservando o isolamento de cada módulo.
+3. Executar validações internas a cada grupo e corrigir falhas antes de prosseguir.
+4. Não integrar telas parciais na \`main\` nem publicar uma Web a cada tela ou grupo.
+5. Quando todas as telas necessárias estiverem reproduzidas e validadas, integrar o menu lateral único e as conexões funcionais autorizadas.
+6. Executar uma rodada completa de regressão.
+7. Abrir e integrar a entrega consolidada na \`main\` apenas quando os critérios estiverem aprovados.
+8. Fazer **uma única publicação Web final** para o conjunto concluído e confirmar a versão no endereço permanente.
+
+Essa exceção vale somente para a frente atual de reprodução integral V2 no LAB NOVO. Não altera a política de publicação para outros pedidos ou projetos independentes. Nenhuma mudança de escopo, conexão real, custo, credencial ou ação destrutiva fica autorizada por esta cadência.
+
+### 13.4 Ponto de retomada
+
+- O menu lateral e a tela Aparência já foram reproduzidos e publicados anteriormente.
+- O inventário de referência V2 e a regra de navegação única estão sendo registrados na PR #37.
+- Próxima atividade após a integração documental: usar o inventário como plano de telas, escolher o primeiro grupo de reprodução dentro do escopo, criar a branch dedicada de integração e preservar a regra de não publicar telas parciais.
+- Não declarar a navegação lateral única como pronta até a integração final.
+
+
+### 2026-12-12 — Inventário geral V2 e diretriz de navegação lateral única (PR #37)
+
+- **Estado:** em validação documental na PR #37.
+- **Resumo:** inventário das telas, rotas, aliases, módulos e fluxos de referência V2; definição do menu lateral como único menu global do LAB NOVO; registro da reprodução independente por grupos e de uma única publicação Web ao final do conjunto.
+- **Módulo(s):** documentação de arquitetura e continuidade; nenhum módulo funcional alterado.
+- **Arquivos/documentos:** \`docs/arquitetura/INVENTARIO-REFERENCIA-V2-E-MENU-LATERAL.md\`, \`docs/DIRETRIZ-MESTRA-CONTINUIDADE.md\`.
+- **PR:** [#37 — Inventário das telas V2 e navegação exclusiva pelo menu lateral](https://github.com/andre-afirmativo/anteve-lab-novo/pull/37).
+- **Commit da branch:** \`e0b79648aa27b5f67fd2bc4bfe0c1313bd84ec0b\` (inventário; atualização desta diretriz pertence à mesma PR).
+- **Testes:** revisão cruzada dos componentes de menu, registro de rotas e módulos de tela da branch de referência concluída; checks automáticos da PR pendentes.
+- **Publicação Web:** não aplicável nesta etapa documental; nenhum arquivo funcional foi modificado.
+- **Limites:** o repositório V2 foi somente consultado. A navegação lateral única ainda não foi implementada no aplicativo publicado.
+- **Próxima retomada:** concluir os checks e integrar a documentação; em seguida, iniciar a reprodução em grupos na branch dedicada, com validações internas e uma única Web final.
