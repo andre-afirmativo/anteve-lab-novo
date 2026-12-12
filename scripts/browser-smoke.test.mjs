@@ -207,7 +207,6 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
       window.Navegacao.navegar('recursos');
     });
 
-    await aguardarRota(page, 'recursos/browser-smoke');
     await page.evaluate(() => window.Navegacao.navegar('recursos/browser-smoke'));
     await aguardarRota(page, 'recursos/browser-smoke');
     assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Página temporária de teste');
