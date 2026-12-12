@@ -35,7 +35,7 @@ function obterRecursosValidos() {
     const id = typeof item.id === 'string' ? item.id.trim() : '';
     const titulo = typeof item.titulo === 'string' ? item.titulo.trim() : '';
     // O roteador aceita IDs de recursos no formato recursos/<slug>.
-    if (!/^recursos\/[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(id) || !titulo || ids.has(id)) return false;
+    if (!/^(?:recursos\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(id) || !titulo || ids.has(id)) return false;
     ids.add(id);
     return true;
   }).map(item => ({ id: item.id.trim(), titulo: item.titulo.trim() }));
