@@ -384,7 +384,7 @@ async function main() {
 
   await fs.mkdir(DOCS, { recursive: true });
   const sourceSnapshot = [...content.entries()]
-    .filter(([name]) => !name.startsWith('docs/arquitetura/'))
+    .filter(([name]) => !name.startsWith('docs/arquitetura/') && !name.startsWith('scripts/') && !name.startsWith('.github/'))
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, source]) => name + '\n' + source)
     .join('\n--FILE--\n');
