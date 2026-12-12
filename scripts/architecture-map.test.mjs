@@ -5,6 +5,8 @@ import {
   cssError,
   extractBalanced,
   extractImportSpecifiers,
+  extractLocalResourceReferences,
+  resolveLocalReference,
   collectObjectConstants,
   parseTopLevelProperties,
   readStringLiteral,
@@ -122,6 +124,20 @@ test('extractEventCommunication resolve payload armazenado em objeto local', () 
   ]);
 });
 
+test('extractEventCommunication resolve aliases encadeados para nomes de evento', () => {
+  const source = [
+    "const EVENTO_BASE = 'evento-alias';",
+    "const EVENTO_INTERMEDIARIO = EVENTO_BASE;",
+    "const EVENTO_FINAL = EVENTO_INTERMEDIARIO;",
+    "document.addEventListener(EVENTO_FINAL, receber);",
+    "document.dispatchEvent(new CustomEvent(EVENTO_FINAL));"
+  ].join('\n');
+  const result = extractEventCommunication(source, 'pecas/alias.js');
+  assert.deepEqual(result.emitted, ['evento-alias']);
+  assert.deepEqual(result.listened, ['evento-alias']);
+  assert.deepEqual(result.unresolved, []);
+});
+
 test('filtro de comunicação exclui eventos nativos sem emissor CustomEvent', () => {
   const emitted = new Map([['evento-app', ['pecas/a.js']]]);
   const listened = new Map([
@@ -153,10 +169,11 @@ test('extractImportSpecifiers inclui imports de efeito colateral, estáticos, ex
     "import './setup.js';",
     "import ferramenta from './ferramenta.js';",
     "import('./modulo-lazy.js');",
-    "export { valor } from '../shared/valor.js';"
+    "export { valor } from '../shared/valor.js';",
+    "const common = require('./common.js');"
   ].join('\n');
   assert.deepEqual(extractImportSpecifiers(source), [
-    './setup.js', './ferramenta.js', './modulo-lazy.js', '../shared/valor.js'
+    './setup.js', './ferramenta.js', './modulo-lazy.js', '../shared/valor.js', './common.js'
   ]);
 });
 
@@ -167,6 +184,32 @@ test('resolveRelativeImport valida somente caminhos relativos e reconhece extens
   });
   assert.equal(resolveRelativeImport('base/app.js', 'https://cdn.example/app.js', available).local, false);
   assert.equal(resolveRelativeImport('base/app.js', './missing.js', available).resolved, false);
+});
+
+test('extractLocalResourceReferences mapeia HTML, srcset, CSS e URL de módulos', () => {
+  const html = extractLocalResourceReferences('paginas/inicio/inicio.html',
+    '<link href="./inicio.css"><img src="../assets/logo.png"><img srcset="../assets/1.webp 1x, ../assets/2.webp 2x"><a href="#/meu-mes">');
+  assert.deepEqual(html.map(item => item.target), ['./inicio.css', '../assets/logo.png', '../assets/1.webp', '../assets/2.webp']);
+
+  const css = extractLocalResourceReferences('paginas/inicio/inicio.css',
+    '@import "./tema.css"; .logo { background: url("../assets/fundo.svg"); mask: url(#recorte); }');
+  assert.deepEqual(css.map(item => [item.target, item.kind]), [
+    ['./tema.css', 'CSS @import'],
+    ['../assets/fundo.svg', 'CSS url()']
+  ]);
+
+  const js = extractLocalResourceReferences('paginas/inicio/inicio.js',
+    "const icone = new URL('../assets/icone.svg', import.meta.url);");
+  assert.deepEqual(js.map(item => item.target), ['../assets/icone.svg']);
+});
+
+test('resolveLocalReference resolve caminhos absolutos locais e ignora URLs externas', () => {
+  const files = new Set(['assets/logo.svg', 'paginas/inicio/inicio.css']);
+  assert.deepEqual(resolveLocalReference('index.html', '/assets/logo.svg', files), {
+    target: '/assets/logo.svg', local: true, resolved: true, path: 'assets/logo.svg'
+  });
+  assert.equal(resolveLocalReference('index.html', 'data:image/png;base64,abc', files).local, false);
+  assert.equal(resolveLocalReference('index.html', 'https://example.com/logo.svg', files).local, false);
 });
 
 test('cssError ignora chaves em comentários e strings e detecta desequilíbrio real', () => {
