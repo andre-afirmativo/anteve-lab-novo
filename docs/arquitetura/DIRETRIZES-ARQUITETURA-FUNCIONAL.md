@@ -114,3 +114,18 @@ A fundação estará preparada para iniciar a primeira funcionalidade quando:
 - a persistência real ainda não escolhida não for simulada como se já existisse.
 
 A partir daí, a arquitetura evolui junto com funcionalidades reais. Não é necessário terminar o mapeamento de páginas futuras nem criar conexões que ainda não têm consumidores.
+
+
+## 12. Primeiro caso de uso funcional — Notas
+
+A página Notas é o primeiro caso de uso funcional implementado no LAB NOVO. A apresentação não acessa IndexedDB diretamente e não contém regras de domínio.
+
+- **Apresentação:** `paginas/notas/notas.js` e `paginas/notas/notas.css`.
+- **Aplicação:** `aplicacao/notas/servico-notas.js`, responsável por criação, edição, exclusão lógica, recuperação como cópia e limpeza confirmada.
+- **Domínio:** `dominio/notas/nota.js`, responsável por limites de campos, validação, revisão e invariantes da nota.
+- **Infraestrutura:** `infraestrutura/notas/repositorio-indexeddb.js`, adaptador IndexedDB com transações e comparação de revisão para evitar sobrescrita concorrente.
+- **Persistência:** banco local `anteve-lab-notas-v1`, sem cliente remoto, autenticação ou sincronização.
+- **Contrato de gravação:** atualizações enviam a revisão esperada; se outra aba já alterou a nota, a gravação é rejeitada e a informação é mantida.
+- **Limite explícito:** os dados persistem neste navegador/aparelho e não são enviados à nuvem.
+
+Toda página futura deverá manter a mesma separação entre apresentação, aplicação, domínio e infraestrutura, ajustando as camadas à necessidade real do caso de uso.

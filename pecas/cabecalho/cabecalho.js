@@ -131,6 +131,7 @@
     document.addEventListener('menu-item-selecionado', evento => {
       const id = evento.detail.id;
       if (id === 'aparencia' && window.Navegacao && window.Navegacao.navegar('aparencia')) return;
+      if (id === 'notas' && window.Navegacao && window.Navegacao.navegar('notas')) return;
       toast(`${id.charAt(0).toUpperCase() + id.slice(1)} — em breve`);
     });
 

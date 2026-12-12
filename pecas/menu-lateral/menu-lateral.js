@@ -20,6 +20,7 @@
     ajuda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 014.5 1.5c0 1.5-2 2-2 3M12 17h.01"/></svg>',
     sugestoes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 9 9 0 01-4-.9L3 21l1.5-4.2A8 8 0 013 11.5a8.4 8.4 0 018.5-8.5 8.4 8.4 0 019.5 8.5z"/><path d="M8 12h8M8 8.5h5"/></svg>',
     diferencas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16h.01"/></svg>',
+    notas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-2-1.5L15 21l-3-1.5L9 21l-2-1.5L5 21z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
   };
 
@@ -30,6 +31,12 @@
         { id: 'aparencia', texto: 'Aparência', icone: IC.aparencia },
         { id: 'periodo-resumo', texto: 'Período do resumo', icone: IC.periodo },
         { id: 'notificacoes', texto: 'Notificações', icone: IC.notificacoes }
+      ]
+    },
+    {
+      titulo: 'Organização',
+      itens: [
+        { id: 'notas', texto: 'Notas', icone: IC.notas }
       ]
     },
     {

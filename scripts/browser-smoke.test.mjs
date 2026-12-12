@@ -24,9 +24,10 @@ async function abrirAplicativo(viewport = { width: 1365, height: 900 }, hash = '
   page.on('pageerror', erro => runtimeErrors.push(erro.message));
 
   await page.goto(BASE_URL + '/' + hash, { waitUntil: 'domcontentloaded' });
+  const rotaInicial = String(hash || '#/meu-mes').replace(/^#\/?/, '').replace(/\/+$/, '') || 'meu-mes';
   await page.waitForFunction(
-    () => window.Navegacao?.paginaAtual() === 'meu-mes',
-    null,
+    destino => window.Navegacao?.paginaAtual() === destino,
+    rotaInicial,
     { timeout: 15000 }
   );
   await page.waitForSelector('#app-header .cab');
@@ -649,6 +650,12 @@ test('Menu lateral reproduz a hierarquia da V2 sem conectar páginas ainda inexi
 
     await page.locator('.cab [data-acao="menu"]').click();
     await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
+    await page.locator('.menu__item[data-menu-item="notas"]').click();
+    await aguardarRota(page, 'notas');
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Notas');
+
+    await page.locator('.cab [data-acao="menu"]').click();
+    await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
     await page.locator('.menu__sair').click();
     await page.waitForFunction(() =>
       !document.querySelector('.menu-raiz')?.classList.contains('menu-raiz--aberto')
@@ -657,6 +664,131 @@ test('Menu lateral reproduz a hierarquia da V2 sem conectar páginas ainda inexi
       'Sair permanece uma ação fictícia e não encerra uma sessão inexistente.');
 
     assert.deepEqual(runtimeErrors, [], 'O menu lateral não deve gerar exceções JavaScript.');
+  } finally {
+    await page.close();
+  }
+});
+
+
+async function criarNotaPeloFormulario(page, title, body) {
+  await page.locator('[data-acao="nova"]').click();
+  const dialogo = page.locator('[data-dialog-editor]');
+  await dialogo.waitFor({ state: 'visible' });
+  await dialogo.locator('[data-campo-titulo]').fill(title);
+  await dialogo.locator('[data-campo-conteudo]').fill(body);
+  await dialogo.locator('button[type="submit"]').click();
+  await page.locator('.notas-item').filter({ hasText: title }).waitFor({ state: 'visible' });
+}
+
+test('Notas cria, pesquisa, ordena, edita e mantém os dados após recarregar', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo({ width: 1365, height: 900 }, '#/notas');
+  try {
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Notas');
+    await verificarCssDaPagina(page, 'notas');
+    assert.match((await page.locator('.notas-explicacao').textContent()), /não sincroniza.*nuvem/i);
+
+    await criarNotaPeloFormulario(page, 'Plano de viagem', 'Separar documentos e reservar hospedagem.');
+    await criarNotaPeloFormulario(page, 'Agenda semanal', 'Revisar tarefas na segunda-feira.');
+
+    await page.locator('[data-busca-notas]').fill('hospedagem');
+    assert.equal(await page.locator('.notas-item').count(), 1);
+    assert.match(await page.locator('.notas-item').first().textContent(), /Plano de viagem/);
+    await page.locator('[data-busca-notas]').fill('');
+
+    await page.locator('[data-ordem-notas]').selectOption('titulo');
+    const ordem = await page.locator('.notas-item-titulo').allTextContents();
+    assert.deepEqual(ordem, ['Agenda semanal', 'Plano de viagem']);
+
+    const plano = page.locator('.notas-item').filter({ hasText: 'Plano de viagem' });
+    await plano.locator('[data-acao="editar"]').click();
+    const editor = page.locator('[data-dialog-editor]');
+    await editor.waitFor({ state: 'visible' });
+    await editor.locator('[data-campo-titulo]').fill('Plano de viagem revisto');
+    await editor.locator('[data-campo-conteudo]').fill('Documentos, hospedagem e transporte.');
+    await editor.locator('button[type="submit"]').click();
+    await page.locator('.notas-item').filter({ hasText: 'Plano de viagem revisto' }).waitFor({ state: 'visible' });
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await aguardarRota(page, 'notas');
+    await page.locator('.notas-item').filter({ hasText: 'Plano de viagem revisto' }).waitFor({ state: 'visible' });
+    assert.match(await page.locator('.notas-item').filter({ hasText: 'Plano de viagem revisto' }).textContent(), /Documentos, hospedagem e transporte/);
+    assert.deepEqual(runtimeErrors, [], 'Notas não deve gerar exceções JavaScript durante CRUD e recarga.');
+  } finally {
+    await page.close();
+  }
+});
+
+test('Notas confirma exclusão e recupera a última nota como uma nova cópia persistente', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo({ width: 390, height: 844 }, '#/notas');
+  try {
+    await criarNotaPeloFormulario(page, 'Nota recuperável', 'Texto que deve permanecer disponível na recuperação.');
+    const item = page.locator('.notas-item').filter({ hasText: 'Nota recuperável' });
+    await item.locator('[data-acao="excluir"]').click();
+    const confirmacao = page.locator('[data-dialog-excluir]');
+    await confirmacao.waitFor({ state: 'visible' });
+    await confirmacao.locator('[data-acao="confirmar-excluir"]').click();
+    await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).waitFor({ state: 'detached' });
+    await page.locator('[data-acao="recuperar"]').click();
+    await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).waitFor({ state: 'visible' });
+    assert.match(await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).textContent(), /Texto que deve permanecer/);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await aguardarRota(page, 'notas');
+    await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).waitFor({ state: 'visible' });
+    await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).locator('[data-acao="excluir"]').click();
+    await page.locator('[data-dialog-excluir] [data-acao="confirmar-excluir"]').click();
+    await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).waitFor({ state: 'detached' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await aguardarRota(page, 'notas');
+    await page.locator('[data-acao="recuperar"]').waitFor({ state: 'visible' });
+    await page.locator('[data-acao="recuperar"]').click();
+    await page.locator('.notas-item').filter({ hasText: 'Nota recuperável' }).waitFor({ state: 'visible' });
+    assert.deepEqual(runtimeErrors, [], 'Excluir e recuperar notas não deve gerar exceções.');
+  } finally {
+    await page.close();
+  }
+});
+
+test('Notas protege alterações não salvas e exige confirmação exata para limpar tudo', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo({ width: 390, height: 844 }, '#/notas');
+  try {
+    await page.locator('[data-acao="nova"]').click();
+    const editor = page.locator('[data-dialog-editor]');
+    await editor.waitFor({ state: 'visible' });
+    await editor.locator('[data-campo-titulo]').fill('Rascunho não salvo');
+    await editor.locator('[data-acao="cancelar-editor"]').click();
+    const descartar = page.locator('[data-dialog-descartar]');
+    await descartar.waitFor({ state: 'visible' });
+    await descartar.locator('[data-acao="continuar-editando"]').click();
+    assert.equal(await editor.isVisible(), true);
+    await editor.locator('[data-acao="cancelar-editor"]').click();
+    await descartar.locator('[data-acao="confirmar-descartar"]').click();
+    assert.equal(await editor.isVisible(), false);
+    assert.equal(await page.locator('.notas-item').count(), 0);
+
+    await criarNotaPeloFormulario(page, 'Primeira nota', 'Conteúdo da primeira nota.');
+    await criarNotaPeloFormulario(page, 'Segunda nota', 'Conteúdo da segunda nota.');
+    await page.locator('[data-acao="limpar"]').click();
+    const limpar = page.locator('[data-dialog-limpar]');
+    await limpar.waitFor({ state: 'visible' });
+    await limpar.locator('[name="confirmacao"]').fill('ERRADO');
+    await limpar.locator('button[type="submit"]').click();
+    await limpar.locator('[data-erro-limpar]').waitFor({ state: 'visible' });
+    assert.match(await limpar.locator('[data-erro-limpar]').textContent(), /exatamente LIMPAR/);
+    assert.equal(await page.locator('.notas-item').count(), 2);
+
+    await limpar.locator('[name="confirmacao"]').fill('LIMPAR');
+    await limpar.locator('button[type="submit"]').click();
+    await limpar.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.notas-item').count(), 0);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await aguardarRota(page, 'notas');
+    assert.equal(await page.locator('.notas-item').count(), 0);
+    await page.locator('[data-acao="recuperar"]').waitFor({ state: 'visible' });
+    await page.locator('[data-acao="recuperar"]').click();
+    await page.locator('.notas-item').waitFor({ state: 'visible' });
+    assert.deepEqual(runtimeErrors, [], 'Proteções de edição e limpeza não devem gerar exceções.');
   } finally {
     await page.close();
   }

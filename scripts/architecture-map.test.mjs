@@ -313,17 +313,19 @@ test('cssError ignora chaves em comentários e strings e detecta desequilíbrio 
 
 
 test('validação estrutural exige apenas as páginas-base; módulos em construção não bloqueiam', () => {
-  const required = ['meu-mes', 'dashboard'];
+  const required = ['meu-mes', 'dashboard', 'notas'];
   const pages = new Map([
     ['meu-mes', { js: 'paginas/meu-mes/meu-mes.js', css: 'paginas/meu-mes/meu-mes.css' }],
     ['dashboard', { js: 'paginas/dashboard/dashboard.js', css: 'paginas/dashboard/dashboard.css' }],
+    ['notas', { js: 'paginas/notas/notas.js', css: 'paginas/notas/notas.css' }],
     ['rascunho', { js: 'paginas/rascunho/rascunho.js', css: '' }],
     ['futura', { js: '', css: '' }]
   ]);
   const routes = new Set(['meu-mes', 'dashboard']);
   const content = new Map([
     ['paginas/meu-mes/meu-mes.js', 'export function montar() {}'],
-    ['paginas/dashboard/dashboard.js', 'export function montar() {}']
+    ['paginas/dashboard/dashboard.js', 'export function montar() {}'],
+    ['paginas/notas/notas.js', 'export async function montar() {}']
   ]);
   assert.deepEqual(validateRequiredPageModules(required, pages, routes, content), []);
   assert.deepEqual(validateRequiredPageModules(
