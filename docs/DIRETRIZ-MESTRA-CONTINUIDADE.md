@@ -609,7 +609,7 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Estado:** implementação na branch `fix/recursos-pagina-vazia`; validação e integração pendentes.
 - **Resumo:** remover o conteúdo interno de Recursos, mantendo a página, a rota `#/recursos` e o título “Recursos”. Removidos os quatro grupos, quinze itens, ícones, setas, links e o listener que reconstruía a lista após alterações do registro de páginas. A estrutura global, o menu inferior e as demais rotas permanecem fora do escopo.
 - **Arquivos funcionais/testes:** `paginas/recursos/recursos.js`, `paginas/recursos/recursos.css`, `scripts/browser-smoke.test.mjs`, `scripts/architecture-map.mjs`, `scripts/architecture-map.test.mjs` e os nove mapas arquiteturais.
-- **PR:** pendente de abertura nesta atualização.
+- **PR:** [#31 — Deixa a página Recursos sem conteúdo interno](https://github.com/andre-afirmativo/anteve-lab-novo/pull/31), aberta para validação.
 - **Commit integrado:** pendente.
 - **Testes:** validação do mapeador e teste de navegador atualizados; execução dos checks pendente.
 - **Publicação Web:** pendente após integração e aprovação dos checks.
