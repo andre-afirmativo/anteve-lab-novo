@@ -4,16 +4,15 @@ export function montarComponenteTesteFase7(container) {
   no.textContent = 'Componente independente de validação';
   container.appendChild(no);
 
-  const nomeEvento = 'contrato-fase7-atualizado';
   const consumir = event => {
     no.dataset.versaoContrato = String(event.detail.versao);
   };
-  document.addEventListener(nomeEvento, consumir);
-  document.dispatchEvent(new CustomEvent(nomeEvento, {
+  document.addEventListener('contrato-fase7-atualizado', consumir);
+  document.dispatchEvent(new CustomEvent('contrato-fase7-atualizado', {
     detail: { versao: 2, recurso: 'validacao-fase7', origem: 'componente-teste-fase7' }
   }));
 
-  return () => document.removeEventListener(nomeEvento, consumir);
+  return () => document.removeEventListener('contrato-fase7-atualizado', consumir);
 }
 
 window.ComponenteTesteFase7 = {
