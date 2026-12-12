@@ -541,3 +541,8 @@ Este registro atualiza o estado da entrada anterior da PR #22 sem apagar seu his
 - **Publicação Web:** não aplicável a esta etapa, pois não altera código funcional do aplicativo.
 - **Pendências e riscos:** concluir validação de navegador e sincronização final dos mapas antes de integrar.
 - **Próxima retomada:** concluir PR #27; em seguida iniciar a etapa 2, auditando consumidores antes de remover qualquer código antigo.
+
+
+### 13.1 Conteúdo provisório e critérios dos testes
+
+Textos internos, títulos, descrições, rótulos, dados demonstrativos e botões/controles de apresentação das páginas em construção são provisórios e poderão ser substituídos durante a implementação funcional. Os testes automatizados não devem exigir a redação, o nome ou a composição visual desses elementos enquanto não houver especificação aprovada. Devem validar a estrutura semântica necessária, a existência de elementos principais, navegação por identificadores/rotas, comportamento funcional efetivamente especificado, acessibilidade estrutural, carregamento, integração e ausência de erros. Não usar conteúdo temporário como contrato de teste. Quando um texto, rótulo ou controle for definido como requisito funcional pelo usuário, testar esse requisito explicitamente.
