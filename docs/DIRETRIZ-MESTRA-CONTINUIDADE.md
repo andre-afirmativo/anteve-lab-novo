@@ -486,3 +486,30 @@ O objetivo é entregar um aplicativo funcional, organizado, rastreável, validad
 - **Publicação Web:** obrigatória após integração; pendente.
 - **Pendências e riscos:** confirmar mapeador, teste de registro dinâmico, responsividade e publicação no endereço permanente.
 - **Próxima retomada:** concluir checks, integrar e verificar a tela Recursos na Web.
+
+
+### 2026-12-12 — Conclusão efetiva da PR #22 e publicação Web (registro corretivo)
+
+Este registro atualiza o estado da entrada anterior da PR #22 sem apagar seu histórico de pendências e tentativas. A execução foi concluída e as evidências abaixo substituem os estados provisórios anteriores.
+
+- **Estado:** EXECUTADA, INTEGRADA, VALIDADA, PUBLICADA e ENTREGUE PARA TESTE.
+- **Resumo funcional:** tela Recursos organizada em Financeiro, Consultas, Ferramentas e Organização; recursos cadastrados apresentados conforme o registro real; módulos dinâmicos atualizam a lista por `registro-paginas-atualizado`; itens sem grupo conhecido aparecem em “Outros recursos”; entradas inválidas e IDs duplicados são descartados; lista vazia mantém os grupos e mensagens de estado; listener removido na desmontagem.
+- **Módulos:** Recursos, RegistroPaginas e navegação.
+- **Arquivos funcionais e testes:** `paginas/recursos/recursos.js`, `paginas/recursos/recursos.css`, `scripts/browser-smoke.test.mjs`.
+- **Mapas:** `CATALOGO-COMPONENTES-GLOBAIS.md`, `INVENTARIO-MODULOS-COMPONENTES.md`, `MAPA-ALTERACOES-ARQUIVOS.md`, `MAPA-DADOS-CONECOES.md`, `MAPA-DEPENDENCIAS-IMPACTOS.md`, `MAPA-FUNCIONAL.md`, `MAPA-GERAL.md`, `MAPA-TELAS-NAVEGACAO.md` e `MATRIZ-VALIDACAO.md), sincronizados pelo procedimento oficial.
+- **PR funcional:** [#22 — Organiza a estrutura da tela Recursos](https://github.com/andre-afirmativo/anteve-lab-novo/pull/22), integrada por squash merge.
+- **Commit integrado da funcionalidade:** `ed753584bb47a841ae4395cdb52e82e12f402e88`.
+- **PR corretiva de CI:** [#23 — Corrige a espera do smoke test pela publicação mais recente](https://github.com/andre-afirmativo/anteve-lab-novo/pull/23), integrada por squash merge.
+- **Commit integrado da correção de CI:** `cda8cb7792e0f9bc029758b9d661e4d6c5397b1d`.
+- **Correção operacional:** o smoke test passou a aguardar a publicação Pages correspondente ao HEAD atual da `main`, pois o versionamento automático substitui o SHA inicial do push. O versionamento também passou a ignorar alterações exclusivamente documentais em `docs/**`, evitando incrementos artificiais da versão do aplicativo.
+- **Testes do mapeador:** aprovados na PR #22 (run [48956988337](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48956988337)), após integração (run [48957084023](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48957084023)) e na PR corretiva #23 (run [48957382192](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48957382192)).
+- **Testes de navegador:** aprovados na PR #22 (run [48956988348](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48956988348)), na PR #23 (run [48957382194](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48957382194)) e na Web pública após a publicação final (run [48957476015](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48957476015)). O último smoke aguardou a publicação Pages do HEAD atual e executou os testes reais no endereço permanente com sucesso.
+- **Versionamento:** versão final `v0.8.6`, anterior `v0.8.5`, cache/build `7`. Workflow de versionamento aprovado (run [48957476020](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48957476020)).
+- **Commit do aplicativo efetivamente publicado:** `fa2b97912a98395c8c9ca596e272f1a875c2b4b9`.
+- **Publicação Web:** GitHub Pages run [48957490887](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48957490887), concluído com sucesso para o commit do aplicativo publicado.
+- **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
+- **Conferência pública:** smoke test de navegador no endereço permanente aprovado após confirmar a publicação da versão atual da `main`; a tela Recursos e os fluxos afetados foram exercitados sem falhas.
+- **Histórico de falhas preservado:** tentativas anteriores de sincronização de mapas falharam enquanto os documentos gerados estavam divergentes; foram corrigidas pela geração oficial e sincronização dos nove mapas. A primeira publicação Pages do commit de integração foi cancelada pelo versionamento pós-merge; a publicação da versão versionada foi concluída com sucesso. A espera por SHA exato no smoke pós-merge foi corrigida na PR #23 e a execução pública final foi aprovada.
+- **Pendências:** nenhuma pendência obrigatória desta entrega.
+- **Sincronização documental:** os mapas arquiteturais foram regenerados pelo procedimento oficial e atualizados nesta mesma PR documental; o cache registrado no mapa de dependências corresponde ao build 7.
+- **Próxima retomada:** iniciar novas atividades somente após ler esta diretriz e conferir o estado real da `main`, mantendo o endereço permanente como ambiente de teste.
