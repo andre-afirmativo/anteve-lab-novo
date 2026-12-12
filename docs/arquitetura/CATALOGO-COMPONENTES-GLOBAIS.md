@@ -17,4 +17,4 @@ A classificação definitiva e os contratos completos devem ser mantidos no regi
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bbef44b5c7a0e9038e74.
+Fingerprint do código: 17ed4229516375a1814e.
