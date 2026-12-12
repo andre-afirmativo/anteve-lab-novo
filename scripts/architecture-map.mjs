@@ -310,6 +310,22 @@ function keepCustomEventListeners(emitted, listened) {
   return { emitted, listened };
 }
 
+function extractDynamicUrlTemplates(source, file = '') {
+  const references = [];
+  const pattern = /new\s+URL\s*\(\s*\x60([^\x60]*)\x60\s*,\s*([^)]+)\)/g;
+  for (const match of source.matchAll(pattern)) {
+    if (!match[1].includes('$' + '{')) continue;
+    references.push({
+      file,
+      target: match[1],
+      base: match[2].trim(),
+      kind: match[1].endsWith('.css') ? 'stylesheet dinâmica' :
+        match[1].endsWith('.js') || match[1].endsWith('.mjs') ? 'módulo dinâmico' : 'recurso dinâmico'
+    });
+  }
+  return references;
+}
+
 function parseGitNameStatus(output) {
   return String(output || '').split(/\r?\n/).filter(Boolean).flatMap(line => {
     const [status, first, second] = line.split('\t');
@@ -525,6 +541,7 @@ async function main() {
   const imports = [];
   const missingImports = [];
   const dynamicImports = [];
+  const dynamicResources = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
     for (const target of extractImportSpecifiers(source)) {
@@ -535,6 +552,7 @@ async function main() {
     if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{arquivo\}\/\$\{arquivo\}\.js/.test(source)) {
       dynamicImports.push({ file, target: 'paginas/<arquivo>/<arquivo>.js', type: 'módulo de página dinâmico por registro' });
     }
+    dynamicResources.push(...extractDynamicUrlTemplates(source, file));
   }
 
   const componentConsumers = components.map(component => {
@@ -794,6 +812,12 @@ async function main() {
     '',
     table(['Origem', 'Destino inferido', 'Tipo'], dynamicImports.map(item => [item.file, item.target, item.type])),
     '',
+    '## Recursos construídos dinamicamente por template literal',
+    '',
+    table(['Origem', 'Padrão de caminho', 'Base da URL', 'Tipo'], dynamicResources.map(item =>
+      [item.file, item.target, item.base, item.kind]
+    )),
+    '',
     '## Eventos',
     '',
     table(['Evento', 'Emissores', 'Consumidores'], events.map(event => [
@@ -880,6 +904,7 @@ async function main() {
     '- Contratos de eventos documentados: ' + eventContracts.size,
     '- Importações locais validadas: ' + imports.filter(item => item.local && item.resolved).length,
     '- Recursos locais validados: ' + localResourceReferences.filter(item => item.resolved).length,
+    '- Recursos dinâmicos identificados: ' + dynamicResources.length,
     '- Componentes com análise de consumidores: ' + componentConsumers.length,
     '- Nomes de eventos não resolvidos estaticamente: ' + unresolvedEvents.length,
     '- Erros encontrados: ' + errors.length,
@@ -941,7 +966,7 @@ async function main() {
     branch, sha, sourceFingerprint, files: files.length, pages: pages.size, routes: routes.length,
     dynamicRoutes: routes.filter(route => route.source === 'registro-dinâmico-estático'),
     events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
-    imports, dynamicImports, localResourceReferences, unresolvedEvents, missingImports, fileChanges,
+    imports, dynamicImports, dynamicResources, localResourceReferences, unresolvedEvents, missingImports, fileChanges,
     components: componentConsumers.map(item => ({ name: item.name, api: item.apiMembers, consumers: item.consumers })),
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
@@ -959,6 +984,7 @@ export {
   inferExpressionType,
   collectObjectConstants,
   extractImportSpecifiers,
+  extractDynamicUrlTemplates,
   parseComponentApi,
   extractDynamicRoutes,
   extractEventCommunication,
