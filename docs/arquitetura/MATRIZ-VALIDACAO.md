@@ -2,7 +2,7 @@
 
 - Fingerprint do código: bb50b1ebdefbbd14cdfd
 - Arquivos analisados: 46
-- Mudanças de arquivos detectadas: 2
+- Mudanças de arquivos detectadas: 1
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
