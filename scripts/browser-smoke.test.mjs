@@ -24,9 +24,13 @@ after(async()=>{if(browser)await browser.close();});
 async function abrirAplicativo(viewport={width:1365,height:900},hash='#/meu-mes'){
  const page=await browser.newPage({viewport}),runtimeErrors=[];
  page.on('pageerror',error=>runtimeErrors.push(error.message));
+ page.on('console',message=>{if(message.type()==='error')runtimeErrors.push('console: '+message.text());});
  await page.goto(BASE_URL+'/'+hash,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.Navegacao?.paginaAtual()==='meu-mes',null,{timeout:15000});
+ await page.waitForFunction(()=>Boolean(window.Navegacao&&window.RegistroPaginas),null,{timeout:10000});
  await page.waitForSelector('#app-header .cab');
+ await page.waitForSelector('#app-page h1',{timeout:10000});
+ const initial=await page.evaluate(()=>({route:window.Navegacao?.paginaAtual(),hash:location.hash,title:document.querySelector('#app-page h1')?.textContent}));
+ if(initial.route!=='meu-mes')throw new Error('Falha na rota inicial: '+JSON.stringify(initial)+'; erros: '+runtimeErrors.join(' | '));
  await page.locator('body > .menu-raiz').waitFor({state:'attached'});
  await page.waitForSelector('#app-footer .app-footer');
  return{page,runtimeErrors};
