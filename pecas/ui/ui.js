@@ -17,6 +17,7 @@
     cart:'<path d="M3 4h2l2.2 11h10.9l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     trash:'<path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
+    minus:'<path d="M5 12h14"/>'
     edit:'<path d="m4 16-.8 4.8L8 20l11-11-4-4zM13.5 6.5l4 4"/>',
     arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
     chevron:'<path d="m9 18 6-6-6-6"/>',
