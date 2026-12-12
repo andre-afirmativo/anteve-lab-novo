@@ -659,3 +659,4 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
 - **Limites preservados:** nenhuma rota foi criada ou conectada; as opções do menu continuam com aviso provisório enquanto as páginas não forem reproduzidas. Perfil e Sair usam identidade fictícia e não acionam autenticação. Nenhum dado real, motor financeiro, sincronização ou serviço foi integrado.
 - **Próxima retomada:** continuar a reprodução isolada das telas da V2, começando por Aparência. Manter páginas e funcionalidades independentes, usando dados fictícios; somente conectar navegação e funcionalidades quando todas as peças necessárias estiverem reproduzidas.
+- **Regra de sequência reafirmada:** esta etapa reproduz somente o menu; os itens continuam sem rotas próprias até que cada tela correspondente exista e tenha sido validada isoladamente. Não antecipar conexão entre módulos.
