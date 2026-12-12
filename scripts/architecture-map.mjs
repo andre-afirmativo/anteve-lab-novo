@@ -346,39 +346,46 @@ function resolveRelativeImport(sourceFile, target, availableFiles) {
 function extractLocalResourceReferences(sourceFile, source) {
   const ext = path.posix.extname(sourceFile).toLowerCase();
   const references = [];
-  const add = (target, kind) => {
+  const add = (target, kind, position = source.indexOf(target)) => {
     const value = String(target || '').trim();
     if (!value || value.startsWith('#') || /^var\(/i.test(value)) return;
     const existing = references.find(reference => reference.target === value);
     if (existing) {
       if (kind === 'CSS @import') existing.kind = kind;
+      existing.position = Math.min(existing.position, position);
       return;
     }
-    references.push({ file: sourceFile, target: value, kind });
+    references.push({ file: sourceFile, target: value, kind, position });
   };
 
   if (ext === '.html' || ext === '.svg' || ext === '.xml') {
     const attributes = /\b(?:src|href|xlink:href|poster|data-src)\s*=\s*(["'])(.*?)\1/gi;
-    for (const match of source.matchAll(attributes)) add(match[2], 'HTML/XML resource');
+    for (const match of source.matchAll(attributes)) add(match[2], 'HTML/XML resource', match.index);
     const srcset = /\bsrcset\s*=\s*(["'])(.*?)\1/gi;
     for (const match of source.matchAll(srcset)) {
       const value = match[2].replace(/data:[^,\s]+,[^\s]+/gi, '');
-      for (const entry of value.split(',')) add(entry.trim().split(/\s+/)[0], 'srcset resource');
+      for (const entry of value.split(',')) {
+        const target = entry.trim().split(/\s+/)[0];
+        if (target) add(target, 'srcset resource', match.index);
+      }
     }
   }
 
   if (ext === '.css') {
-    const urls = /url\(\s*(?:(["'])(.*?)\1|([^)'"]+))\s*\)/gi;
-    for (const match of source.matchAll(urls)) add(match[2] || match[3], 'CSS url()');
+    const urls = /url\(\s*(?:(["'])(.*?)\1|([^)'\"]+))\s*\)/gi;
+    for (const match of source.matchAll(urls)) add(match[2] || match[3], 'CSS url()', match.index);
     const imports = /@import\s+(?:url\(\s*)?(["'])(.*?)\1\s*\)?/gi;
-    for (const match of source.matchAll(imports)) add(match[2], 'CSS @import');
+    for (const match of source.matchAll(imports)) add(match[2], 'CSS @import', match.index);
   }
 
   if (ext === '.js' || ext === '.mjs') {
     const urls = /new\s+URL\(\s*(["'])(.*?)\1\s*,\s*import\.meta\.url\s*\)/g;
-    for (const match of source.matchAll(urls)) add(match[2], 'JavaScript new URL()');
+    for (const match of source.matchAll(urls)) add(match[2], 'JavaScript new URL()', match.index);
   }
-  return references;
+
+  return references
+    .sort((a, b) => a.position - b.position)
+    .map(({ position, ...reference }) => reference);
 }
 
 function detectFileChanges() {
