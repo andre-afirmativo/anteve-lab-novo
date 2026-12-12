@@ -660,3 +660,17 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Limites preservados:** nenhuma rota foi criada ou conectada; as opções do menu continuam com aviso provisório enquanto as páginas não forem reproduzidas. Perfil e Sair usam identidade fictícia e não acionam autenticação. Nenhum dado real, motor financeiro, sincronização ou serviço foi integrado.
 - **Próxima retomada:** continuar a reprodução isolada das telas da V2, começando por Aparência. Manter páginas e funcionalidades independentes, usando dados fictícios; somente conectar navegação e funcionalidades quando todas as peças necessárias estiverem reproduzidas.
 - **Regra de sequência reafirmada:** esta etapa reproduz somente o menu; os itens continuam sem rotas próprias até que cada tela correspondente exista e tenha sido validada isoladamente. Não antecipar conexão entre módulos.
+
+### 2026-12-12 — Reprodução da tela Aparência da V2 (PR #35)
+
+- **Estado:** implementação na PR #35; validação documental e integração pendentes.
+- **Resumo:** reproduz a tela Aparência como módulo independente, com quatro temas (Original, Claro, Escuro e Sistema), cores de destaque, controle de animações, prévia visual, estilo dos ícones, apresentação dos indicadores, ícones personalizados e restauração do padrão. As preferências são guardadas localmente no navegador, em chaves exclusivas do LAB NOVO. Somente a opção Aparência do menu lateral abre a nova rota; os demais itens continuam provisórios.
+- **Módulo(s):** Aparência, preferências visuais globais, registro de páginas e navegação do menu lateral.
+- **Arquivos/documentos:** `base/preferencias-aparencia.js`, `base/theme.css`, `index.html`, `base/registro-paginas.js`, `paginas/aparencia/aparencia.js`, `paginas/aparencia/aparencia.css`, `pecas/cabecalho/cabecalho.js`, `scripts/architecture-map.mjs`, `scripts/browser-smoke.test.mjs`, README e mapas arquiteturais.
+- **PR:** [#35 — Reproduz a tela Aparência da V2](https://github.com/andre-afirmativo/anteve-lab-novo/pull/35).
+- **Commit integrado:** pendente.
+- **Testes:** primeiro teste de navegador aprovado (12/12); sincronização do mapeador aprovada após correção do inventário; repetir os checks contra o último commit da PR antes de integrar.
+- **Publicação Web:** pendente; obrigatória após integração funcional.
+- **Limites:** nenhum arquivo foi alterado no repositório de referência V2. Nenhuma outra tela foi criada ou conectada. Não há autenticação, conta real, persistência em servidor, banco ou sincronização; as preferências ficam no armazenamento local deste LAB.
+- **Pendências e riscos:** concluir checks da PR, revisar os mapas gerados, integrar por PR, acompanhar versionamento/cache e Pages, e confirmar a tela no endereço permanente.
+- **Próxima retomada:** concluir a PR #35 e entregar a versão Web publicada e conferida.
