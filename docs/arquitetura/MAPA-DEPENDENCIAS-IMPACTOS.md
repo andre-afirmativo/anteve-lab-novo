@@ -29,14 +29,12 @@
 
 | Origem | Destino |
 | --- | --- |
-| paginas/recursos/recursos.js | ../fixture-nova/fixture-nova.js |
 
 ## Eventos
 
 | Evento | Emissores | Consumidores |
 | --- | --- | --- |
 | alertas-atualizados | pecas/alertas/alertas.js | base/tela-cheia.js |
-| contrato-fixture-fase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js | pecas/componente-contrato-fase71/componente-contrato-fase71.js |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | pecas/menu-inferior/menu-inferior.js |
 | lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | pecas/cabecalho/cabecalho.js |
 | menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | pecas/cabecalho/cabecalho.js |
@@ -52,7 +50,6 @@
 | registro-paginas-atualizado | base/registro-paginas.js | sem payload detail detectado |
 | alertas-atualizados | pecas/alertas/alertas.js | sem payload detail detectado |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | data: date; modo: expressão |
-| contrato-fixture-fase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js | codigo: number; nome: string; ativo: boolean; tags: array; contexto: object |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | aberta: expressão |
 | lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: expressão |
 | lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: string |
@@ -63,12 +60,6 @@
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
 | Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
-| Removido | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
-| Adicionado | — | paginas/fixture-nova/fixture-nova.css | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Adicionado | — | paginas/fixture-nova/fixture-nova.js | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Adicionado | — | pecas/componente-contrato-fase71/componente-contrato-fase71.css | Componente compartilhado: verificar todas as páginas consumidoras. |
-| Adicionado | — | pecas/componente-contrato-fase71/componente-contrato-fase71.js | Componente compartilhado: verificar todas as páginas consumidoras. |
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
@@ -81,4 +72,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: d7bda9692b29eae7aa31.
+Fingerprint do código: bb50b1ebdefbbd14cdfd.
