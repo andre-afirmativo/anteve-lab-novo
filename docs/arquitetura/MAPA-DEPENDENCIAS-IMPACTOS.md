@@ -82,7 +82,7 @@
 
 ## Mudanças recentes de arquivos
 
-| Status | Caminho anterior | Caminho atual | Impacto provável |
+| Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
 | Removido | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
 | Renomeado (100%) | base/pagina.css | base/pagina-layout-teste.css | Base / Shell / navegação: possível impacto global. |
@@ -122,7 +122,6 @@
 | Página | Componente | Arquivo | Consumidores |
 | --- | --- | --- | --- |
 | relatorios | resumo-relatorios | paginas/relatorios/componentes/resumo-relatorios.js | paginas/relatorios/relatorios.js |
-
 - paginas/<slug>/: impacto primário na própria página; conferir contratos e componentes usados.
 - Eventos e contratos: conferir emissores e consumidores.
 
