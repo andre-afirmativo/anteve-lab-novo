@@ -74,6 +74,7 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
+| Modificado | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
 | Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 
 ## Critérios de impacto
