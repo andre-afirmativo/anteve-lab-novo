@@ -170,6 +170,13 @@ function classifyFileImpact(file) {
 
 function detectFileChanges() {
   let base = process.env.MAP_BASE_SHA || process.env.GITHUB_EVENT_BEFORE || '';
+  const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_REF_NAME || '';
+  // Em pushes de branches de trabalho, compara com a base comum de main.
+  // Isso mantém o mapa idêntico entre execução por push e validação do Pull Request.
+  if (process.env.GITHUB_EVENT_NAME === 'push' && branch && branch !== 'main') {
+    try { base = execFileSync('git', ['merge-base', 'HEAD', 'origin/main'], { encoding: 'utf8' }).trim(); }
+    catch {}
+  }
   if (!base || /^0+$/.test(base)) {
     try { base = execFileSync('git', ['rev-parse', 'HEAD^'], { encoding: 'utf8' }).trim(); }
     catch { return []; }
