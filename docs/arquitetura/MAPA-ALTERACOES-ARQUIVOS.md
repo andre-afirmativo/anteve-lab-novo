@@ -5,6 +5,7 @@ Registro das alterações identificadas pelo histórico Git no intervalo analisa
 | Status | Caminho anterior | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
 | Modificado | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
+| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
 | Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
