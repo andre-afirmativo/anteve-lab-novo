@@ -674,3 +674,23 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Limites:** nenhum arquivo foi alterado no repositório de referência V2. Nenhuma outra tela foi criada ou conectada. Não há autenticação, conta real, persistência em servidor, banco ou sincronização; as preferências ficam no armazenamento local deste LAB.
 - **Pendências e riscos:** concluir checks da PR, revisar os mapas gerados, integrar por PR, acompanhar versionamento/cache e Pages, e confirmar a tela no endereço permanente.
 - **Próxima retomada:** concluir a PR #35 e entregar a versão Web publicada e conferida.
+
+### 2026-12-12 — Fechamento da reprodução da tela Aparência da V2 (PR #35)
+
+Este registro corretivo atualiza o estado provisório da entrada anterior, preservando o histórico da implementação e das validações.
+
+- **Estado:** EXECUTADA, INTEGRADA, VALIDADA, PUBLICADA e ENTREGUE PARA TESTE.
+- **Resumo:** a tela Aparência da V2 está reproduzida como página independente no LAB NOVO. Inclui os temas Original, Claro, Escuro e Sistema; cor de destaque; controle de animações; prévia visual; estilo dos ícones; apresentação dos indicadores; ícones personalizados; e restauração do padrão. As preferências são locais ao navegador e usam chaves próprias do LAB NOVO. Somente o item Aparência do menu lateral abre a nova rota; as demais opções continuam provisórias.
+- **Módulo(s):** Aparência, preferências visuais globais, registro de páginas e navegação pelo menu lateral.
+- **Arquivos funcionais:** `base/preferencias-aparencia.js`, `base/theme.css`, `index.html`, `base/registro-paginas.js`, `paginas/aparencia/aparencia.js`, `paginas/aparencia/aparencia.css` e `pecas/cabecalho/cabecalho.js`.
+- **Testes e mapas:** mapeador arquitetural aprovado (22/22 testes; run [48984754544](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48984754544)); testes de navegador aprovados (12/12; run [48984754530](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48984754530)); sincronização arquitetural pós-merge aprovada (run [48985120185](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48985120185)).
+- **PR funcional:** [#35 — Reproduz a tela Aparência da V2](https://github.com/andre-afirmativo/anteve-lab-novo/pull/35), integrada por squash.
+- **Commit integrado:** `ebbb51a4c9a127f981f6fb56d4dfd019d3397b06`.
+- **Versionamento:** workflow aprovado (run [48985120188](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48985120188)); versão final `v0.8.15`, anterior `v0.8.14`, cache/build `16`.
+- **Commit do aplicativo publicado:** `81cc40df10d9367fa8d2851a9f5e17f3a7f29803`.
+- **Publicação Web:** GitHub Pages aprovado (run [48985132815](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48985132815)).
+- **Conferência pública:** smoke test contra o endereço permanente aguardou e confirmou a publicação do commit atual; a aplicação respondeu e 12/12 testes passaram (run [48985120199](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48985120199)).
+- **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
+- **Limites preservados:** nenhum arquivo foi alterado no repositório de referência V2. Não foram criadas ou conectadas outras telas. As preferências não usam conta real, servidor, banco ou sincronização; ficam no armazenamento local deste LAB.
+- **Pendências desta entrega:** nenhuma pendência funcional ou de publicação.
+- **Próxima retomada:** aguardar a próxima prioridade definida pelo usuário, mantendo o escopo de cada tela isolado até sua reprodução e validação.
