@@ -395,7 +395,7 @@ function discoverPageModules(filePaths) {
     // Páginas-base usam paginas/<slug>/<slug>.*. As telas de Recursos
     // ficam independentes em paginas/recursos/<slug>.*.
     if (folder !== filename && folder !== 'recursos') continue;
-    const slug = folder === 'recursos' && filename !== 'recursos' ? filename : folder;
+    const slug = folder === 'recursos' && filename !== 'recursos' ? 'recursos/' + filename : folder;
     const kind = match[3] === 'css' ? 'css' : 'js';
     if (!pages.has(slug)) pages.set(slug, {});
     pages.get(slug)[kind] = file;
@@ -431,8 +431,7 @@ function discoverIndependentComponents(filePaths, imports, content) {
 function validateRequiredPageModules(requiredRoutes, pages, routeIds, content) {
   const errors = [];
   for (const id of requiredRoutes) {
-    const slug = String(id).split('/').pop();
-    const page = pages.get(slug);
+    const page = pages.get(id);
     if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
     if (!page || !page.js || !page.css) errors.push('Página-base ' + id + ': JS ou CSS ausente.');
     if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
@@ -812,7 +811,7 @@ async function main() {
     '',
     table(['Endereço', 'Título', 'Módulo'], routes.map(route => {
       const slug = route.id.split('/').pop();
-      const page = pages.get(slug);
+      const page = pages.get(route.id) || pages.get(slug);
       return ['#/' + route.id, route.title, page ? (page.js || 'JS ausente') : 'módulo não localizado'];
     })),
     '',
