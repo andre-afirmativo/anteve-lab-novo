@@ -5,6 +5,7 @@ import {
   cssError,
   extractBalanced,
   extractImportSpecifiers,
+  collectObjectConstants,
   parseTopLevelProperties,
   readStringLiteral,
   collectStringConstants,
@@ -110,6 +111,8 @@ test('extractEventCommunication resolve payload armazenado em objeto local', () 
     "const dados = { codigo: 71, titulo: 'Payload', ativo: false };",
     "document.dispatchEvent(new CustomEvent(NOME_EVENTO, { detail: dados }));"
   ].join('\\n');
+  const collected = collectObjectConstants(source);
+  assert.deepEqual([...collected.keys()], ['dados']);
   const result = extractEventCommunication(source, 'pecas/payload.js');
   assert.equal(result.contracts[0].detailState, 'codigo: number; titulo: string; ativo: boolean');
   assert.deepEqual(result.contracts[0].fields, [

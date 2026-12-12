@@ -177,10 +177,14 @@ function collectObjectConstants(source) {
 
 function extractImportSpecifiers(source) {
   const targets = [];
-  const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g;
-  for (const match of source.matchAll(pattern)) targets.push(match[1]);
+  const pattern = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]|\bfrom\s*['"]([^'"]+)['"]/g;
+  for (const match of source.matchAll(pattern)) {
+    const target = match[1] || match[2] || match[3];
+    if (target) targets.push(target);
+  }
   return [...new Set(targets)];
 }
+
 
 function inferExpressionType(expression) {
   const value = String(expression || '').trim();
