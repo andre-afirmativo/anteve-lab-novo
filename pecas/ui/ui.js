@@ -28,7 +28,10 @@
     up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
     down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
     history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
-    flag:'<path d="M5 21V4M5 4c6-4 8 4 14 0v11c-6 4-8-4-14 0"/>'
+    flag:'<path d="M5 21V4M5 4c6-4 8 4 14 0v11c-6 4-8-4-14 0"/>',
+    archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',
+    lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    unlock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-1.8"/>'
   };
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   function icon(name, options = {}) {
