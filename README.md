@@ -10,14 +10,17 @@ Laboratório web isolado para prototipar e testar novas ideias do Antevê com da
 - Navegação por hash routes (#/meu-mes, #/perspectiva etc.).
 - Menu inferior: Meu Mês, Perspectiva, +, Dashboard e Recursos.
 - O botão + abre Entrada, Saída, Diários, Cartão e Economia.
-- Recursos é a área destinada às páginas futuras.
+- Recursos apresenta uma lista fixa de quatro grupos e 15 itens, na ordem definida em paginas/recursos/recursos.js.
+- Um item só fica navegável quando sua rota já está registrada. Itens sem módulo permanecem visíveis, sem link.
+- O registro de páginas futuras continua extensível, mas registrar um módulo não cria automaticamente um novo item na lista de Recursos.
+- O evento registro-paginas-atualizado atualiza a disponibilidade de navegação dos itens já previstos.
 
 ## Adicionar uma página futura em Recursos
 
 1. Criar paginas/<slug>/<slug>.js exportando montar({ container, navegar, id, registro }).
 2. Criar paginas/<slug>/<slug>.css.
 3. Registrar a página com ID iniciado por recursos/ usando RegistroPaginas.registrar({ id: 'recursos/<slug>', titulo, descricao, css, carregar }).
-4. A página aparecerá automaticamente em Recursos e utilizará o mesmo Shell.
+4. Para que a página apareça em Recursos, adicionar explicitamente o item correspondente à estrutura fixa em paginas/recursos/recursos.js.
 5. Não criar outro menu inferior, cabeçalho ou Shell.
 
 ## Mapeamento arquitetural automático
