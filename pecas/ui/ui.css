@@ -35,7 +35,7 @@
 .ui-progress span{display:block;height:100%;border-radius:inherit;background:var(--color-primary)}
 .ui-progress[data-tone="positive"] span{background:var(--color-success)}
 .ui-progress[data-tone="negative"] span{background:var(--color-danger)}
-.ui-progress[data-tone="daily"] span{background:var(--color-info)}
+.ui-progress[data-tone="daily"] span{background:#35b8c8}
 .ui-list{display:grid;gap:0;list-style:none}
 .ui-list>li{padding:.9rem 0;border-bottom:1px solid color-mix(in srgb,var(--color-border) 55%,transparent)}
 .ui-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-width:0}
