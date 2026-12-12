@@ -196,6 +196,30 @@ function extractResourceSections(source) {
   });
 }
 
+function extractMenuGroups(source) {
+  const match = String(source || '').match(/\\bconst\\s+grupos\\s*=\\s*\\[/);
+  if (!match) return [];
+  const openIndex = match.index + match[0].lastIndexOf('[');
+  const arraySource = extractBalanced(source, openIndex, '[', ']');
+  if (!arraySource) return [];
+  return splitTopLevelArray(arraySource).map(groupSource => {
+    const props = parseTopLevelProperties(groupSource);
+    const title = readStringLiteral(props.find(item => item.name === 'titulo')?.value);
+    const itemsExpression = props.find(item => item.name === 'itens')?.value || '';
+    const itemsStart = itemsExpression.indexOf('[');
+    const itemsSource = itemsStart >= 0 ? extractBalanced(itemsExpression, itemsStart, '[', ']') : '';
+    const items = splitTopLevelArray(itemsSource).map(itemSource => {
+      const fields = parseTopLevelProperties(itemSource);
+      return {
+        id: readStringLiteral(fields.find(item => item.name === 'id')?.value),
+        title: readStringLiteral(fields.find(item => item.name === 'texto')?.value),
+        route: readStringLiteral(fields.find(item => item.name === 'rota')?.value)
+      };
+    });
+    return { title, items };
+  });
+}
+
 function readStringLiteral(expression) {
   const value = String(expression || '').trim();
   const quote = value[0];
@@ -559,8 +583,10 @@ async function main() {
   const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || 'execução local';
   const index = content.get('index.html') || '';
   const registry = content.get('base/registro-paginas.js') || '';
-  const menu = content.get('pecas/menu-inferior/menu-inferior.js') || '';
-  const sheet = content.get('pecas/folha-lancamentos/folha-lancamentos.js') || '';
+  const menu = index.includes('pecas/menu-inferior/menu-inferior.js') ? (content.get('pecas/menu-inferior/menu-inferior.js') || '') : '';
+  const sheet = index.includes('pecas/folha-lancamentos/folha-lancamentos.js') ? (content.get('pecas/folha-lancamentos/folha-lancamentos.js') || '') : '';
+  const sideMenu = content.get('pecas/menu-lateral/menu-lateral.js') || '';
+  const sideMenuGroups = extractMenuGroups(sideMenu);
 
   const pages = discoverPageModules(files.map(rel));
 
@@ -704,8 +730,8 @@ async function main() {
     'recursos/calculadora', 'recursos/porcentagem', 'recursos/juros-compostos', 'recursos/parcelas', 'recursos/metas',
     'recursos/resumo-mes', 'recursos/atividades', 'recursos/exportar', 'recursos/notas', 'recursos/lista-compras', 'recursos/lixeira'
   ];
-  const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
-  const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
+  const expectedBottomItems = [];
+  const expectedPlusItems = [];
   const routeIds = new Set(routes.map(route => route.id));
   if (!resourceStructurePass) errors.push('Estrutura de Recursos inválida: esperado página intencionalmente vazia ou a estrutura aprovada de quatro grupos e quinze itens.');
 
@@ -730,6 +756,12 @@ async function main() {
   }
   if (!index.includes('base/registro-paginas.js') || !index.includes('base/navegacao.js')) {
     errors.push('index.html não carrega registro de páginas e roteador.');
+  }
+  if (index.includes('pecas/menu-inferior/menu-inferior.js') || index.includes('pecas/folha-lancamentos/folha-lancamentos.js')) {
+    errors.push('A navegação global deve usar somente o menu lateral; menu inferior e botão + não devem ser carregados.');
+  }
+  for (const group of sideMenuGroups) for (const item of group.items) {
+    if (item.route && !routeIds.has(item.route)) errors.push('Item do menu lateral sem rota registrada: ' + item.title + ' → ' + item.route + '.');
   }
   if (missingRefs.length) errors.push('Referências locais não resolvidas: ' + missingRefs.map(item => item.file + ' → ' + item.target + ' (' + item.kind + ')').join('; ') + '.');
   if (missingImports.length) {
@@ -777,6 +809,7 @@ async function main() {
     '## Arquitetura observada',
     '',
     '- Shell global: index.html, com pontos únicos app-header, app-page e app-footer.',
+    '- Navegação global única: menu lateral; menu inferior e botão + não são carregados.',
     '- Inicialização: base/layout.js.',
     '- Registro de páginas: base/registro-paginas.js.',
     '- Navegação por hash: base/navegacao.js.',
@@ -799,13 +832,12 @@ async function main() {
   const navigation = [
     '# MAPA DE TELAS E NAVEGAÇÃO — ANTEVÊ LAB NOVO',
     '',
-    '## Menu inferior — ordem detectada',
+    '## Menu lateral — grupos e destinos',
     '',
-    table(['Posição', 'ID', 'Item'], bottomItems.map((item, index) => [index + 1, item.id, item.title])),
+    table(['Grupo', 'Item', 'ID', 'Rota'], sideMenuGroups.flatMap(group => group.items.map(item => [group.title, item.title, item.id, item.route ? '#/' + item.route : 'Ação sem rota nesta etapa']))),
     '',
-    '## Botão + — opções detectadas',
-    '',
-    table(['ID', 'Opção', 'Rota'], plusItems.map(item => [item.id, item.title, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota detectada'])),
+    '- Menu inferior: desativado.',
+    '- Botão + / folha de lançamentos: desativados.',
     '',
     '## Rotas registradas',
     '',
@@ -856,9 +888,9 @@ async function main() {
     '',
     '## Fluxos conhecidos',
     '',
-    '- Menu inferior → botão + → Folha de Lançamentos.',
-    '- Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.',
+    '- Menu lateral → grupos Financeiro, Ferramentas, Consultas e Organização → rotas independentes.',
     '- Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.',
+    '- Menu inferior e folha de lançamentos não são carregados nesta arquitetura de navegação única.',
     '- Alertas e ANTEVÊ Inteligente utilizam TelaCheia.',
     resourcesPageIntentionallyEmpty ? '- Recursos mantém apenas a página, o título e a rota; não há conteúdo interno.' : '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
     footer
