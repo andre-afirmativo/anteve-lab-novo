@@ -507,3 +507,91 @@ test('Recursos mantém somente a página e o título, sem conteúdo interno', as
     await page.close();
   }
 });;
+
+
+test('Menu lateral reproduz a hierarquia da V2 sem conectar páginas ainda inexistentes', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo();
+
+  try {
+    await page.locator('.cab [data-acao="menu"]').click();
+    await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
+
+    const estrutura = await page.locator('.menu__grupo').evaluateAll(grupos =>
+      grupos.map(grupo => ({
+        titulo: grupo.querySelector('.menu__grupo-titulo')?.textContent.trim(),
+        itens: [...grupo.querySelectorAll('.menu__item')].map(item =>
+          item.querySelector('.menu__item-texto')?.textContent.trim()
+        )
+      }))
+    );
+
+    assert.deepEqual(estrutura, [
+      {
+        titulo: 'Personalização',
+        itens: ['Aparência', 'Período do resumo', 'Notificações']
+      },
+      {
+        titulo: 'Segurança',
+        itens: ['Privacidade', 'Bloqueio', 'Meus aparelhos', 'Cópias de segurança']
+      },
+      {
+        titulo: 'Suporte',
+        itens: ['Versão', 'Ajuda', 'Enviar sugestões']
+      }
+    ]);
+
+    const cabecalhoPerfil = await page.locator('.menu__perfil-info').evaluate(elemento => ({
+      texto: elemento.textContent.replace(/\s+/g, ' ').trim(),
+      avatar: Boolean(elemento.querySelector('.menu__avatar svg')),
+      dia: elemento.querySelector('.menu__dia')?.textContent.trim(),
+      data: elemento.querySelector('.menu__data')?.textContent.trim()
+    }));
+
+    assert.match(cabecalhoPerfil.texto, /^(Bom dia|Boa tarde|Boa noite), Usuário Lab!/);
+    assert.equal(cabecalhoPerfil.avatar, true);
+    assert.ok(cabecalhoPerfil.dia);
+    assert.match(cabecalhoPerfil.data, /^\d{2}\/\d{2}\/\d{4}$/);
+
+    const sair = await page.locator('.menu__sair').textContent();
+    assert.match(sair, /Sair/);
+    assert.match(sair, /usuario@anteve\.lab/);
+
+    const rotaInicial = await page.evaluate(() => window.Navegacao.paginaAtual());
+
+    await page.locator('.menu__perfil-info').click();
+    await page.waitForFunction(() =>
+      !document.querySelector('.menu-raiz')?.classList.contains('menu-raiz--aberto')
+    );
+    await page.waitForFunction(() =>
+      document.querySelector('.cab__toast')?.classList.contains('cab__toast--visivel')
+    );
+    assert.match((await page.locator('.cab__toast').textContent()).trim(), /^Perfil — em breve$/);
+    assert.equal(await page.evaluate(() => window.Navegacao.paginaAtual()), rotaInicial,
+      'O cabeçalho de perfil deve permanecer como ação provisória até a tela ser reproduzida.');
+
+    await page.locator('.cab [data-acao="menu"]').click();
+    await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
+    await page.locator('.menu__item[data-menu-item="periodo-resumo"]').click();
+    await page.waitForFunction(() =>
+      !document.querySelector('.menu-raiz')?.classList.contains('menu-raiz--aberto')
+    );
+    await page.waitForFunction(() =>
+      document.querySelector('.cab__toast')?.classList.contains('cab__toast--visivel')
+    );
+    assert.equal(await page.evaluate(() => window.Navegacao.paginaAtual()), rotaInicial,
+      'Os itens do menu não devem tentar abrir rotas que ainda não foram reproduzidas.');
+
+    await page.locator('.cab [data-acao="menu"]').click();
+    await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
+    await page.locator('.menu__sair').click();
+    await page.waitForFunction(() =>
+      !document.querySelector('.menu-raiz')?.classList.contains('menu-raiz--aberto')
+    );
+    assert.equal(await page.evaluate(() => window.Navegacao.paginaAtual()), rotaInicial,
+      'Sair permanece uma ação fictícia e não encerra uma sessão inexistente.');
+
+    assert.deepEqual(runtimeErrors, [], 'O menu lateral não deve gerar exceções JavaScript.');
+  } finally {
+    await page.close();
+  }
+});
