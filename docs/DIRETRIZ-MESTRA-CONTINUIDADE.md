@@ -472,3 +472,17 @@ O objetivo é entregar um aplicativo funcional, organizado, rastreável, validad
 - **Publicação Web:** não aplicável; nenhum arquivo funcional do aplicativo foi alterado.
 - **Pendências:** nenhuma pendência relativa à integração documental. O push na main também acionou automações gerais; os resultados finais de publicação e smoke pós-merge são registrados separadamente quando concluídos.
 - **Próxima retomada:** utilizar esta versão consolidada como referência; conferir o estado atual da main e dos workflows antes de qualquer nova execução.
+
+
+### 2026-12-12 — Reorganização e registro dinâmico da tela Recursos (PR #22)
+
+- **Estado:** implementação atualizada na PR #22; validação, integração e publicação pendentes.
+- **Resumo:** organiza os recursos em Financeiro, Consultas, Ferramentas e Organização; inclui automaticamente em “Outros recursos” qualquer módulo futuro registrado dinamicamente, atualizando a lista pelo evento `registro-paginas-atualizado`.
+- **Módulo(s):** Recursos e navegação pelo RegistroPaginas.
+- **Arquivos/documentos:** `paginas/recursos/recursos.js`, `paginas/recursos/recursos.css`, mapas arquiteturais gerados.
+- **PR:** [#22 — Organiza a estrutura da tela Recursos](https://github.com/andre-afirmativo/anteve-lab-novo/pull/22).
+- **Commit integrado:** pendente.
+- **Testes:** pendentes dos workflows da PR; não declarar aprovação antecipada.
+- **Publicação Web:** obrigatória após integração; pendente.
+- **Pendências e riscos:** confirmar mapeador, teste de registro dinâmico, responsividade e publicação no endereço permanente.
+- **Próxima retomada:** concluir checks, integrar e verificar a tela Recursos na Web.
