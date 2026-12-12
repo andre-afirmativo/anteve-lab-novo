@@ -752,7 +752,7 @@ Essa exceção vale somente para a frente atual de reprodução integral V2 no L
 - **Módulo(s):** documentação de arquitetura e continuidade; nenhum módulo funcional alterado.
 - **Arquivos/documentos:** `docs/arquitetura/INVENTARIO-REFERENCIA-V2-E-MENU-LATERAL.md`, `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
 - **PR:** [#37 — Inventário das telas V2 e navegação exclusiva pelo menu lateral](https://github.com/andre-afirmativo/anteve-lab-novo/pull/37).
-- **Commit da branch (último):** `72b93225e9a16f1b2e1902199134fb55b213ad44` (estado após as correções documentais desta PR).
+- **Commit que incluiu a primeira versão desta diretriz na PR:** `72b93225e9a16f1b2e1902199134fb55b213ad44`.
 - **Testes:** revisão cruzada dos componentes de menu, registro de rotas e módulos de tela da branch de referência concluída; checks automáticos da PR pendentes.
 - **Publicação Web:** não aplicável nesta etapa documental; nenhum arquivo funcional foi modificado.
 - **Limites:** o repositório V2 foi somente consultado. A navegação lateral única ainda não foi implementada no aplicativo publicado.
