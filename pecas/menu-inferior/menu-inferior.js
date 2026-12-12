@@ -15,9 +15,9 @@
 
   const ITENS = [
     { id: 'meu-mes', label: 'Meu Mês', icone: IC.mes },
-    { id: 'perspectiva', label: 'Perspectiva', icone: IC.perspectiva },
-    null,
     { id: 'dashboard', label: 'Dashboard', icone: IC.dashboard },
+    null,
+    { id: 'perspectiva', label: 'Perspectiva', icone: IC.perspectiva },
     { id: 'recursos', label: 'Recursos', icone: IC.recursos }
   ];
 
