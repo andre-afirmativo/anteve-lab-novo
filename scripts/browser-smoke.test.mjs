@@ -494,7 +494,7 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       }))
     );
     assert.deepEqual(itens, [
-      { secao: 'Financeiro', nomes: ['Contas', 'Cartões', 'Diários', 'Economia', 'Objetivos', 'Desafios', 'Cashback', 'ANTEVE Inteligente'] },
+      { secao: 'Financeiro', nomes: ['Contas', 'Cartões', 'Diários', 'Economia', 'Objetivos', 'Desafios', 'Cashback', 'ANTEVÊ Inteligente'] },
       { secao: 'Ferramentas', nomes: ['Calculadoras e simuladores'] },
       { secao: 'Consultas', nomes: ['Atividades', 'Maiores gastos', 'Exportar informações'] },
       { secao: 'Organização', nomes: ['Notas', 'Lista de Compras', 'Lixeira'] }
