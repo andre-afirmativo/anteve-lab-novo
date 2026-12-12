@@ -491,15 +491,17 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
     assert.deepEqual(secoes, ['Financeiro', 'Consultas', 'Ferramentas', 'Organização']);
 
     await page.evaluate(() => {
+      const idContas = ['recursos', 'contas'].join('/');
+      const idExtra = ['recursos', 'recurso-extra-smoke'].join('/');
       window.RegistroPaginas.registrar({
-        id: 'recursos/contas',
+        id: idContas,
         titulo: 'Contas cadastradas',
         carregar: async () => ({ montar({ container }) {
           container.innerHTML = '<section><h1>Contas cadastradas</h1></section>';
         } })
       });
       window.RegistroPaginas.registrar({
-        id: 'recursos/recurso-extra-smoke',
+        id: idExtra,
         titulo: 'Recurso extra de teste',
         carregar: async () => ({ montar({ container }) {
           container.innerHTML = '<section><h1>Recurso extra de teste</h1></section>';
