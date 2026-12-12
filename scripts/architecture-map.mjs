@@ -958,6 +958,7 @@ export {
   parseGitNameStatus,
   keepCustomEventListeners,
   resolveRelativeImport,
+  resolveLocalReference,
   extractLocalResourceReferences,
   classifyFileImpact
 };
