@@ -37,4 +37,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 76f28f5da05fdd0864bf.
+Fingerprint do código: 84d015e60ad3fd9f87b9.
