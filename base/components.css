@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ELEMENTOS MESTRES (COMPONENTES REUTILIZÁVEIS)
-   Mexeu em um elemento aqui, ele atualiza em todas as páginas do app.
+   ELEMENTOS GLOBAIS COMPARTILHADOS
+   Estilos estruturais do Shell e botões usados pelos fluxos ativos.
    ========================================================================== */
 
 *,
@@ -9,17 +9,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
 body {
