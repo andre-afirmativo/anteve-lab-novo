@@ -8,6 +8,7 @@ Registro das alterações identificadas pelo histórico Git no intervalo analisa
 | Adicionado | — | base/preferencias-aparencia.js | Base / Shell / navegação: possível impacto global. |
 | Modificado | — | base/registro-paginas.js | Base / Shell / navegação: possível impacto global. |
 | Modificado | — | base/theme.css | Base / Shell / navegação: possível impacto global. |
+| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 | Modificado | — | index.html | Entrada do aplicativo: conferir montagem do Shell e recursos globais. |
 | Adicionado | — | paginas/aparencia/aparencia.css | Página independente: impacto primário no próprio módulo e seus contratos. |
 | Adicionado | — | paginas/aparencia/aparencia.js | Página independente: impacto primário no próprio módulo e seus contratos. |
