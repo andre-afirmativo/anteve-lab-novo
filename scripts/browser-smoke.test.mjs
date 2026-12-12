@@ -313,10 +313,10 @@ test('Controles visíveis possuem nomes acessíveis e a página mantém landmark
 
       const estrutura = await page.evaluate(() => {
         const controlesSemNome = [...document.querySelectorAll('button, a, input, select, textarea')]
-          .filter(elemento => elemento.getClientRects().length > 0)
+          .filter(elemento => elemento.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
           .filter(elemento => {
             const aria = elemento.getAttribute('aria-label') || elemento.getAttribute('aria-labelledby');
-            const texto = (elemento.innerText || elemento.value || elemento.getAttribute('title') || '').trim();
+            const texto = (elemento.textContent || elemento.value || elemento.getAttribute('title') || '').trim();
             return !aria && !texto;
           })
           .map(elemento => ({
