@@ -315,12 +315,13 @@ function extractDynamicUrlTemplates(source, file = '') {
   const pattern = /new\s+URL\s*\(\s*\x60([^\x60]*)\x60\s*,\s*([^)]+)\)/g;
   for (const match of source.matchAll(pattern)) {
     if (!match[1].includes('$' + '{')) continue;
+    const pathOnly = match[1].split(/[?#]/, 1)[0];
     references.push({
       file,
       target: match[1],
       base: match[2].trim(),
-      kind: match[1].endsWith('.css') ? 'stylesheet dinâmica' :
-        match[1].endsWith('.js') || match[1].endsWith('.mjs') ? 'módulo dinâmico' : 'recurso dinâmico'
+      kind: pathOnly.endsWith('.css') ? 'stylesheet dinâmica' :
+        pathOnly.endsWith('.js') || pathOnly.endsWith('.mjs') ? 'módulo dinâmico' : 'recurso dinâmico'
     });
   }
   return references;
