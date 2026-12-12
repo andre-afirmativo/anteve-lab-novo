@@ -55,6 +55,27 @@
     const pct = total > 0 ? Math.max(0, Math.min(100, Number(value) / Number(total) * 100)) : 0;
     return '<div class="ui-progress" data-tone="' + escape(tone) + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><span style="width:' + pct.toFixed(2) + '%"></span></div>';
   }
+  function attributes(options = {}) {
+    return Object.entries(options).filter(([,value]) => value !== undefined && value !== null && value !== false && !['value','label','options'].includes(value)).map(([key,value]) => value === true ? ' ' + escape(key) : ' ' + escape(key) + '="' + escape(value) + '"').join('');
+  }
+  function select(label, name, options = [], selectedValue = '', attrs = {}) {
+    const list = options.map(option => {
+      const value = typeof option === 'object' ? option.value : option;
+      const text = typeof option === 'object' ? option.label : option;
+      return '<option value="' + escape(value) + '"' + (String(value) === String(selectedValue) ? ' selected' : '') + '>' + escape(text) + '</option>';
+    }).join('');
+    return '<label class="ui-field"><span>' + escape(label) + '</span><select name="' + escape(name) + '"' + attributes(attrs) + '>' + list + '</select></label>';
+  }
+  function textarea(label, name, options = {}) {
+    const rows = Number(options.rows) || 4;
+    return '<label class="ui-field"><span>' + escape(label) + '</span><textarea name="' + escape(name) + '" rows="' + rows + '"' + (options.placeholder ? ' placeholder="' + escape(options.placeholder) + '"' : '') + (options.required ? ' required' : '') + (options.maxLength ? ' maxlength="' + Number(options.maxLength) + '"' : '') + (options.ariaLabel ? ' aria-label="' + escape(options.ariaLabel) + '"' : '') + '>' + escape(options.value || '') + '</textarea></label>';
+  }
+  function checkbox(label, name, checked = false, options = {}) {
+    return '<label class="ui-check-row"><span>' + escape(label) + '</span><input type="checkbox" name="' + escape(name) + '"' + (checked ? ' checked' : '') + (options.disabled ? ' disabled' : '') + (options.value ? ' value="' + escape(options.value) + '"' : '') + '></label>';
+  }
+  function range(label, name, options = {}) {
+    return '<label class="ui-field ui-range-field"><span>' + escape(label) + '</span><input type="range" name="' + escape(name) + '" min="' + escape(options.min ?? 0) + '" max="' + escape(options.max ?? 100) + '" step="' + escape(options.step ?? 1) + '" value="' + escape(options.value ?? 0) + '"' + (options.disabled ? ' disabled' : '') + (options.ariaLabel ? ' aria-label="' + escape(options.ariaLabel) + '"' : '') + '></label>';
+  }
   function field(label, name, options = {}) {
     const type = options.type || 'text';
     const value = options.value == null ? '' : ' value="' + escape(options.value) + '"';
@@ -63,7 +84,7 @@
     const min = options.min != null ? ' min="' + escape(options.min) + '"' : '';
     const max = options.max != null ? ' max="' + escape(options.max) + '"' : '';
     const step = options.step != null ? ' step="' + escape(options.step) + '"' : '';
-    return '<label class="ui-field"><span>' + escape(label) + '</span><input name="' + escape(name) + '" type="' + escape(type) + '"' + value + placeholder + required + min + max + step + '></label>';
+    return '<label class="ui-field"><span>' + escape(label) + '</span><input name="' + escape(name) + '" type="' + escape(type) + '"' + value + placeholder + required + min + max + step + (options.disabled ? ' disabled' : '') + (options.ariaLabel ? ' aria-label="' + escape(options.ariaLabel) + '"' : '') + (options.maxLength ? ' maxlength="' + Number(options.maxLength) + '"' : '') + (options.inputMode ? ' inputmode="' + escape(options.inputMode) + '"' : '') + '></label>';
   }
-  window.AnteveUI = { icon, button, money, progress, field, escape };
+  window.AnteveUI = { icon, button, money, progress, field, select, textarea, checkbox, range, escape };
 })();
