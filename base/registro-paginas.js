@@ -25,11 +25,11 @@
     ['perspectiva', criarRegistro('perspectiva', 'Perspectiva', 'Visão de planejamento e acompanhamento.', 'perspectiva', 'perspectiva', false)],
     ['dashboard', criarRegistro('dashboard', 'Dashboard', 'Painel de indicadores do aplicativo.', 'dashboard', 'dashboard', false)],
     ['recursos', criarRegistro('recursos', 'Recursos', 'Área destinada às páginas e ferramentas futuras.', 'recursos', 'recursos', false)],
-    ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null, false)],
-    ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null, false)],
-    ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null, false)],
-    ['cartao', criarRegistro('cartao', 'Cartão', 'Área de cartões e faturas.', 'cartao', null, false)],
-    ['economia', criarRegistro('economia', 'Economia', 'Área de economia e reservas.', 'economia', null, false)]
+    ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null, true)],
+    ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null, true)],
+    ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null, true)],
+    ['cartao', criarRegistro('cartao', 'Cartão', 'Área de cartões e faturas.', 'cartao', null, true)],
+    ['economia', criarRegistro('economia', 'Economia', 'Área de economia e reservas.', 'economia', null, true)]
   ]);
 
   function registrar(definicao) {

@@ -4,11 +4,13 @@ Registro das alterações identificadas pelo histórico Git no intervalo analisa
 
 | Status | Caminho anterior | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
+| Modificado | — | base/registro-paginas.js | Base / Shell / navegação: possível impacto global. |
+| Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
+| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
 
 A identificação depende do histórico Git disponível no checkout e do commit-base fornecido ao scanner. Quando não houver base comparável, confira a matriz e os logs.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: af5d7ad160b644ac95a6.
+Fingerprint do código: 9380bee9ca57a1ac7774.

@@ -208,6 +208,23 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
     });
 
     await aguardarRota(page, 'recursos');
+
+    const recursosFixos = await page.locator('.recursos__secao').evaluateAll(secoes =>
+      secoes.map(secao => ({
+        titulo: secao.querySelector('.recursos__titulo-secao')?.textContent.trim(),
+        links: [...secao.querySelectorAll('a.pagina__recurso-link')].map(link => ({
+          href: link.getAttribute('href'),
+          titulo: link.textContent.trim()
+        }))
+      }))
+    );
+    const financeiro = recursosFixos.find(secao => secao.titulo === 'Financeiro');
+    assert.deepEqual(financeiro?.links.map(link => link.href), [
+      '#/entrada', '#/saida', '#/diarios', '#/cartao', '#/economia'
+    ], 'Os cinco módulos fixos devem aparecer em Financeiro com suas rotas reais.');
+    assert.equal(financeiro?.links.length, 5,
+      'A seção Financeiro deve conter exatamente os cinco módulos fixos existentes.');
+
     const linkRecurso = page.locator('a.pagina__recurso-link[href="#/recursos/browser-smoke"]');
     await linkRecurso.waitFor({ state: 'visible' });
     await linkRecurso.click();
@@ -509,9 +526,8 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       });
     });
 
-    const financeiro = page.locator('#app-page .recursos__secao').filter({ hasText: 'Financeiro' });
-    await financeiro.locator('a[data-recurso-id="recursos/contas"]').waitFor({ state: 'visible' });
     const outros = page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' });
+    await outros.locator('a[data-recurso-id="recursos/contas"]').waitFor({ state: 'visible' });
     await outros.locator('a[data-recurso-id="recursos/recurso-extra-smoke"]').waitFor({ state: 'visible' });
 
     await page.locator('a[data-recurso-id="recursos/contas"]').click();
@@ -531,7 +547,7 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
           { id: 'recursos/contas', titulo: 'Contas cadastradas' },
           { id: 'recursos/sem-titulo', titulo: ' ' },
           null,
-          { id: 'rota-invalida', titulo: 'Rota inválida' }
+          { id: 'rota/invalida', titulo: 'Rota inválida' }
         ];
       };
       document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
@@ -541,7 +557,7 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       document.querySelectorAll('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').length === 1
     );
     assert.equal(await page.locator('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').count(), 1);
-    assert.equal(await page.locator('#app-page a[data-recurso-id="rota-invalida"]').count(), 0);
+    assert.equal(await page.locator('#app-page a[data-recurso-id="rota/invalida"]').count(), 0);
 
     await page.evaluate(() => window.Navegacao.navegar('meu-mes'));
     await aguardarRota(page, 'meu-mes');
