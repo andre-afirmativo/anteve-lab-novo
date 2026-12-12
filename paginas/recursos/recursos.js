@@ -1,45 +1,42 @@
-/* Recursos organiza os módulos por área e acompanha o registro extensível. */
+/* Recursos apresenta somente a estrutura aprovada da referência. */
 
 const secoes = [
-  { titulo: 'Financeiro', ids: [
-    'entrada', 'saida', 'diarios', 'cartao', 'economia'
-  ]},
-  { titulo: 'Consultas', ids: [
-    'recursos/atividades', 'recursos/maiores-gastos'
-  ]},
-  { titulo: 'Ferramentas', ids: [
-    'recursos/calculadoras-simuladores', 'recursos/exportar-informacoes'
-  ]},
-  { titulo: 'Organização', ids: [
-    'recursos/notas', 'recursos/lista-compras', 'recursos/lixeira'
-  ]}
-];
-
-function obterRecursosValidos() {
-  const registro = window.RegistroPaginas;
-  if (!registro || typeof registro.listarRecursos !== 'function') return [];
-
-  let resultado;
-  try {
-    resultado = registro.listarRecursos();
-  } catch (erro) {
-    console.error('Não foi possível consultar os recursos registrados:', erro);
-    return [];
+  {
+    titulo: 'Financeiro',
+    itens: [
+      { id: 'recursos/contas', titulo: 'Contas', icone: '▱' },
+      { id: 'cartao', titulo: 'Cartões', icone: '▰' },
+      { id: 'diarios', titulo: 'Diários', icone: '▦' },
+      { id: 'economia', titulo: 'Economia', icone: '♧' },
+      { id: 'recursos/objetivos', titulo: 'Objetivos', icone: '◎' },
+      { id: 'recursos/desafios', titulo: 'Desafios', icone: '♜' },
+      { id: 'recursos/cashback', titulo: 'Cashback', icone: '◉' },
+      { id: 'recursos/anteve-inteligente', titulo: 'ANTEVE Inteligente', icone: '✧' }
+    ]
+  },
+  {
+    titulo: 'Ferramentas',
+    itens: [
+      { id: 'recursos/calculadoras-simuladores', titulo: 'Calculadoras e simuladores', icone: '▦' }
+    ]
+  },
+  {
+    titulo: 'Consultas',
+    itens: [
+      { id: 'recursos/atividades', titulo: 'Atividades', icone: '◴' },
+      { id: 'recursos/maiores-gastos', titulo: 'Maiores gastos', icone: '▥' },
+      { id: 'recursos/exportar-informacoes', titulo: 'Exportar informações', icone: '▤' }
+    ]
+  },
+  {
+    titulo: 'Organização',
+    itens: [
+      { id: 'recursos/notas', titulo: 'Notas', icone: '▣' },
+      { id: 'recursos/lista-compras', titulo: 'Lista de Compras', icone: '🛒' },
+      { id: 'recursos/lixeira', titulo: 'Lixeira', icone: '♧' }
+    ]
   }
-
-  if (!Array.isArray(resultado)) return [];
-
-  const ids = new Set();
-  return resultado.filter(item => {
-    if (!item || typeof item !== 'object') return false;
-    const id = typeof item.id === 'string' ? item.id.trim() : '';
-    const titulo = typeof item.titulo === 'string' ? item.titulo.trim() : '';
-    // O roteador aceita IDs de recursos no formato recursos/<slug>.
-    if (!/^(?:recursos\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(id) || !titulo || ids.has(id)) return false;
-    ids.add(id);
-    return true;
-  }).map(item => ({ id: item.id.trim(), titulo: item.titulo.trim() }));
-}
+];
 
 export function montar({ container }) {
   if (!container || typeof container.replaceChildren !== 'function') {
@@ -61,59 +58,58 @@ export function montar({ container }) {
   pagina.append(cabecalho, lista);
   container.replaceChildren(pagina);
 
-  function criarSecao(nome, registros) {
-    const grupo = document.createElement('section');
-    grupo.className = 'recursos__secao';
-    const subtitulo = document.createElement('h2');
-    subtitulo.className = 'recursos__titulo-secao';
-    subtitulo.textContent = nome;
-    grupo.appendChild(subtitulo);
+  function criarItem(item) {
+    const destino = window.RegistroPaginas?.obter?.(item.id);
+    const elemento = destino
+      ? document.createElement('a')
+      : document.createElement('div');
 
-    if (!registros.length) {
-      const vazio = document.createElement('p');
-      vazio.className = 'recursos__vazio';
-      vazio.textContent = 'Nenhum recurso cadastrado nesta seção.';
-      grupo.appendChild(vazio);
-      return grupo;
+    elemento.className = destino
+      ? 'pagina__recurso-link recursos__item'
+      : 'pagina__recurso-link recursos__item recursos__item--indisponivel';
+
+    if (destino) {
+      elemento.href = '#/' + item.id;
+      elemento.dataset.recursoId = item.id;
+    } else {
+      elemento.setAttribute('aria-disabled', 'true');
     }
 
-    const itens = document.createElement('div');
-    itens.className = 'recursos__itens';
-    registros.forEach(registro => {
-      const link = document.createElement('a');
-      link.className = 'pagina__recurso-link';
-      link.href = '#/' + registro.id;
-      link.dataset.recursoId = registro.id;
+    const icone = document.createElement('span');
+    icone.className = 'recursos__icone';
+    icone.setAttribute('aria-hidden', 'true');
+    icone.textContent = item.icone;
 
-      const texto = document.createElement('span');
-      texto.textContent = registro.titulo;
-      const seta = document.createElement('span');
-      seta.setAttribute('aria-hidden', 'true');
-      seta.textContent = '›';
-      link.append(texto, seta);
-      itens.appendChild(link);
-    });
-    grupo.appendChild(itens);
-    return grupo;
+    const texto = document.createElement('span');
+    texto.className = 'recursos__nome';
+    texto.textContent = item.titulo;
+
+    const seta = document.createElement('span');
+    seta.className = 'recursos__seta';
+    seta.setAttribute('aria-hidden', 'true');
+    seta.textContent = '›';
+
+    elemento.append(icone, texto, seta);
+    return elemento;
   }
 
   function atualizarLista() {
-    const registrados = obterRecursosValidos();
-    const porId = new Map(registrados.map(registro => [registro.id, registro]));
-    const exibidos = new Set();
     const fragmento = document.createDocumentFragment();
 
     for (const secao of secoes) {
-      const registros = secao.ids
-        .map(id => porId.get(id))
-        .filter(Boolean);
-      registros.forEach(registro => exibidos.add(registro.id));
-      fragmento.appendChild(criarSecao(secao.titulo, registros));
-    }
+      const grupo = document.createElement('section');
+      grupo.className = 'recursos__secao';
 
-    const adicionais = registrados.filter(registro => !exibidos.has(registro.id));
-    if (adicionais.length) {
-      fragmento.appendChild(criarSecao('Outros recursos', adicionais));
+      const subtitulo = document.createElement('h2');
+      subtitulo.className = 'recursos__titulo-secao';
+      subtitulo.textContent = secao.titulo;
+
+      const itens = document.createElement('div');
+      itens.className = 'recursos__itens';
+      secao.itens.forEach(item => itens.appendChild(criarItem(item)));
+
+      grupo.append(subtitulo, itens);
+      fragmento.appendChild(grupo);
     }
 
     lista.replaceChildren(fragmento);
