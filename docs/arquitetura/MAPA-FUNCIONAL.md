@@ -9,7 +9,7 @@
 | diarios | paginas/diarios/diarios.js | Estrutura inicial / em construção |
 | economia | paginas/economia/economia.js | Estrutura inicial / em construção |
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
-| meu-mes | paginas/meu-mes/meu-mes.js | Estrutura inicial / em construção |
+| meu-mes | paginas/meu-mes/meu-mes.js | Módulo encontrado; validar no navegador |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
 | recursos | paginas/recursos/recursos.js | Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
@@ -37,4 +37,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 6d181057a3474de8af96.
+Fingerprint do código: 7a825974400b6c019449.

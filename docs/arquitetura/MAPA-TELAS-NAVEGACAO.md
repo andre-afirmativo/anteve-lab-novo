@@ -66,4 +66,4 @@ A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 6d181057a3474de8af96.
+Fingerprint do código: 7a825974400b6c019449.
