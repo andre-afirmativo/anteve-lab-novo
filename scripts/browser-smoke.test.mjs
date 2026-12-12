@@ -518,7 +518,6 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
 
     await page.evaluate(() => window.Navegacao.navegar('recursos'));
     await aguardarRota(page, 'recursos');
-    const original = window.RegistroPaginas.listarRecursos;
     await page.evaluate(() => {
       window.__listarChamadas = 0;
       window.__listarOriginal = window.RegistroPaginas.listarRecursos;
@@ -549,15 +548,17 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
     assert.equal(await page.evaluate(() => window.__listarChamadas), chamadasAposDesmontar,
       'A tela desmontada não deve manter listener ativo.');
 
+    await page.evaluate(() => window.Navegacao.navegar('recursos'));
+    await aguardarRota(page, 'recursos');
     await page.evaluate(() => {
       window.RegistroPaginas.listarRecursos = () => [];
       document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
-      window.RegistroPaginas.listarRecursos = window.__listarOriginal;
     });
-    await page.evaluate(() => window.Navegacao.navegar('recursos'));
-    await aguardarRota(page, 'recursos');
     assert.equal(await page.locator('#app-page .recursos__titulo-secao').count(), 4);
     assert.equal(await page.locator('#app-page .recursos__vazio').count(), 4);
+    await page.evaluate(() => {
+      window.RegistroPaginas.listarRecursos = window.__listarOriginal;
+    });
 
     assert.deepEqual(runtimeErrors, [], 'A tela Recursos não deve gerar exceções JavaScript.');
   } finally {
