@@ -102,7 +102,7 @@ test('Controles principais das telas mantêm estados e cálculos locais',async()
  const {page,runtimeErrors}=await abrirAplicativo();
  try{
   await page.evaluate(()=>window.Navegacao.navegar('recursos/cartoes'));await aguardarRota(page,'recursos/cartoes');
-  await page.getByRole('button',{name:'Novo cartão'}).click();
+  await page.getByRole('button',{name:'Cadastrar cartão'}).click();
   await page.locator('[data-form="card"] input[name="name"]').fill('Cartão teste');
   await page.locator('[data-form="card"] input[name="issuer"]').fill('Banco teste');
   await page.locator('[data-form="card"] input[name="limit"]').fill('2500');
@@ -136,9 +136,8 @@ test('Controles principais das telas mantêm estados e cálculos locais',async()
   await page.getByText('Nota de teste',{exact:true}).waitFor();
 
   await page.evaluate(()=>window.Navegacao.navegar('recursos/lista-compras'));await aguardarRota(page,'recursos/lista-compras');
-  await page.getByRole('button',{name:'Adicionar item'}).click();
-  await page.locator('[data-form] input[name="name"]').fill('Café');
-  await page.locator('[data-form] button[type="submit"]').click();
+  await page.locator('[data-form="item"] input[name="name"]').fill('Café');
+  await page.locator('[data-form="item"] button[type="submit"]').click();
   await page.getByText('Café',{exact:true}).waitFor();
 
   assert.deepEqual(runtimeErrors,[]);
