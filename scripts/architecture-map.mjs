@@ -371,7 +371,7 @@ function validateRequiredPageModules(requiredRoutes, pages, routeIds, content) {
     const page = pages.get(id);
     if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
     if (!page || !page.js || !page.css) errors.push('Página-base ' + id + ': JS ou CSS ausente.');
-    if (page && page.js && !/\\bexport\\s+(?:async\\s+)?function\\s+montar\\b/.test(content.get(page.js) || '')) {
+    if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
       errors.push('Página-base ' + id + ': não exporta montar().');
     }
   }
