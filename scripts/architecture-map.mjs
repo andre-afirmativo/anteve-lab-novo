@@ -7,6 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs', 'arquitetura');
@@ -52,12 +53,22 @@ function syntaxError(source, filename) {
   return filename + ': ' + String(result.stderr || result.stdout).trim().split('\n').slice(-3).join(' ');
 }
 
-function cssError(source, filename) {
-  let depth = 0;
-  for (const ch of source) {
+function cssError(source, filename = 'fixture.css') {
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i], next = source[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
     if (ch === '{') depth++;
-    if (ch === '}') depth--;
-    if (depth < 0) return filename + ': chave de fechamento sem abertura.';
+    if (ch === '}' && --depth < 0) return filename + ': chave de fechamento sem abertura.';
   }
   return depth === 0 ? null : filename + ': chaves CSS desbalanceadas.';
 }
@@ -166,6 +177,102 @@ function classifyFileImpact(file) {
   if (file.startsWith('docs/')) return 'Documentação: conferir referências e mapas.';
   if (file.startsWith('scripts/') || file.startsWith('.github/')) return 'Automação: conferir geração e validação documental.';
   return 'Arquivo de suporte: avaliar consumidores e referências.';
+}
+
+
+function parseComponentApi(source, filename = '') {
+  const assignments = [...source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*/g)];
+  const objectAssignment = assignments.find(match => source[match.index + match[0].length] === '{');
+  const assignment = objectAssignment || assignments[0] || null;
+  if (!assignment) return { name: filename, exposed: 'exposição não identificada', kind: 'não identificada', members: [] };
+
+  const valueStart = assignment.index + assignment[0].length;
+  const first = source[valueStart] || '';
+  if (first === '{') {
+    const objectSource = extractBalanced(source, valueStart, '{', '}');
+    const members = parseTopLevelProperties(objectSource).map(prop => prop.name);
+    return { name: filename, exposed: assignment[1], kind: 'objeto', members };
+  }
+  if (/^(?:async\s+)?function\b/.test(source.slice(valueStart)) || /^(?:async\s*)?\(?[\w\s,{}]*\)?\s*=>/.test(source.slice(valueStart))) {
+    return { name: filename, exposed: assignment[1], kind: 'função', members: ['invocar()'] };
+  }
+  return { name: filename, exposed: assignment[1], kind: 'valor', members: [] };
+}
+
+function extractDynamicRoutes(source, file = '') {
+  const routes = [];
+  const constants = collectStringConstants(source);
+  for (const match of source.matchAll(/RegistroPaginas\.registrar\s*\(/g)) {
+    const objectStart = source.indexOf('{', match.index + match[0].length);
+    const objectSource = extractBalanced(source, objectStart, '{', '}');
+    const props = parseTopLevelProperties(objectSource);
+    const id = resolveStringExpression(props.find(prop => prop.name === 'id')?.value, constants);
+    const title = resolveStringExpression(props.find(prop => prop.name === 'titulo')?.value, constants);
+    if (id) routes.push({ id, title: title || id, source: 'registro-dinâmico-estático', file });
+  }
+  return routes;
+}
+
+function extractEventCommunication(source, file = '') {
+  const constants = collectStringConstants(source);
+  const emitted = [], listened = [], contracts = [], unresolved = [];
+  for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
+    const event = resolveStringExpression(match[1], constants);
+    if (!event) {
+      unresolved.push({ kind: 'emissão', file, expression: match[1].trim() });
+      continue;
+    }
+    emitted.push(event);
+    const callStart = source.indexOf('(', match.index);
+    const callSource = extractBalanced(source, callStart, '(', ')');
+    const detailMatch = callSource.match(/\bdetail\s*:\s*\{/);
+    let fields = [], detailState = 'sem payload detail detectado';
+    if (detailMatch) {
+      const objectStart = callSource.indexOf('{', detailMatch.index);
+      const detailObject = extractBalanced(callSource, objectStart, '{', '}');
+      fields = parseTopLevelProperties(detailObject).map(prop => ({
+        name: prop.name, type: inferExpressionType(prop.value)
+      }));
+      detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
+        : 'detail vazio ou não interpretado';
+    } else {
+      const detailRef = callSource.match(/\bdetail\s*:\s*([^,}\s]+)/);
+      if (detailRef) detailState = 'referência/expressão: ' + detailRef[1];
+    }
+    contracts.push({ event, file, detailState, fields });
+  }
+  for (const match of source.matchAll(/addEventListener\s*\(\s*([^,)]+)/g)) {
+    const event = resolveStringExpression(match[1], constants);
+    if (!event) {
+      unresolved.push({ kind: 'consumo', file, expression: match[1].trim() });
+      continue;
+    }
+    listened.push(event);
+  }
+  return { emitted, listened, contracts, unresolved };
+}
+
+function parseGitNameStatus(output) {
+  return String(output || '').split(/\r?\n/).filter(Boolean).flatMap(line => {
+    const [status, first, second] = line.split('\t');
+    if (!first) return [];
+    if (status.startsWith('R') || status.startsWith('C')) {
+      return [{ status: status.startsWith('R') ? 'Renomeado (' + status.slice(1) + '%)' : 'Copiado',
+        oldPath: first, path: second || first, impact: classifyFileImpact(second || first) }];
+    }
+    const action = status === 'A' ? 'Adicionado' : status === 'D' ? 'Removido' : 'Modificado';
+    return [{ status: action, oldPath: '', path: first, impact: classifyFileImpact(first) }];
+  });
+}
+
+function resolveRelativeImport(sourceFile, target, availableFiles) {
+  if (!target || !target.startsWith('.')) return { target, local: false, resolved: true };
+  const clean = target.split(/[?#]/, 1)[0];
+  const base = path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
+  const candidates = [base, base + '.js', base + '.mjs', base + '.json',
+    path.posix.join(base, 'index.js'), path.posix.join(base, 'index.mjs')];
+  const resolvedPath = candidates.find(candidate => availableFiles.has(candidate));
+  return { target, local: true, resolved: Boolean(resolvedPath), path: resolvedPath || base };
 }
 
 function detectFileChanges() {
