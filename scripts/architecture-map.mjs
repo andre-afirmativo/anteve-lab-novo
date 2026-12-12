@@ -679,7 +679,11 @@ async function main() {
     '',
     '## Importações estáticas identificadas',
     '',
-    table(['Origem', 'Destino'], imports.map(item => [item.file, item.target])),
+    table(['Origem', 'Destino', 'Resolução'], imports.map(item => [item.file, item.target, item.local ? (item.resolved ? 'Local resolvido: ' + item.path : 'ERRO: não localizado') : 'Dependência externa'])),
+    '',
+    '## Carregamentos dinâmicos por registro de página',
+    '',
+    table(['Origem', 'Destino inferido', 'Tipo'], dynamicImports.map(item => [item.file, item.target, item.type])),
     '',
     '## Eventos',
     '',
@@ -702,7 +706,13 @@ async function main() {
     '## Critérios de impacto',
     '',
     '- base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.',
-    '- pecas/: conferir todos os consumidores e referências de componentes compartilhados.',
+    '- pecas/: conferir os consumidores identificados no catálogo de componentes.',
+    '',
+    '## Consumidores de componentes globais',
+    '',
+    table(['Componente', 'API global', 'Consumidores detectados'], componentConsumers.map(item => [
+      item.name, item.exposed, item.consumers.join(', ') || 'Nenhum consumidor estático identificado'
+    ])),
     '- paginas/<slug>/: impacto primário na própria página; conferir contratos e componentes usados.',
     '- Eventos e contratos: conferir emissores e consumidores.',
     footer
@@ -734,8 +744,8 @@ async function main() {
     '',
     'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.* encontrada no arquivo.',
     '',
-    table(['Componente', 'Exposição global', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
-      item.name, item.exposed, item.apiMembers.join(', ') || 'API não identificada como objeto', item.file,
+    table(['Componente', 'Exposição global', 'Tipo de API', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
+      item.name, item.exposed, item.kind, item.apiMembers.join(', ') || 'API sem membros listáveis', item.file,
       item.description || 'Descrição funcional deve ser conferida.'
     ])),
     '',
@@ -759,6 +769,9 @@ async function main() {
     '- Mudanças de arquivos detectadas: ' + fileChanges.length,
     '- Eventos personalizados detectados: ' + emitted.size,
     '- Contratos de eventos documentados: ' + eventContracts.size,
+    '- Importações locais validadas: ' + imports.filter(item => item.local && item.resolved).length,
+    '- Consumidores de componentes mapeados: ' + componentConsumers.length,
+    '- Nomes de eventos não resolvidos estaticamente: ' + unresolvedEvents.length,
     '- Erros encontrados: ' + errors.length,
     '- Avisos: ' + warnings.length,
     '',
@@ -766,9 +779,13 @@ async function main() {
       ['index.html presente', index ? 'Aprovado' : 'Falhou'],
       ['Pontos únicos do Shell', mountsPass ? 'Aprovado' : 'Falhou'],
       ['Nove rotas-base e módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
+      ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Referências locais do index.html', missingRefs.length ? 'Falhou' : 'Aprovado'],
-      ['Sintaxe JavaScript', errors.some(error => /\.js:|\.mjs:/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Equilíbrio de chaves CSS', errors.some(error => /\.css:/.test(error)) ? 'Falhou' : 'Aprovado']
+      ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
+      ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Equilíbrio de chaves CSS (ignorando strings e comentários)', errors.some(error => /\\.css:/.test(error)) ? 'Falhou' : 'Aprovado']
     ]),
     '',
     '## Erros',
@@ -814,7 +831,8 @@ async function main() {
     branch, sha, sourceFingerprint, files: files.length, pages: pages.size, routes: routes.length,
     dynamicRoutes: routes.filter(route => route.source === 'registro-dinâmico-estático'),
     events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
-    fileChanges, components: components.map(item => ({ name: item.name, api: item.apiMembers })),
+    imports, dynamicImports, unresolvedEvents, missingImports, fileChanges,
+    components: componentConsumers.map(item => ({ name: item.name, api: item.apiMembers, consumers: item.consumers })),
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
 
