@@ -584,3 +584,22 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Publicação Web:** pendente após integração.
 - **Pendências e riscos:** conferir a saída do gerador arquitetural, passar os dois workflows, integrar, acompanhar versionamento/Pages e validar o link permanente.
 - **Próxima retomada:** concluir a PR #29, fazer uma revisão final do diff e da auditoria, e registrar a publicação efetiva.
+
+### 2026-12-12 — Conclusão da etapa 2: limpeza de APIs e estilos legados (PR #29)
+
+- **Estado:** EXECUTADA, INTEGRADA, VALIDADA, PUBLICADA e ENTREGUE PARA TESTE/HOMOLOGAÇÃO.
+- **Resumo:** removidos do registro ativo os metadados antigos `mostrarEmRecursos` e a função `listarRecursos`, que não tinham consumidores internos. Permanecem `registrar()`, `obter()`, `listar()`, `itemMenuInferior`, a navegação SPA e o evento `registro-paginas-atualizado`. Foram retiradas regras CSS do scaffold antigo sem consumidores, preservando `.app-main`, `.app-footer`, `.btn` e `.btn--secondary`, utilizados pelo Shell e componentes ativos. O CSS específico de Meu Mês foi limpo.
+- **Módulo(s):** RegistroPaginas, Shell global, estilos compartilhados, Meu Mês e validação de navegador.
+- **Arquivos funcionais/testes:** `base/registro-paginas.js`, `base/components.css`, `paginas/meu-mes/meu-mes.css`, `scripts/browser-smoke.test.mjs`; nove mapas arquiteturais e esta diretriz.
+- **PR:** [#29 — Remove APIs e estilos legados sem consumidores](https://github.com/andre-afirmativo/anteve-lab-novo/pull/29).
+- **Commit integrado da limpeza:** `02a628469733b92d3278dacc1fe8f0d3aff11b55`.
+- **Checks da PR:** mapeador aprovado (run [48975949681](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975949681)); navegador aprovado (run [48975949720](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975949720)).
+- **Pós-merge:** mapeador aprovado (run [48976049282](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48976049282)); versão/cache atualizados com sucesso (run [48976049340](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48976049340)); teste de navegador pós-merge aprovado (run [48976049341](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48976049341)).
+- **Versionamento final:** `v0.8.11`, anterior `v0.8.10`, build/cache `12`, atualização em `12/12/2026`.
+- **Commit do aplicativo publicado:** `3f8add55cd0b27b5cb08e98b3a8f8a8babba94d2`.
+- **Publicação Web:** Pages concluído com sucesso (run [48976061075](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48976061075)).
+- **Conferência pública:** o smoke test aguardou o Pages confirmar o commit `3f8add55cd0b27b5cb08e98b3a8f8a8babba94d2`, confirmou resposta do endereço permanente e aprovou 10/10 testes, sem falhas.
+- **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
+- **Pendências da limpeza:** nenhuma pendência obrigatória da etapa 2.
+- **Limite desta entrega:** a limpeza não implementa o motor financeiro real, persistência, banco de dados ou sincronização. As páginas que ainda estão em estrutura inicial continuam identificadas como em construção; este encerramento valida a fundação Web, a estrutura de Recursos, a navegação e a limpeza aprovada, não a homologação de funcionalidades financeiras que ainda não existem.
+- **Próxima retomada:** abrir a Web no endereço permanente e executar a homologação do escopo entregue; depois, definir a próxima funcionalidade real a desenvolver.
