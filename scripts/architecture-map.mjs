@@ -676,6 +676,15 @@ async function main() {
   const independentComponents = discoverIndependentComponents(
     files.map(rel), imports, content
   );
+  const resourceSections = extractResourceSections(content.get('paginas/recursos/recursos.js') || '');
+  const resourceItemCount = resourceSections.reduce((total, section) => total + section.items.length, 0);
+  const resourceIds = resourceSections.flatMap(section => section.items.map(item => item.id));
+  const resourceTitles = resourceSections.map(section => section.title);
+  const expectedResourceSections = ['Financeiro', 'Ferramentas', 'Consultas', 'Organização'];
+  const resourceStructurePass = resourceSections.length === 4 && resourceItemCount === 15 &&
+    JSON.stringify(resourceTitles) === JSON.stringify(expectedResourceSections) &&
+    resourceSections.every(section => section.title && section.items.every(item => item.id && item.title)) &&
+    new Set(resourceIds).size === resourceIds.length;
 
   const errors = [];
   const warnings = [];
