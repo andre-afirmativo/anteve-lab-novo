@@ -23,32 +23,50 @@
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
   };
 
+  const icon = name => window.AnteveUI ? window.AnteveUI.icon(name) : '';
   const grupos = [
-    {
-      titulo: 'Personalização',
-      itens: [
-        { id: 'aparencia', texto: 'Aparência', icone: IC.aparencia },
-        { id: 'periodo-resumo', texto: 'Período do resumo', icone: IC.periodo },
-        { id: 'notificacoes', texto: 'Notificações', icone: IC.notificacoes }
-      ]
-    },
-    {
-      titulo: 'Segurança',
-      itens: [
-        { id: 'privacidade', texto: 'Privacidade', icone: IC.privacidade },
-        { id: 'bloqueio', texto: 'Bloqueio', icone: IC.bloqueio },
-        { id: 'aparelhos', texto: 'Meus aparelhos', icone: IC.aparelhos },
-        { id: 'copias', texto: 'Cópias de segurança', icone: IC.copias }
-      ]
-    },
-    {
-      titulo: 'Suporte',
-      itens: [
-        { id: 'versao', texto: 'Versão', icone: IC.versao },
-        { id: 'ajuda', texto: 'Ajuda', icone: IC.ajuda },
-        { id: 'sugestoes', texto: 'Enviar sugestões', icone: IC.sugestoes }
-      ]
-    }
+    { titulo: 'Financeiro', itens: [
+      { id: 'recursos-contas', texto: 'Contas', icone: icon('wallet'), rota: 'recursos/contas' },
+      { id: 'recursos-cartoes', texto: 'Cartões', icone: icon('cards'), rota: 'recursos/cartoes' },
+      { id: 'recursos-diarios', texto: 'Diários', icone: icon('calendar'), rota: 'recursos/diarios' },
+      { id: 'recursos-economia', texto: 'Economia', icone: icon('piggy'), rota: 'recursos/economia' },
+      { id: 'recursos-objetivos', texto: 'Objetivos', icone: icon('target'), rota: 'recursos/objetivos' },
+      { id: 'recursos-desafios', texto: 'Desafios', icone: icon('trophy'), rota: 'recursos/desafios' },
+      { id: 'recursos-cashback', texto: 'Cashback', icone: icon('coins'), rota: 'recursos/cashback' }
+    ]},
+    { titulo: 'Ferramentas', itens: [
+      { id: 'recursos-calculadora', texto: 'Calculadora', icone: icon('calculator'), rota: 'recursos/calculadora' },
+      { id: 'recursos-porcentagem', texto: 'Porcentagem', icone: icon('percent'), rota: 'recursos/porcentagem' },
+      { id: 'recursos-juros-compostos', texto: 'Juros compostos', icone: icon('chart'), rota: 'recursos/juros-compostos' },
+      { id: 'recursos-parcelas', texto: 'Parcelas', icone: icon('cards'), rota: 'recursos/parcelas' },
+      { id: 'recursos-metas', texto: 'Metas', icone: icon('flag'), rota: 'recursos/metas' }
+    ]},
+    { titulo: 'Consultas', itens: [
+      { id: 'recursos-resumo-mes', texto: 'Resumo do mês', icone: icon('chart'), rota: 'recursos/resumo-mes' },
+      { id: 'recursos-atividades', texto: 'Atividades', icone: icon('activity'), rota: 'recursos/atividades' },
+      { id: 'recursos-exportar', texto: 'Exportar informações', icone: icon('file'), rota: 'recursos/exportar' }
+    ]},
+    { titulo: 'Organização', itens: [
+      { id: 'recursos-notas', texto: 'Notas', icone: icon('note'), rota: 'recursos/notas' },
+      { id: 'recursos-lista-compras', texto: 'Lista de Compras', icone: icon('cart'), rota: 'recursos/lista-compras' },
+      { id: 'recursos-lixeira', texto: 'Lixeira', icone: icon('trash'), rota: 'recursos/lixeira' }
+    ]},
+    { titulo: 'Personalização', itens: [
+      { id: 'aparencia', texto: 'Aparência', icone: IC.aparencia, rota: 'aparencia' },
+      { id: 'periodo-resumo', texto: 'Período do resumo', icone: IC.periodo },
+      { id: 'notificacoes', texto: 'Notificações', icone: IC.notificacoes }
+    ]},
+    { titulo: 'Segurança', itens: [
+      { id: 'privacidade', texto: 'Privacidade', icone: IC.privacidade },
+      { id: 'bloqueio', texto: 'Bloqueio', icone: IC.bloqueio },
+      { id: 'aparelhos', texto: 'Meus aparelhos', icone: IC.aparelhos },
+      { id: 'copias', texto: 'Cópias de segurança', icone: IC.copias }
+    ]},
+    { titulo: 'Suporte', itens: [
+      { id: 'versao', texto: 'Versão', icone: IC.versao },
+      { id: 'ajuda', texto: 'Ajuda', icone: IC.ajuda },
+      { id: 'sugestoes', texto: 'Enviar sugestões', icone: IC.sugestoes }
+    ]}
   ];
 
   function saudacao() {
@@ -74,7 +92,7 @@
   let raiz;
 
   function item(definicao) {
-    return '<button type="button" class="menu__item" data-menu-item="' + definicao.id + '">' +
+    return '<button type="button" class="menu__item" data-menu-item="' + definicao.id + '"' + (definicao.rota ? ' data-menu-rota="' + definicao.rota + '"' : '') + '>' +
       '<span class="menu__item-icone">' + definicao.icone + '</span>' +
       '<span class="menu__item-texto">' + definicao.texto + '</span>' +
       IC.seta +
@@ -158,6 +176,11 @@
       const selecionado = evento.target.closest('[data-menu-item]');
       if (!selecionado) return;
 
+      const rota = selecionado.dataset.menuRota;
+      if (rota && window.Navegacao && window.Navegacao.navegar(rota)) {
+        fechar();
+        return;
+      }
       document.dispatchEvent(new CustomEvent('menu-item-selecionado', {
         detail: { id: selecionado.dataset.menuItem }
       }));
