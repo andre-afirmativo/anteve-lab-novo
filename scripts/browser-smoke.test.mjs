@@ -266,23 +266,80 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
   }
 });
 
-test('Shell e navegação permanecem dentro da largura em viewport móvel', async () => {
+test('Shell, calendário e páginas permanecem dentro da largura em vários viewports', async () => {
   const { page } = await abrirAplicativo({ width: 390, height: 844 });
+
+  try {
+    for (const largura of [320, 360, 390, 768]) {
+      await page.setViewportSize({ width: largura, height: 844 });
+      for (const [slug] of PAGE_ROUTES) {
+        await page.evaluate(destino => window.Navegacao.navegar(destino), slug);
+        await aguardarRota(page, slug);
+        const dimensoes = await page.evaluate(() => ({
+          larguraJanela: document.documentElement.clientWidth,
+          larguraDocumento: document.documentElement.scrollWidth,
+          menu: document.querySelector('.mi').getBoundingClientRect().width,
+          cabecalhoDireita: document.querySelector('.cab').getBoundingClientRect().right
+        }));
+        assert.ok(dimensoes.larguraDocumento <= dimensoes.larguraJanela,
+          'A rota ' + slug + ' criou rolagem horizontal em viewport de ' + largura + 'px.');
+        assert.ok(dimensoes.menu <= dimensoes.larguraJanela + 1);
+        assert.ok(dimensoes.cabecalhoDireita <= dimensoes.larguraJanela + 1);
+      }
+
+      await page.locator('.cab__mes-btn').click();
+      await page.locator('.cab__seletor--aberto .cal').waitFor({ state: 'visible' });
+      const calendario = await page.locator('.cal').evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return { left: rect.left, right: rect.right };
+      });
+      assert.ok(calendario.left >= -1 && calendario.right <= largura + 1,
+        'O calendário excedeu a largura de ' + largura + 'px.');
+      await page.locator('.cab__mes-btn').click();
+      await page.waitForFunction(() => document.querySelector('.cab__mes-btn')?.getAttribute('aria-expanded') === 'false');
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('Controles visíveis possuem nomes acessíveis e a página mantém landmarks principais', async () => {
+  const { page } = await abrirAplicativo();
 
   try {
     for (const [slug] of PAGE_ROUTES) {
       await page.evaluate(destino => window.Navegacao.navegar(destino), slug);
       await aguardarRota(page, slug);
-      const dimensoes = await page.evaluate(() => ({
-        larguraJanela: document.documentElement.clientWidth,
-        larguraDocumento: document.documentElement.scrollWidth,
-        menu: document.querySelector('.mi').getBoundingClientRect().width,
-        cabecalhoDireita: document.querySelector('.cab').getBoundingClientRect().right
-      }));
-      assert.ok(dimensoes.larguraDocumento <= dimensoes.larguraJanela,
-        'A rota ' + slug + ' criou rolagem horizontal em viewport móvel.');
-      assert.ok(dimensoes.menu <= dimensoes.larguraJanela + 1);
-      assert.ok(dimensoes.cabecalhoDireita <= dimensoes.larguraJanela + 1);
+
+      const estrutura = await page.evaluate(() => {
+        const controlesSemNome = [...document.querySelectorAll('button, a, input, select, textarea')]
+          .filter(elemento => elemento.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
+          .filter(elemento => {
+            const aria = elemento.getAttribute('aria-label') || elemento.getAttribute('aria-labelledby');
+            const texto = (elemento.textContent || elemento.value || elemento.getAttribute('title') || '').trim();
+            return !aria && !texto;
+          })
+          .map(elemento => ({
+            tag: elemento.tagName.toLowerCase(),
+            classe: String(elemento.className || ''),
+            tipo: elemento.getAttribute('type') || ''
+          }));
+
+        return {
+          main: document.querySelectorAll('main#app-page').length,
+          h1: document.querySelectorAll('#app-page h1').length,
+          cabecalho: document.querySelectorAll('#app-header header.cab').length,
+          navegacaoInferior: document.querySelectorAll('nav.mi[aria-label="Menu inferior"]').length,
+          controlesSemNome
+        };
+      });
+
+      assert.equal(estrutura.main, 1, 'Deve haver um único landmark main na rota ' + slug + '.');
+      assert.equal(estrutura.h1, 1, 'Cada página deve ter exatamente um título principal: ' + slug + '.');
+      assert.equal(estrutura.cabecalho, 1);
+      assert.equal(estrutura.navegacaoInferior, 1);
+      assert.deepEqual(estrutura.controlesSemNome, [],
+        'Há controles visíveis sem nome acessível na rota ' + slug + '.');
     }
   } finally {
     await page.close();
