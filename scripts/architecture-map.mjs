@@ -974,7 +974,7 @@ async function main() {
     '',
     list(files.map(rel).filter(file => file.startsWith('base/') || file.startsWith('scripts/') || file.startsWith('.github/') || file === 'index.html')),
     '',
-    'Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página futura em Recursos, registrá-la com ID recursos/<slug>.',
+    'Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.',
     footer
   ].join('\n');
 
