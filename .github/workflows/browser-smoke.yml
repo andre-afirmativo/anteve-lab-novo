@@ -10,30 +10,26 @@ on:
     paths-ignore:
       - 'docs/arquitetura/**'
   workflow_dispatch:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
-    branches: [main]
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
-  group: browser-smoke-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.ref }}
+  group: browser-smoke-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   browser-smoke:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PLAYWRIGHT_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://andre-afirmativo.github.io/anteve-lab-novo' || 'http://127.0.0.1:4173' }}
+      PLAYWRIGHT_BASE_URL: ${{ github.event_name == 'push' && 'https://andre-afirmativo.github.io/anteve-lab-novo' || 'http://127.0.0.1:4173' }}
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Preparar Node.js
         uses: actions/setup-node@v4
@@ -47,10 +43,33 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Iniciar servidor local para Pull Request e execução manual
-        if: github.event_name != 'workflow_run'
+        if: github.event_name != 'push'
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/anteve-lab-server.log 2>&1 &
           echo $! > /tmp/anteve-lab-server.pid
+
+      - name: Aguardar publicação do Pages para este commit
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          for tentativa in $(seq 1 60); do
+            resposta=$(curl -fsS \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=50" || true)
+
+            if echo "$resposta" | jq -e --arg sha "$GITHUB_SHA" \
+              '.workflow_runs[]? | select(.name == "pages build and deployment" and .head_sha == $sha and .status == "completed" and .conclusion == "success")' >/dev/null; then
+              echo "GitHub Pages publicou o commit $GITHUB_SHA."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "::error::Não foi confirmada a publicação do GitHub Pages para o commit $GITHUB_SHA."
+          exit 1
 
       - name: Aguardar aplicação local ou publicada
         run: |
