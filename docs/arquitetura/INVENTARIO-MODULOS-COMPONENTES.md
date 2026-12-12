@@ -70,7 +70,7 @@
 - scripts/browser-smoke.test.mjs
 - scripts/version-bump.mjs
 
-Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.
+Novas telas devem ser registradas em base/registro-paginas.js e incluídas explicitamente no menu lateral. Não existe página ou catálogo intermediário Recursos.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
