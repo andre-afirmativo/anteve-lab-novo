@@ -25,10 +25,10 @@
     ['dashboard', criarRegistro('dashboard', 'Dashboard', 'Painel de indicadores do aplicativo.', 'dashboard', 'dashboard')],
     ['recursos', criarRegistro('recursos', 'Recursos', 'Área destinada às páginas e ferramentas futuras.', 'recursos', 'recursos')],
     ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null)],
-    ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null, true)],
-    ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null, true)],
-    ['cartao', criarRegistro('cartao', 'Cartão', 'Área de cartões e faturas.', 'cartao', null, true)],
-    ['economia', criarRegistro('economia', 'Economia', 'Área de economia e reservas.', 'economia', null, true)]
+    ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null)],
+    ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null)],
+    ['cartao', criarRegistro('cartao', 'Cartão', 'Área de cartões e faturas.', 'cartao', null)],
+    ['economia', criarRegistro('economia', 'Economia', 'Área de economia e reservas.', 'economia', null)]
   ]);
 
   function registrar(definicao) {
