@@ -110,7 +110,7 @@ test('extractEventCommunication resolve payload armazenado em objeto local', () 
     "const NOME_EVENTO = 'payload-por-referencia';",
     "const dados = { codigo: 71, titulo: 'Payload', ativo: false };",
     "document.dispatchEvent(new CustomEvent(NOME_EVENTO, { detail: dados }));"
-  ].join('\\n');
+  ].join('\n');
   const collected = collectObjectConstants(source);
   assert.deepEqual([...collected.keys()], ['dados']);
   const result = extractEventCommunication(source, 'pecas/payload.js');
@@ -154,7 +154,7 @@ test('extractImportSpecifiers inclui imports de efeito colateral, estáticos, ex
     "import ferramenta from './ferramenta.js';",
     "import('./modulo-lazy.js');",
     "export { valor } from '../shared/valor.js';"
-  ].join('\\n');
+  ].join('\n');
   assert.deepEqual(extractImportSpecifiers(source), [
     './setup.js', './ferramenta.js', './modulo-lazy.js', '../shared/valor.js'
   ]);
