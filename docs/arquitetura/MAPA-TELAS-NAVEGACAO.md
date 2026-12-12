@@ -48,4 +48,4 @@ Recursos é o ponto de entrada destinado às páginas futuras. O registro permit
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 17ed4229516375a1814e.
+Fingerprint do código: 260e07eead1cb986bea3.
