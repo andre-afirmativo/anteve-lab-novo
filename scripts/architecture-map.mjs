@@ -853,10 +853,8 @@ async function main() {
     '',
     table(['Página', 'Módulo', 'Estado pelo conteúdo encontrado'], [...pages.entries()].map(([slug, page]) => {
       const source = page.js ? (content.get(page.js) || '') : '';
-      const state = slug === 'recursos'
-        ? (resourcesPageIntentionallyEmpty ? 'Página intencionalmente vazia; somente título e rota' : resourceStructurePass ? 'Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados' : 'Estrutura de Recursos inválida')
-        : (/em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
-          ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado'));
+      const state = /em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
+        ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo independente encontrado; validar no navegador' : 'Não implementado');
       return [slug, page.js || 'ausente', state];
     })),
     '',
@@ -1049,7 +1047,7 @@ async function main() {
     table(['Verificação', 'Resultado'], [
       ['index.html presente', index ? 'Aprovado' : 'Falhou'],
       ['Pontos únicos do Shell', mountsPass ? 'Aprovado' : 'Falhou'],
-      ['Dez páginas-base e módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
+      ['27 rotas de tela com módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
