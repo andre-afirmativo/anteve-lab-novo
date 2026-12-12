@@ -50,9 +50,9 @@
 - scripts/browser-smoke.test.mjs
 - scripts/version-bump.mjs
 
-Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página futura em Recursos, registrá-la com ID recursos/<slug>.
+Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: fa36c078fc394687ade3.
+Fingerprint do código: 6d181057a3474de8af96.
