@@ -269,3 +269,97 @@ Se o workflow estiver pendente, falhar ou não puder ser localizado, informar qu
 - **Pendências e riscos:** atualizar os mapas gerados e validar o comportamento responsivo e o versionamento em execução.
 - **Próxima retomada:** concluir os testes, sincronizar os mapas e corrigir qualquer falha antes de integrar.
 
+
+
+## 12. Protocolo obrigatório de execução até a entrega completa
+
+Esta seção complementa as seções 7, 8 e 9 e elimina a possibilidade de encerrar uma execução autorizada apenas porque uma PR foi aberta, um primeiro teste falhou ou uma etapa intermediária foi concluída.
+
+### 12.1 Responsabilidade de ponta a ponta
+
+Quando o usuário autorizar um escopo com **EXECUTE**, o assistente assume a condução operacional desse escopo até o último resultado autorizado e verificável. Isso inclui, conforme aplicável:
+
+1. Confirmar repositório, branch-base, commit e escopo exatos.
+2. Investigar o código e a documentação relacionados antes de alterar.
+3. Implementar todo o escopo aprovado, sem incluir mudanças alheias.
+4. Executar os testes, verificações estáticas, validações funcionais e de responsividade pertinentes.
+5. Corrigir as falhas encontradas e repetir os testes afetados; não parar na primeira falha.
+6. Atualizar mapas, inventários, documentação especializada e esta diretriz.
+7. Criar/atualizar a branch e a Pull Request.
+8. Acompanhar os checks e workflows até estados finais; investigar falhas, corrigir o que estiver dentro do escopo e reexecutar.
+9. Integrar na `main` quando os critérios de validação e os checks exigidos estiverem aprovados e não houver decisão adicional reservada ao usuário.
+10. Acompanhar automações pós-merge, inclusive versionamento automático, até terminarem; confirmar o commit final resultante.
+11. Quando a publicação estiver autorizada, acompanhar o workflow de publicação e validar a versão efetivamente servida.
+12. Entregar um relatório objetivo com evidências, links e pendências reais.
+
+Não encerrar a execução com expressões como “PR criada”, “workflow iniciado” ou “aguardando” quando ainda houver ações possíveis dentro do escopo autorizado. Uma etapa intermediária não equivale à entrega.
+
+### 12.2 Tratamento de falhas e impedimentos
+
+- Falha de teste exige diagnóstico, correção e nova execução dos testes pertinentes.
+- Falha de workflow exige inspeção dos logs disponíveis, identificação da causa, correção dentro do escopo e nova execução.
+- Divergência nos mapas exige regeneração/atualização, conferência do diff e repetição da validação documental.
+- Conflitos de integração exigem atualização segura da branch e nova validação; nunca descartar alterações alheias para forçar a integração.
+- Não ignorar, desabilitar ou contornar testes/checks para obter aprovação artificial.
+- Não declarar sucesso com base em workflow apenas iniciado, execução parcial ou evidência antiga.
+- Se houver impedimento externo real (permissão ausente, indisponibilidade do serviço, segredo/configuração inacessível ou decisão exclusiva do usuário), registrar exatamente o bloqueio, a evidência disponível, o que já foi concluído e a única ação necessária para retomar. Não apresentar uma falha corrigível como impedimento externo.
+
+### 12.3 Autoridade para integrar e publicar
+
+- **EXECUTE**, após escopo definido e autorizado, permite concluir a implementação, corrigir falhas, abrir PR e integrar na `main` quando os critérios e checks estiverem aprovados. Não solicitar nova autorização para cada etapa operacional já contida no escopo.
+- A integração não autoriza por si só publicação externa se o pedido não incluir publicação.
+- Se o usuário pedir expressamente para executar e entregar/publicar a Web, isso inclui integração e publicação Web no escopo aprovado; não pedir confirmação repetida.
+- Ações destrutivas, mudanças fora do escopo, alteração de credenciais, custos ou decisões irreversíveis não previstas continuam exigindo autorização específica.
+- Nunca alterar outros repositórios, aplicativos ou branches fora do projeto definido.
+
+### 12.4 Link permanente e conferência obrigatória da Web
+
+Quando a entrega incluir publicação Web, a resposta final deve conter obrigatoriamente o **link permanente de acesso à aplicação**, e não apenas o link da PR, do workflow ou de um preview temporário.
+
+Para este projeto, o endereço público permanente configurado é:
+
+**https://andre-afirmativo.github.io/anteve-lab-novo/**
+
+A entrega Web só pode ser marcada como publicada e validada depois de:
+
+1. Confirmar o commit integrado que originou a publicação.
+2. Confirmar que o workflow de Pages correspondente terminou com sucesso.
+3. Abrir o link permanente acima após a publicação.
+4. Conferir que a aplicação carrega e que a versão/alteração entregue está presente; quando possível, testar os fluxos afetados pela mudança.
+5. Registrar na diretriz a URL permanente, o commit publicado, o workflow/run e o resultado observado.
+6. Informar o link em destaque na resposta final, para o usuário abrir e conferir diretamente.
+
+Se o link permanente estiver indisponível, servir conteúdo antigo ou não refletir a entrega, não declarar publicação concluída. Investigar e corrigir dentro do escopo autorizado. Se não for possível resolver por impedimento externo, explicar com precisão e manter o estado como pendente/não confirmado.
+
+O link permanente também deve ser informado quando a Web já estiver publicada e o usuário pedir apenas conferência. Distinguir sempre:
+- **Link permanente:** endereço público estável da aplicação.
+- **Preview:** endereço temporário de revisão, quando existir.
+- **GitHub/PR:** endereço do código e da revisão.
+- **Workflow:** evidência técnica da execução da publicação.
+
+### 12.5 Critérios de encerramento e linguagem de status
+
+Uma execução só pode ser encerrada como:
+
+- **EXECUTADA:** todas as alterações autorizadas foram realizadas.
+- **INTEGRADA:** alterações incorporadas à `main`, com commit confirmado.
+- **VALIDADA:** testes e verificações pertinentes executados e aprovados.
+- **PUBLICADA:** workflow de publicação concluído com sucesso e aplicação conferida no link permanente.
+- **ENTREGUE:** todos os estados exigidos pelo pedido do usuário foram atingidos, com links e evidências fornecidos.
+
+Esses estados não são sinônimos. Usar somente os que tiverem evidência. Se o pedido exigir publicação, não declarar **ENTREGUE** enquanto publicação e conferência do link permanente estiverem pendentes.
+
+A resposta final de uma entrega deve informar, conforme aplicável: PR, commit integrado, workflows e resultados, versão publicada, link permanente clicável, conferência realizada, testes/fluxos verificados e pendências remanescentes. Não terminar apenas com uma descrição do que foi tentado.
+
+### 2026-12-12 — Protocolo de execução até a entrega e link permanente
+
+- **Estado:** registrado nesta branch; aguardando validação e integração.
+- **Resumo:** definição de responsabilidade de ponta a ponta após EXECUTE, correção e repetição de testes, acompanhamento de workflows e automações pós-merge, critérios de integração/publicação, critérios de encerramento e entrega obrigatória do link permanente da Web com conferência real.
+- **Módulo(s):** governança, continuidade e publicação.
+- **Arquivos/documentos:** `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
+- **PR:** a registrar após abertura.
+- **Commit integrado:** pendente.
+- **Testes:** alteração documental; validar consistência do Markdown e conferir a diretriz após integração.
+- **Publicação:** não solicitada nesta operação; nenhuma publicação Web deve ser acionada.
+- **Pendências e riscos:** validar checks da PR, integrar na `main` e confirmar o conteúdo integrado.
+- **Próxima retomada:** usar este protocolo em toda execução autorizada; quando uma entrega Web for solicitada, apresentar e conferir o link permanente https://andre-afirmativo.github.io/anteve-lab-novo/.
