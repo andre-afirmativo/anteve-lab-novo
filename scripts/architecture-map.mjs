@@ -1139,6 +1139,7 @@ export {
   extractBalanced,
   splitTopLevelArray,
   extractResourceSections,
+  extractMenuGroups,
   parseTopLevelProperties,
   readStringLiteral,
   collectStringConstants,
