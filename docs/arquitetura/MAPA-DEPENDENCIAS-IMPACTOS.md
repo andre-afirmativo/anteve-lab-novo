@@ -27,8 +27,14 @@
 
 ## Importações estáticas identificadas
 
-| Origem | Destino |
-| --- | --- |
+| Origem | Destino | Resolução |
+| --- | --- | --- |
+
+## Carregamentos dinâmicos por registro de página
+
+| Origem | Destino inferido | Tipo |
+| --- | --- | --- |
+| base/registro-paginas.js | paginas/<arquivo>/<arquivo>.js | módulo de página dinâmico por registro |
 
 ## Eventos
 
@@ -61,11 +67,24 @@
 | --- | --- | --- | --- |
 | Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
+| Adicionado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
 - base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.
-- pecas/: conferir todos os consumidores e referências de componentes compartilhados.
+- pecas/: conferir os consumidores identificados no catálogo de componentes.
+
+## Consumidores de componentes globais
+
+| Componente | API global | Consumidores detectados |
+| --- | --- | --- |
+| alertas | AlertasFinanceiros | base/layout.js, pecas/cabecalho/cabecalho.js |
+| anteve-inteligente | AnteveInteligente | base/layout.js, pecas/cabecalho/cabecalho.js |
+| cabecalho | renderCabecalho | base/layout.js |
+| calendario | Calendario | pecas/cabecalho/cabecalho.js |
+| folha-lancamentos | FolhaLancamentos | pecas/menu-inferior/menu-inferior.js |
+| menu-inferior | MenuInferior | base/layout.js, base/navegacao.js |
+| menu-lateral | MenuLateral | base/layout.js, pecas/cabecalho/cabecalho.js |
 - paginas/<slug>/: impacto primário na própria página; conferir contratos e componentes usados.
 - Eventos e contratos: conferir emissores e consumidores.
 

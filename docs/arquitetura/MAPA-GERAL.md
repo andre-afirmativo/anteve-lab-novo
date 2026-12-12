@@ -1,7 +1,7 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
 - Fingerprint do código: bb50b1ebdefbbd14cdfd
-- Arquivos analisados: 43
+- Arquivos analisados: 44
 - Pastas de páginas detectadas: 9
 - Rotas detectadas: 9
 
@@ -74,6 +74,7 @@
 - pecas/menu-lateral/menu-lateral.css
 - pecas/menu-lateral/menu-lateral.js
 - scripts/architecture-map.mjs
+- scripts/architecture-map.test.mjs
 
 A estrutura global deverá continuar compartilhada e expansível. Páginas independentes não devem duplicar Shell ou componentes globais.
 

@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- |
 | alertas | AlertasFinanceiros | iniciar, abrir | pecas/alertas/alertas.js | pecas/alertas/alertas.css |
 | anteve-inteligente | AnteveInteligente | iniciar, abrir | pecas/anteve-inteligente/anteve-inteligente.js | pecas/anteve-inteligente/anteve-inteligente.css |
-| cabecalho | renderCabecalho | não identificado | pecas/cabecalho/cabecalho.js | pecas/cabecalho/cabecalho.css |
+| cabecalho | renderCabecalho | invocar() | pecas/cabecalho/cabecalho.js | pecas/cabecalho/cabecalho.css |
 | calendario | Calendario | criar, MESES | pecas/calendario/calendario.js | pecas/calendario/calendario.css |
 | folha-lancamentos | FolhaLancamentos | abrir, fechar, alternar | pecas/folha-lancamentos/folha-lancamentos.js | pecas/folha-lancamentos/folha-lancamentos.css |
 | menu-inferior | MenuInferior | iniciar, ativar | pecas/menu-inferior/menu-inferior.js | pecas/menu-inferior/menu-inferior.css |
@@ -39,6 +39,7 @@
 - base/theme.css
 - index.html
 - scripts/architecture-map.mjs
+- scripts/architecture-map.test.mjs
 
 Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página futura em Recursos, registrá-la com ID recursos/<slug>.
 
