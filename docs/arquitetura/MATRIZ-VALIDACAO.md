@@ -1,7 +1,6 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Branch: fix/architecture-mapper-phase-7-1
-- Commit: af2c54835faf99f516a92479536388294b948c8e
+- Fingerprint do código: d7bda9692b29eae7aa31
 - Arquivos analisados: 47
 - Mudanças de arquivos detectadas: 8
 - Eventos personalizados detectados: 8

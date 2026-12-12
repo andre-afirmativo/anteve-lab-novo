@@ -23,7 +23,7 @@
 | anteve-inteligente | AnteveInteligente | pecas/anteve-inteligente/anteve-inteligente.js |
 | cabecalho | renderCabecalho | pecas/cabecalho/cabecalho.js |
 | calendario | Calendario | pecas/calendario/calendario.js |
-| componente-contrato-fase71 | ultimoContratoFase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js |
+| componente-contrato-fase71 | ComponenteContratoFase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js |
 | folha-lancamentos | FolhaLancamentos | pecas/folha-lancamentos/folha-lancamentos.js |
 | menu-inferior | MenuInferior | pecas/menu-inferior/menu-inferior.js |
 | menu-lateral | MenuLateral | pecas/menu-lateral/menu-lateral.js |
