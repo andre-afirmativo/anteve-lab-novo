@@ -15,8 +15,8 @@
       descricao,
       itemMenuInferior: itemMenuInferior || null,
       mostrarEmRecursos: Boolean(mostrarEmRecursos),
-      css: new URL(`paginas/${arquivo}/${arquivo}.css?v=7`, raiz).href,
-      carregar: () => import(new URL(`paginas/${arquivo}/${arquivo}.js?v=7`, raiz).href)
+      css: new URL(`paginas/${arquivo}/${arquivo}.css?v=8`, raiz).href,
+      carregar: () => import(new URL(`paginas/${arquivo}/${arquivo}.js?v=8`, raiz).href)
     };
   }
 
