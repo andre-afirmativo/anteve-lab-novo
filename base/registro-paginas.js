@@ -30,7 +30,18 @@
     ['recursos/economia', criarRegistro('recursos/economia', 'Economia', 'Reservas e movimentações.', 'recursos/economia', null)],
     ['recursos/objetivos', criarRegistro('recursos/objetivos', 'Objetivos', 'Metas, avanços e etapas.', 'recursos/objetivos', null)],
     ['recursos/desafios', criarRegistro('recursos/desafios', 'Desafios', 'Desafios e acompanhamento de progresso.', 'recursos/desafios', null)],
-    ['recursos/cashback', criarRegistro('recursos/cashback', 'Cashback', 'Registros, saldos e conversões.', 'recursos/cashback', null)]
+    ['recursos/cashback', criarRegistro('recursos/cashback', 'Cashback', 'Registros, saldos e conversões.', 'recursos/cashback', null)],
+    ['recursos/calculadora', criarRegistro('recursos/calculadora', 'Calculadora', 'Calculadora básica e científica.', 'recursos/calculadora', null)],
+    ['recursos/porcentagem', criarRegistro('recursos/porcentagem', 'Porcentagem', 'Cálculos percentuais.', 'recursos/porcentagem', null)],
+    ['recursos/juros-compostos', criarRegistro('recursos/juros-compostos', 'Juros compostos', 'Simulação de juros compostos.', 'recursos/juros-compostos', null)],
+    ['recursos/parcelas', criarRegistro('recursos/parcelas', 'Parcelas', 'Simulação de parcelamento.', 'recursos/parcelas', null)],
+    ['recursos/metas', criarRegistro('recursos/metas', 'Metas', 'Cálculo de valor mensal para uma meta.', 'recursos/metas', null)],
+    ['recursos/resumo-mes', criarRegistro('recursos/resumo-mes', 'Resumo do mês', 'Consolidação demonstrativa do mês.', 'recursos/resumo-mes', null)],
+    ['recursos/atividades', criarRegistro('recursos/atividades', 'Atividades', 'Movimentações e histórico.', 'recursos/atividades', null)],
+    ['recursos/exportar', criarRegistro('recursos/exportar', 'Exportar informações', 'Exportação de dados de demonstração.', 'recursos/exportar', null)],
+    ['recursos/notas', criarRegistro('recursos/notas', 'Notas', 'Anotações locais.', 'recursos/notas', null)],
+    ['recursos/lista-compras', criarRegistro('recursos/lista-compras', 'Lista de Compras', 'Lista e organização de itens.', 'recursos/lista-compras', null)],
+    ['recursos/lixeira', criarRegistro('recursos/lixeira', 'Lixeira', 'Restauração e exclusão de itens locais.', 'recursos/lixeira', null)]
   ]);
 
   function registrar(definicao) {
