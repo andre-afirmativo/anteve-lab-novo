@@ -567,7 +567,7 @@ test('Aparência abre pelo menu e aplica as preferências visuais localmente', a
     assert.equal(await page.evaluate(() => document.documentElement.dataset.v12Indicators || null), null);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.v12Symbols || null), null);
     assert.equal(await motion.isChecked(), true);
-    assert.equal((await page.locator('[role="status"]').textContent()).trim(), 'Padrão visual restaurado.');
+    assert.equal((await page.locator('.anteve-status-notice').textContent()).trim(), 'Padrão visual restaurado.');
 
     assert.deepEqual(runtimeErrors, [], 'A tela Aparência não deve gerar exceções JavaScript.');
   } finally {
