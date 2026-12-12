@@ -24,6 +24,7 @@
     ['perspectiva', criarRegistro('perspectiva', 'Perspectiva', 'Visão de planejamento e acompanhamento.', 'perspectiva', 'perspectiva')],
     ['dashboard', criarRegistro('dashboard', 'Dashboard', 'Painel de indicadores do aplicativo.', 'dashboard', 'dashboard')],
     ['recursos', criarRegistro('recursos', 'Recursos', 'Área destinada às páginas e ferramentas futuras.', 'recursos', 'recursos')],
+    ['aparencia', criarRegistro('aparencia', 'Aparência', 'Preferências visuais do aplicativo.', 'aparencia', null)],
     ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null)],
     ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null)],
     ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null)],
