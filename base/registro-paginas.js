@@ -17,7 +17,6 @@
     ['meu-mes', criarRegistro('meu-mes', 'Meu Mês', 'Resumo mensal do aplicativo.', 'meu-mes', 'meu-mes')],
     ['perspectiva', criarRegistro('perspectiva', 'Perspectiva', 'Visão de planejamento e acompanhamento.', 'perspectiva', 'perspectiva')],
     ['dashboard', criarRegistro('dashboard', 'Dashboard', 'Painel de indicadores do aplicativo.', 'dashboard', 'dashboard')],
-    ['recursos', criarRegistro('recursos', 'Recursos', 'Rota histórica sem catálogo de navegação.', 'recursos', null)],
     ['aparencia', criarRegistro('aparencia', 'Aparência', 'Preferências visuais do aplicativo.', 'aparencia', null)],
     ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null)],
     ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null)],
