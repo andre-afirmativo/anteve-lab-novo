@@ -74,8 +74,10 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
+| Adicionado | — | .github/workflows/version-bump.yml | Automação: conferir geração e validação documental. |
 | Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 | Modificado | — | pecas/cabecalho/cabecalho.css | Componente compartilhado: verificar todas as páginas consumidoras. |
+| Adicionado | — | scripts/version-bump.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -104,4 +106,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 1d8e493b5621fba0d8b1.
+Fingerprint do código: f69ad45a4b675b709343.

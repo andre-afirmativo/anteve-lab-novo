@@ -255,3 +255,17 @@ Se o workflow estiver pendente, falhar ou não puder ser localizado, informar qu
 - **Publicação:** não solicitada; não iniciar publicação Web.
 - **Pendências e riscos:** aguardar conclusão dos workflows da PR e integração.
 - **Próxima retomada:** confirmar os resultados dos workflows e o estado da integração.
+
+### 2026-12-12 — Correção do cabeçalho e versionamento automático
+
+- **Estado:** em validação na PR.
+- **Resumo:** remoção do deslocamento vertical do seletor de período; aproximação dos botões Antevê Inteligente e alertas; criação de rotina que incrementa a versão patch, registra versão anterior/data e atualiza os identificadores de cache a cada entrega integrada na `main`.
+- **Módulo(s):** cabeçalho global; inicialização do Shell; carregamento de páginas; automação de entrega.
+- **Arquivos/documentos:** `pecas/cabecalho/cabecalho.css`, `scripts/version-bump.mjs`, `.github/workflows/version-bump.yml`, `base/layout.js`, `index.html`, `base/registro-paginas.js`.
+- **PR:** em abertura/validação.
+- **Commit integrado:** pendente.
+- **Testes:** pendentes dos workflows de Pull Request; não declarar validação visual até executar os testes de navegador.
+- **Publicação:** não solicitada; não publicar Web nesta entrega.
+- **Pendências e riscos:** atualizar os mapas gerados e validar o comportamento responsivo e o versionamento em execução.
+- **Próxima retomada:** concluir os testes, sincronizar os mapas e corrigir qualquer falha antes de integrar.
+

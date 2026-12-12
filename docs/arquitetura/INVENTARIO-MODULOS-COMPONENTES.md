@@ -35,6 +35,7 @@
 
 - .github/workflows/architecture-maps.yml
 - .github/workflows/browser-smoke.yml
+- .github/workflows/version-bump.yml
 - base/components.css
 - base/layout.js
 - base/navegacao.js
@@ -47,10 +48,11 @@
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
 - scripts/browser-smoke.test.mjs
+- scripts/version-bump.mjs
 
 Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página futura em Recursos, registrá-la com ID recursos/<slug>.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 1d8e493b5621fba0d8b1.
+Fingerprint do código: f69ad45a4b675b709343.

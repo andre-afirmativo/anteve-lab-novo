@@ -55,7 +55,7 @@
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  padding-bottom: 12px;
+  /* O período e o menu compartilham o mesmo eixo vertical; a seta é absoluta. */
   justify-self: center;
 }
 
@@ -114,6 +114,11 @@
   justify-self: end;
   display: flex;
   align-items: center;
+  gap: 2px;
+}
+
+.cab__acoes .cab__icon-btn {
+  width: 38px;
 }
 
 .cab__icon-btn--ia {
