@@ -33,7 +33,6 @@
 
     // Componentes globais: uma única instância durante toda a navegação.
     if (window.MenuLateral) window.MenuLateral.iniciar();
-    if (window.MenuInferior) window.MenuInferior.iniciar();
     if (window.AlertasFinanceiros) window.AlertasFinanceiros.iniciar();
     if (window.AnteveInteligente) window.AnteveInteligente.iniciar();
     if (typeof window.renderCabecalho === 'function') window.renderCabecalho();
