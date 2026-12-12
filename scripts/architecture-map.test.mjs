@@ -5,6 +5,7 @@ import {
   cssError,
   extractBalanced,
   extractResourceSections,
+  extractMenuGroups,
   extractImportSpecifiers,
   discoverPageModules,
   discoverIndependentComponents,
@@ -53,6 +54,27 @@ test('extractResourceSections identifica os grupos e itens fixos sem confundir v
   ]);
   assert.deepEqual(extractResourceSections('const secoes = obterSecoes();'), []);
   assert.deepEqual(extractResourceSections('const secoes = [];'), []);
+});
+
+test('extractMenuGroups identifica os grupos e rotas do menu lateral único', () => {
+  const source = `
+    const grupos = [
+      { titulo: 'Financeiro', itens: [
+        { id: 'cartoes', texto: 'Cartões', icone: icon('cards'), rota: 'recursos/cartoes' },
+        { id: 'perfil', texto: 'Perfil', icone: icon('user') }
+      ] },
+      { titulo: 'Ferramentas', itens: [{ id: 'calculadora', texto: 'Calculadora', rota: 'recursos/calculadora' }] }
+    ];
+  `;
+  assert.deepEqual(extractMenuGroups(source), [
+    { title: 'Financeiro', items: [
+      { id: 'cartoes', title: 'Cartões', route: 'recursos/cartoes' },
+      { id: 'perfil', title: 'Perfil', route: null }
+    ] },
+    { title: 'Ferramentas', items: [
+      { id: 'calculadora', title: 'Calculadora', route: 'recursos/calculadora' }
+    ] }
+  ]);
 });
 
 test('parseTopLevelProperties separa propriedades, shorthand e métodos', () => {
