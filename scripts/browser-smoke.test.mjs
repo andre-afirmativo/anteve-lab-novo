@@ -289,7 +289,7 @@ test('Controles visíveis possuem nomes acessíveis e a página mantém landmark
   const { page } = await abrirAplicativo();
 
   try {
-    for (const [slug] of PAGE_ROUTES) {
+    for (const slug of PAGE_ROUTES) {
       await page.evaluate(destino => window.Navegacao.navegar(destino), slug);
       await aguardarRota(page, slug);
 
