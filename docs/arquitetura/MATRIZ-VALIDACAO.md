@@ -1,10 +1,15 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
 - Fingerprint do código: bb50b1ebdefbbd14cdfd
-- Arquivos analisados: 43
-- Mudanças de arquivos detectadas: 2
+- Arquivos analisados: 44
+- Mudanças de arquivos detectadas: 3
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
+- Importações locais validadas: 0
+- Recursos locais validados: 22
+- Recursos dinâmicos identificados: 2
+- Componentes com análise de consumidores: 7
+- Nomes de eventos não resolvidos estaticamente: 0
 - Erros encontrados: 0
 - Avisos: 2
 
@@ -13,9 +18,13 @@
 | index.html presente | Aprovado |
 | Pontos únicos do Shell | Aprovado |
 | Nove rotas-base e módulos JS/CSS | Aprovado |
-| Referências locais do index.html | Aprovado |
-| Sintaxe JavaScript | Aprovado |
-| Equilíbrio de chaves CSS | Aprovado |
+| Correspondência entre páginas e rotas dinâmicas | Aprovado |
+| Ordem exata do menu inferior | Aprovado |
+| Opções e rotas do botão + | Aprovado |
+| Referências locais HTML/CSS/JavaScript | Aprovado |
+| Importações relativas | Aprovado |
+| Sintaxe JavaScript (inclui scripts de automação e testes) | Aprovado |
+| Equilíbrio de chaves CSS (ignorando strings e comentários) | Aprovado |
 
 ## Erros
 

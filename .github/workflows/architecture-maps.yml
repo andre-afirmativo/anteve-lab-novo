@@ -36,6 +36,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Testes unitários dos analisadores arquiteturais
+        run: node --test scripts/architecture-map.test.mjs
+
       - name: Gerar mapas e inventários
         run: node scripts/architecture-map.mjs
 

@@ -7,11 +7,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs', 'arquitetura');
 const IGNORE_DIRS = new Set(['.git', 'node_modules', 'dist', 'coverage']);
-const EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml']);
+const EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.svg', '.xml', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.pdf']);
+const TEXT_EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.svg', '.xml']);
 const GENERATED = '<!-- Gerado automaticamente por scripts/architecture-map.mjs. -->';
 
 const rel = file => path.relative(ROOT, file).split(path.sep).join('/');
@@ -52,12 +54,22 @@ function syntaxError(source, filename) {
   return filename + ': ' + String(result.stderr || result.stdout).trim().split('\n').slice(-3).join(' ');
 }
 
-function cssError(source, filename) {
-  let depth = 0;
-  for (const ch of source) {
+function cssError(source, filename = 'fixture.css') {
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i], next = source[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
     if (ch === '{') depth++;
-    if (ch === '}') depth--;
-    if (depth < 0) return filename + ': chave de fechamento sem abertura.';
+    if (ch === '}' && --depth < 0) return filename + ': chave de fechamento sem abertura.';
   }
   return depth === 0 ? null : filename + ': chaves CSS desbalanceadas.';
 }
@@ -95,8 +107,10 @@ function parseTopLevelProperties(objectSource) {
     const match = segment.match(/^([A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*([\s\S]*)$/);
     if (match) properties.push({ name: match[1].replace(/^['"]|['"]$/g, ''), value: match[2].trim() });
     else {
+      const method = segment.match(/^(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(/);
       const shorthand = segment.match(/^([A-Za-z_$][\w$]*)$/);
-      if (shorthand) properties.push({ name: shorthand[1], value: shorthand[1] });
+      if (method) properties.push({ name: method[1], value: 'method' });
+      else if (shorthand) properties.push({ name: shorthand[1], value: shorthand[1] });
     }
   };
   for (let i = 1; i < objectSource.length - 1; i++) {
@@ -126,28 +140,61 @@ function parseTopLevelProperties(objectSource) {
 
 function readStringLiteral(expression) {
   const value = String(expression || '').trim();
-  const match = value.match(/^(['"])((?:\\.|[\s\S])*?)\1$/);
-  if (!match) return null;
-  return match[2].replace(/\\(['"\\])/g, '$1');
+  const quote = value[0];
+  const backtick = String.fromCharCode(96);
+  if (!['"', "'", backtick].includes(quote) || value[value.length - 1] !== quote) return null;
+  const body = value.slice(1, -1);
+  if (quote === backtick && body.includes('$' + '{')) return null;
+  return body.replace(/\\(['"\\])/g, '$1');
 }
 
 function collectStringConstants(source) {
   const constants = new Map();
-  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/g;
-  for (const match of source.matchAll(pattern)) constants.set(match[1], match[2] + match[3] + match[2]);
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:([\x60'"])((?:\\.|(?!\2)[\s\S])*)\2|([A-Za-z_$][\w$]*))\s*;?/g;
+  for (const match of source.matchAll(pattern)) {
+    if (match[2] === String.fromCharCode(96) && match[3].includes('$' + '{')) continue;
+    constants.set(match[1], match[2] ? match[2] + match[3] + match[2] : match[4]);
+  }
   return constants;
 }
 
 function resolveStringExpression(expression, constants) {
-  const literal = readStringLiteral(expression);
-  if (literal !== null) return literal;
-  const identifier = String(expression || '').trim();
-  return constants.has(identifier) ? readStringLiteral(constants.get(identifier)) : null;
+  let value = String(expression || '').trim();
+  const visited = new Set();
+  while (constants.has(value) && !visited.has(value)) {
+    visited.add(value);
+    const resolved = readStringLiteral(constants.get(value));
+    if (resolved !== null) return resolved;
+    value = String(constants.get(value) || '').trim();
+  }
+  return readStringLiteral(value);
 }
+
+function collectObjectConstants(source) {
+  const constants = new Map();
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\{/g;
+  for (const match of source.matchAll(pattern)) {
+    const objectStart = source.indexOf('{', match.index + match[0].length - 1);
+    const objectSource = extractBalanced(source, objectStart, '{', '}');
+    if (objectSource) constants.set(match[1], objectSource);
+  }
+  return constants;
+}
+
+function extractImportSpecifiers(source) {
+  const targets = [];
+  const pattern = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]|\bfrom\s*['"]([^'"]+)['"]|\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+  for (const match of source.matchAll(pattern)) {
+    const target = match[1] || match[2] || match[3] || match[4];
+    if (target) targets.push(target);
+  }
+  return [...new Set(targets)];
+}
+
 
 function inferExpressionType(expression) {
   const value = String(expression || '').trim();
-  if (/^(['"])/.test(value)) return 'string';
+  if (/^(['"\\x60])/.test(value)) return 'string';
   if (/^(true|false)\b/.test(value)) return 'boolean';
   if (/^null\b/.test(value)) return 'null';
   if (/^-?\d+(?:\.\d+)?\b/.test(value)) return 'number';
@@ -168,6 +215,196 @@ function classifyFileImpact(file) {
   return 'Arquivo de suporte: avaliar consumidores e referências.';
 }
 
+
+function parseComponentApi(source, filename = '') {
+  const assignments = [...source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*/g)];
+  const objectAssignment = assignments.find(match => source[match.index + match[0].length] === '{');
+  const assignment = objectAssignment || assignments[0] || null;
+  if (!assignment) return { name: filename, exposed: 'exposição não identificada', kind: 'não identificada', members: [] };
+
+  const valueStart = assignment.index + assignment[0].length;
+  const first = source[valueStart] || '';
+  if (first === '{') {
+    const objectSource = extractBalanced(source, valueStart, '{', '}');
+    const members = parseTopLevelProperties(objectSource).map(prop => prop.name);
+    return { name: filename, exposed: assignment[1], kind: 'objeto', members };
+  }
+  if (/^(?:async\s+)?function\b/.test(source.slice(valueStart)) || /^(?:async\s*)?\(?[\w\s,{}]*\)?\s*=>/.test(source.slice(valueStart))) {
+    return { name: filename, exposed: assignment[1], kind: 'função', members: ['invocar()'] };
+  }
+  return { name: filename, exposed: assignment[1], kind: 'valor', members: [] };
+}
+
+function extractDynamicRoutes(source, file = '') {
+  const routes = [];
+  const constants = collectStringConstants(source);
+  for (const match of source.matchAll(/RegistroPaginas\.registrar\s*\(/g)) {
+    const objectStart = source.indexOf('{', match.index + match[0].length);
+    const objectSource = extractBalanced(source, objectStart, '{', '}');
+    const props = parseTopLevelProperties(objectSource);
+    const id = resolveStringExpression(props.find(prop => prop.name === 'id')?.value, constants);
+    const title = resolveStringExpression(props.find(prop => prop.name === 'titulo')?.value, constants);
+    if (id) routes.push({ id, title: title || id, source: 'registro-dinâmico-estático', file });
+  }
+  return routes;
+}
+
+function extractEventCommunication(source, file = '') {
+  const constants = collectStringConstants(source);
+  const objectConstants = collectObjectConstants(source);
+  const emitted = [], listened = [], contracts = [], unresolved = [];
+  for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
+    const event = resolveStringExpression(match[1], constants);
+    if (!event) {
+      unresolved.push({ kind: 'emissão', file, expression: match[1].trim() });
+      continue;
+    }
+    emitted.push(event);
+    const callStart = source.indexOf('(', match.index);
+    const callSource = extractBalanced(source, callStart, '(', ')');
+    const detailMatch = callSource.match(/\bdetail\s*:\s*\{/);
+    let fields = [], detailState = 'sem payload detail detectado';
+    if (detailMatch) {
+      const objectStart = callSource.indexOf('{', detailMatch.index);
+      const detailObject = extractBalanced(callSource, objectStart, '{', '}');
+      fields = parseTopLevelProperties(detailObject).map(prop => ({
+        name: prop.name, type: inferExpressionType(prop.value)
+      }));
+      detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
+        : 'detail vazio ou não interpretado';
+    } else {
+      const detailRef = callSource.match(/\bdetail\s*:\s*([A-Za-z_$][\w$]*)/);
+      if (detailRef && objectConstants.has(detailRef[1])) {
+        fields = parseTopLevelProperties(objectConstants.get(detailRef[1])).map(prop => ({
+          name: prop.name, type: inferExpressionType(prop.value)
+        }));
+        detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
+          : 'payload em objeto, campos não interpretados';
+      } else if (detailRef) {
+        detailState = 'referência/expressão: ' + detailRef[1];
+      } else {
+        const complexDetail = callSource.match(/\bdetail\s*:\s*([^,}]+)/);
+        if (complexDetail) detailState = 'expressão dinâmica: ' + complexDetail[1].trim();
+      }
+    }
+    contracts.push({ event, file, detailState, fields });
+  }
+  for (const match of source.matchAll(/addEventListener\s*\(\s*([^,)]+)/g)) {
+    const event = resolveStringExpression(match[1], constants);
+    if (!event) {
+      unresolved.push({ kind: 'consumo', file, expression: match[1].trim() });
+      continue;
+    }
+    listened.push(event);
+  }
+  return { emitted, listened, contracts, unresolved };
+}
+
+
+function keepCustomEventListeners(emitted, listened) {
+  for (const event of [...listened.keys()]) {
+    if (!emitted.has(event)) listened.delete(event);
+  }
+  for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
+  for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
+  return { emitted, listened };
+}
+
+function extractDynamicUrlTemplates(source, file = '') {
+  const references = [];
+  const pattern = /new\s+URL\s*\(\s*\x60([^\x60]*)\x60\s*,\s*([^)]+)\)/g;
+  for (const match of source.matchAll(pattern)) {
+    if (!match[1].includes('$' + '{')) continue;
+    const pathOnly = match[1].split(/[?#]/, 1)[0];
+    references.push({
+      file,
+      target: match[1],
+      base: match[2].trim(),
+      kind: pathOnly.endsWith('.css') ? 'stylesheet dinâmica' :
+        pathOnly.endsWith('.js') || pathOnly.endsWith('.mjs') ? 'módulo dinâmico' : 'recurso dinâmico'
+    });
+  }
+  return references;
+}
+
+function parseGitNameStatus(output) {
+  return String(output || '').split(/\r?\n/).filter(Boolean).flatMap(line => {
+    const [status, first, second] = line.split('\t');
+    if (!first) return [];
+    if (status.startsWith('R') || status.startsWith('C')) {
+      return [{ status: status.startsWith('R') ? 'Renomeado (' + status.slice(1) + '%)' : 'Copiado',
+        oldPath: first, path: second || first, impact: classifyFileImpact(second || first) }];
+    }
+    const action = status === 'A' ? 'Adicionado' : status === 'D' ? 'Removido' : 'Modificado';
+    return [{ status: action, oldPath: '', path: first, impact: classifyFileImpact(first) }];
+  });
+}
+
+function resolveLocalReference(sourceFile, target, availableFiles) {
+  const raw = String(target || '').trim();
+  if (!raw || raw.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) {
+    return { target: raw, local: false, resolved: true, path: '' };
+  }
+  const clean = raw.split(/[?#]/, 1)[0].replace(/\\/g, '/');
+  if (!clean) return { target: raw, local: false, resolved: true, path: '' };
+  const base = clean.startsWith('/')
+    ? path.posix.normalize(clean.slice(1))
+    : path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
+  const candidates = [base, base + '.js', base + '.mjs', base + '.json', base + '.css',
+    path.posix.join(base, 'index.html'), path.posix.join(base, 'index.js'), path.posix.join(base, 'index.mjs')];
+  const resolvedPath = candidates.find(candidate => availableFiles.has(candidate));
+  return { target: raw, local: true, resolved: Boolean(resolvedPath), path: resolvedPath || base };
+}
+
+function resolveRelativeImport(sourceFile, target, availableFiles) {
+  return resolveLocalReference(sourceFile, target, availableFiles);
+}
+
+function extractLocalResourceReferences(sourceFile, source) {
+  const ext = path.posix.extname(sourceFile).toLowerCase();
+  const references = [];
+  const add = (target, kind, position = source.indexOf(target)) => {
+    const value = String(target || '').trim();
+    if (!value || value.startsWith('#') || /^var\(/i.test(value)) return;
+    const existing = references.find(reference => reference.target === value);
+    if (existing) {
+      if (kind === 'CSS @import') existing.kind = kind;
+      existing.position = Math.min(existing.position, position);
+      return;
+    }
+    references.push({ file: sourceFile, target: value, kind, position });
+  };
+
+  if (ext === '.html' || ext === '.svg' || ext === '.xml') {
+    const attributes = /\b(?:src|href|xlink:href|poster|data-src)\s*=\s*(["'])(.*?)\1/gi;
+    for (const match of source.matchAll(attributes)) add(match[2], 'HTML/XML resource', match.index);
+    const srcset = /\bsrcset\s*=\s*(["'])(.*?)\1/gi;
+    for (const match of source.matchAll(srcset)) {
+      const value = match[2].replace(/data:[^,\s]+,[^\s]+/gi, '');
+      for (const entry of value.split(',')) {
+        const target = entry.trim().split(/\s+/)[0];
+        if (target) add(target, 'srcset resource', match.index);
+      }
+    }
+  }
+
+  if (ext === '.css') {
+    const urls = /url\(\s*(?:(["'])(.*?)\1|([^)'\"]+))\s*\)/gi;
+    for (const match of source.matchAll(urls)) add(match[2] || match[3], 'CSS url()', match.index);
+    const imports = /@import\s+(?:url\(\s*)?(["'])(.*?)\1\s*\)?/gi;
+    for (const match of source.matchAll(imports)) add(match[2], 'CSS @import', match.index);
+  }
+
+  if (ext === '.js' || ext === '.mjs') {
+    const urls = /new\s+URL\(\s*(["'])(.*?)\1\s*,\s*import\.meta\.url\s*\)/g;
+    for (const match of source.matchAll(urls)) add(match[2], 'JavaScript new URL()', match.index);
+  }
+
+  return references
+    .sort((a, b) => a.position - b.position)
+    .map(({ position, ...reference }) => reference);
+}
+
 function detectFileChanges() {
   let base = process.env.MAP_BASE_SHA || process.env.GITHUB_EVENT_BEFORE || '';
   const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_REF_NAME || '';
@@ -183,16 +420,9 @@ function detectFileChanges() {
   }
   try {
     const output = execFileSync('git', ['diff', '--find-renames', '--name-status', base, 'HEAD', '--'], { encoding: 'utf8' });
-    return output.split(/\r?\n/).filter(Boolean).flatMap(line => {
-      const [status, first, second] = line.split('\t');
-      if (!first || first.startsWith('docs/arquitetura/')) return [];
-      if (status.startsWith('R') || status.startsWith('C')) {
-        return [{ status: status.startsWith('R') ? 'Renomeado (' + status.slice(1) + '%)' : 'Copiado',
-          oldPath: first, path: second || first, impact: classifyFileImpact(second || first) }];
-      }
-      const action = status === 'A' ? 'Adicionado' : status === 'D' ? 'Removido' : 'Modificado';
-      return [{ status: action, oldPath: '', path: first, impact: classifyFileImpact(first) }];
-    });
+    return parseGitNameStatus(output).filter(change =>
+      !change.path.startsWith('docs/arquitetura/') && !(change.oldPath || '').startsWith('docs/arquitetura/')
+    );
   } catch {
     return [{ status: 'Indisponível', oldPath: '', path: 'Não foi possível comparar com ' + base,
       impact: 'Conferir histórico Git e permissões de checkout.' }];
@@ -202,7 +432,11 @@ function detectFileChanges() {
 async function main() {
   const files = await walk(ROOT);
   const content = new Map();
-  for (const file of files) content.set(rel(file), await fs.readFile(file, 'utf8'));
+  for (const file of files) {
+    if (TEXT_EXTENSIONS.has(path.extname(file).toLowerCase())) {
+      content.set(rel(file), await fs.readFile(file, 'utf8'));
+    }
+  }
 
   let sha = process.env.GITHUB_SHA || 'não disponível';
   if (sha === 'não disponível') {
@@ -228,17 +462,9 @@ async function main() {
     routes.push({ id: match[1], title: match[3], source: 'registro-base' });
   }
   for (const [file, source] of content) {
-    if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    for (const match of source.matchAll(/RegistroPaginas\.registrar\s*\(/g)) {
-      const objectStart = source.indexOf('{', match.index + match[0].length);
-      const objectSource = extractBalanced(source, objectStart, '{', '}');
-      const props = parseTopLevelProperties(objectSource);
-      const constants = collectStringConstants(source);
-      const id = resolveStringExpression(props.find(prop => prop.name === 'id')?.value, constants);
-      const title = resolveStringExpression(props.find(prop => prop.name === 'titulo')?.value, constants);
-      if (id && !routes.some(route => route.id === id)) {
-        routes.push({ id, title: title || id, source: 'registro-dinâmico-estático' });
-      }
+    if (!/\.(js|mjs)$/.test(file)) continue;
+    for (const route of extractDynamicRoutes(source, file)) {
+      if (!routes.some(existing => existing.id === route.id)) routes.push(route);
     }
   }
 
@@ -263,66 +489,36 @@ async function main() {
     .filter(file => /^pecas\/[^/]+\/[^/]+\.js$/.test(file))
     .map(file => {
       const source = content.get(file) || '';
-      const assignments = [...source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*/g)];
-      const assignment = assignments.find(match => source[match.index + match[0].length] === '{') || assignments[0] || null;
-      const exposed = assignment ? assignment[1] : 'exposição não identificada';
-      const objectStart = assignment && source[assignment.index + assignment[0].length] === '{'
-        ? assignment.index + assignment[0].length : -1;
-      const apiObject = objectStart >= 0 ? extractBalanced(source, objectStart, '{', '}') : '';
-      const apiMembers = parseTopLevelProperties(apiObject).map(prop => prop.name);
+      const api = parseComponentApi(source, file.split('/')[1]);
       const description = (source.split(/\r?\n/).slice(0, 8).find(line => /^\s*\*\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/i.test(line)) || '')
         .replace(/^\s*\*\s*/, '').trim();
-      return { name: file.split('/')[1], file, exposed, apiMembers, description };
+      return { ...api, file, apiMembers: api.members, description };
     });
 
   const emitted = new Map();
   const listened = new Map();
   const eventContracts = new Map();
+  const unresolvedEvents = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    const constants = collectStringConstants(source);
-
-    for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
-      const event = resolveStringExpression(match[1], constants);
-      if (!event) continue;
+    const communication = extractEventCommunication(source, file);
+    for (const event of communication.emitted) {
       if (!emitted.has(event)) emitted.set(event, []);
       emitted.get(event).push(file);
-
-      const callStart = source.indexOf('(', match.index);
-      const callSource = extractBalanced(source, callStart, '(', ')');
-      const detailMatch = callSource.match(/\bdetail\s*:\s*\{/);
-      let fields = [];
-      let detailState = 'sem payload detail detectado';
-      if (detailMatch) {
-        const objectStart = callSource.indexOf('{', detailMatch.index);
-        const detailObject = extractBalanced(callSource, objectStart, '{', '}');
-        fields = parseTopLevelProperties(detailObject).map(prop => ({
-          name: prop.name, type: inferExpressionType(prop.value)
-        }));
-        detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
-          : 'detail vazio ou não interpretado';
-      } else {
-        const detailRef = callSource.match(/\bdetail\s*:\s*([^,}\s]+)/);
-        if (detailRef) detailState = 'referência/expressão: ' + detailRef[1];
-      }
-      if (!eventContracts.has(event)) eventContracts.set(event, []);
-      eventContracts.get(event).push({ file, detailState, fields });
     }
-
-    for (const match of source.matchAll(/addEventListener\s*\(\s*([^,)]+)/g)) {
-      const event = resolveStringExpression(match[1], constants);
-      if (!event) continue;
+    for (const event of communication.listened) {
       if (!listened.has(event)) listened.set(event, []);
       listened.get(event).push(file);
     }
+    for (const contract of communication.contracts) {
+      if (!eventContracts.has(contract.event)) eventContracts.set(contract.event, []);
+      eventContracts.get(contract.event).push(contract);
+    }
+    unresolvedEvents.push(...communication.unresolved);
   }
   // O mapa de comunicação inclui somente eventos personalizados com emissor conhecido.
   // Nomes literais e constantes locais de string são aceitos; eventos nativos são descartados.
-  for (const event of [...listened.keys()]) {
-    if (!emitted.has(event)) listened.delete(event);
-  }
-  for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
-  for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
+  keepCustomEventListeners(emitted, listened);
 
   const fileChanges = detectFileChanges();
 
@@ -334,22 +530,51 @@ async function main() {
     if (/\bIDBDatabase\b|\bopenDatabase\b|\bsupabase\b|\bfirebase\b/i.test(source)) dataSignals.database.push(file);
   }
 
-  const localRefs = [...index.matchAll(/(?:src|href)="([^"]+)"/g)]
-    .map(match => match[1].split('?')[0].split('#')[0])
-    .filter(value => value && !/^(https?:|data:|#)/i.test(value));
-  const missingRefs = localRefs.filter(value => !content.has(value));
+  const availableFiles = new Set(files.map(rel));
+  const localResourceReferences = [...content.entries()]
+    .filter(([file]) => !file.startsWith('scripts/'))
+    .flatMap(([file, source]) => extractLocalResourceReferences(file, source).map(reference => {
+      const resolved = resolveLocalReference(file, reference.target, availableFiles);
+      return { ...reference, resolved: resolved.resolved, path: resolved.path };
+    }));
+  const missingRefs = localResourceReferences.filter(reference => !reference.resolved);
 
   const imports = [];
+  const missingImports = [];
+  const dynamicImports = [];
+  const dynamicResources = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+)['"]/g)) {
-      imports.push({ file, target: match[1] });
+    for (const target of extractImportSpecifiers(source)) {
+      const result = resolveRelativeImport(file, target, availableFiles);
+      imports.push({ file, target, resolved: result.resolved, local: result.local, path: result.path || '' });
+      if (result.local && !result.resolved) missingImports.push({ file, target });
     }
+    if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{arquivo\}\/\$\{arquivo\}\.js/.test(source)) {
+      dynamicImports.push({ file, target: 'paginas/<arquivo>/<arquivo>.js', type: 'módulo de página dinâmico por registro' });
+    }
+    dynamicResources.push(...extractDynamicUrlTemplates(source, file));
   }
+
+  const componentConsumers = components.map(component => {
+    const expression = component.exposed && component.exposed !== 'exposição não identificada'
+      ? new RegExp('\\bwindow\\.' + component.exposed + '\\b')
+      : null;
+    const consumers = [];
+    if (expression) {
+      for (const [file, source] of content) {
+        if (file === component.file || !/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
+        if (expression.test(source)) consumers.push(file);
+      }
+    }
+    return { ...component, consumers };
+  });
 
   const errors = [];
   const warnings = [];
   const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia'];
+  const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
+  const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const routeIds = new Set(routes.map(route => route.id));
 
   if (!index) errors.push('index.html não encontrado.');
@@ -357,9 +582,42 @@ async function main() {
     const page = pages.get(id);
     if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
     if (!page || !page.js || !page.css) errors.push('Página ' + id + ': JS ou CSS ausente.');
-    if (page && page.js && !/export\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
+    if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
       errors.push('Página ' + id + ': não exporta montar().');
     }
+  }
+
+  for (const route of routes) {
+    const slug = route.id.split('/').filter(Boolean).pop();
+    const page = pages.get(slug);
+    if (!page) {
+      if (route.source === 'registro-dinâmico-estático') {
+        errors.push('Rota dinâmica ' + route.id + ': módulo paginas/' + slug + '/ não foi encontrado.');
+      }
+      continue;
+    }
+    if (!page.js || !page.css) errors.push('Rota ' + route.id + ': JS ou CSS ausente.');
+    if (page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
+      errors.push('Rota ' + route.id + ': módulo não exporta montar().');
+    }
+  }
+
+  for (const [slug, page] of pages) {
+    const registered = routeIds.has(slug) || routeIds.has('recursos/' + slug);
+    if (!registered) errors.push('Módulo paginas/' + slug + '/ existe, mas não possui rota registrada.');
+    if (!page.js || !page.css) errors.push('Módulo paginas/' + slug + '/ precisa de JS e CSS.');
+  }
+
+  const bottomIds = bottomItems.map(item => item.id);
+  const plusIds = plusItems.map(item => item.id);
+  if (JSON.stringify(bottomIds) !== JSON.stringify(expectedBottomItems)) {
+    errors.push('Menu inferior fora da ordem definida. Esperado: ' + expectedBottomItems.join(' → ') + '; encontrado: ' + bottomIds.join(' → ') + '.');
+  }
+  if (JSON.stringify(plusIds) !== JSON.stringify(expectedPlusItems)) {
+    errors.push('Opções do botão + fora da ordem definida. Esperado: ' + expectedPlusItems.join(', ') + '; encontrado: ' + plusIds.join(', ') + '.');
+  }
+  for (const item of plusItems) {
+    if (!routeIds.has(item.id)) errors.push('Opção do botão + sem rota registrada: ' + item.id + '.');
   }
 
   for (const id of ['app-header', 'app-page', 'app-footer']) {
@@ -369,12 +627,15 @@ async function main() {
   if (!index.includes('base/registro-paginas.js') || !index.includes('base/navegacao.js')) {
     errors.push('index.html não carrega registro de páginas e roteador.');
   }
-  if (missingRefs.length) errors.push('Referências locais ausentes no index.html: ' + missingRefs.join(', ') + '.');
+  if (missingRefs.length) errors.push('Referências locais não resolvidas: ' + missingRefs.map(item => item.file + ' → ' + item.target + ' (' + item.kind + ')').join('; ') + '.');
+  if (missingImports.length) {
+    for (const item of missingImports) errors.push('Importação local não resolvida em ' + item.file + ': ' + item.target + '.');
+  }
 
   for (const file of files) {
     const name = rel(file);
     const source = content.get(name);
-    if (/\.(js|mjs)$/.test(name) && !name.startsWith('scripts/')) {
+    if (/\.(js|mjs)$/.test(name)) {
       const error = syntaxError(source, name);
       if (error) errors.push(error);
     }
@@ -386,6 +647,10 @@ async function main() {
 
   if (emitted.has('periodo-alterado') && !listened.has('periodo-alterado')) {
     warnings.push('periodo-alterado é emitido, mas não há consumidor estático identificado.');
+  }
+  if (unresolvedEvents.length) {
+    warnings.push('Há nomes de eventos em expressões dinâmicas que não puderam ser resolvidos estaticamente: ' +
+      unresolvedEvents.map(item => item.file + ' (' + item.kind + ': ' + item.expression + ')').join('; ') + '.');
   }
   if (!dataSignals.storage.length && !dataSignals.network.length && !dataSignals.database.length) {
     warnings.push('Nenhuma persistência, API/rede ou conexão de banco foi detectada no código analisado.');
@@ -534,13 +799,25 @@ async function main() {
   const dependencies = [
     '# MAPA DE DEPENDÊNCIAS E IMPACTOS — ANTEVÊ LAB NOVO',
     '',
-    '## Referências carregadas por index.html',
+    '## Referências locais em HTML, CSS e JavaScript',
     '',
-    list(localRefs),
+    table(['Arquivo de origem', 'Referência', 'Tipo', 'Resolução'], localResourceReferences.map(reference =>
+      [reference.file, reference.target, reference.kind, reference.resolved ? reference.path : 'ERRO: não localizado']
+    )),
     '',
     '## Importações estáticas identificadas',
     '',
-    table(['Origem', 'Destino'], imports.map(item => [item.file, item.target])),
+    table(['Origem', 'Destino', 'Resolução'], imports.map(item => [item.file, item.target, item.local ? (item.resolved ? 'Local resolvido: ' + item.path : 'ERRO: não localizado') : 'Dependência externa'])),
+    '',
+    '## Carregamentos dinâmicos por registro de página',
+    '',
+    table(['Origem', 'Destino inferido', 'Tipo'], dynamicImports.map(item => [item.file, item.target, item.type])),
+    '',
+    '## Recursos construídos dinamicamente por template literal',
+    '',
+    table(['Origem', 'Padrão de caminho', 'Base da URL', 'Tipo'], dynamicResources.map(item =>
+      [item.file, item.target, item.base, item.kind]
+    )),
     '',
     '## Eventos',
     '',
@@ -563,7 +840,13 @@ async function main() {
     '## Critérios de impacto',
     '',
     '- base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.',
-    '- pecas/: conferir todos os consumidores e referências de componentes compartilhados.',
+    '- pecas/: conferir os consumidores identificados no catálogo de componentes.',
+    '',
+    '## Consumidores de componentes globais',
+    '',
+    table(['Componente', 'API global', 'Consumidores detectados'], componentConsumers.map(item => [
+      item.name, item.exposed, item.consumers.join(', ') || 'Nenhum consumidor estático identificado'
+    ])),
     '- paginas/<slug>/: impacto primário na própria página; conferir contratos e componentes usados.',
     '- Eventos e contratos: conferir emissores e consumidores.',
     footer
@@ -595,8 +878,8 @@ async function main() {
     '',
     'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.* encontrada no arquivo.',
     '',
-    table(['Componente', 'Exposição global', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
-      item.name, item.exposed, item.apiMembers.join(', ') || 'API não identificada como objeto', item.file,
+    table(['Componente', 'Exposição global', 'Tipo de API', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
+      item.name, item.exposed, item.kind, item.apiMembers.join(', ') || 'API sem membros listáveis', item.file,
       item.description || 'Descrição funcional deve ser conferida.'
     ])),
     '',
@@ -620,6 +903,11 @@ async function main() {
     '- Mudanças de arquivos detectadas: ' + fileChanges.length,
     '- Eventos personalizados detectados: ' + emitted.size,
     '- Contratos de eventos documentados: ' + eventContracts.size,
+    '- Importações locais validadas: ' + imports.filter(item => item.local && item.resolved).length,
+    '- Recursos locais validados: ' + localResourceReferences.filter(item => item.resolved).length,
+    '- Recursos dinâmicos identificados: ' + dynamicResources.length,
+    '- Componentes com análise de consumidores: ' + componentConsumers.length,
+    '- Nomes de eventos não resolvidos estaticamente: ' + unresolvedEvents.length,
     '- Erros encontrados: ' + errors.length,
     '- Avisos: ' + warnings.length,
     '',
@@ -627,9 +915,13 @@ async function main() {
       ['index.html presente', index ? 'Aprovado' : 'Falhou'],
       ['Pontos únicos do Shell', mountsPass ? 'Aprovado' : 'Falhou'],
       ['Nove rotas-base e módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
-      ['Referências locais do index.html', missingRefs.length ? 'Falhou' : 'Aprovado'],
-      ['Sintaxe JavaScript', errors.some(error => /\.js:|\.mjs:/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Equilíbrio de chaves CSS', errors.some(error => /\.css:/.test(error)) ? 'Falhou' : 'Aprovado']
+      ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
+      ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
+      ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Equilíbrio de chaves CSS (ignorando strings e comentários)', errors.some(error => /\.css:/.test(error)) ? 'Falhou' : 'Aprovado']
     ]),
     '',
     '## Erros',
@@ -675,14 +967,39 @@ async function main() {
     branch, sha, sourceFingerprint, files: files.length, pages: pages.size, routes: routes.length,
     dynamicRoutes: routes.filter(route => route.source === 'registro-dinâmico-estático'),
     events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
-    fileChanges, components: components.map(item => ({ name: item.name, api: item.apiMembers })),
+    imports, dynamicImports, dynamicResources, localResourceReferences, unresolvedEvents, missingImports, fileChanges,
+    components: componentConsumers.map(item => ({ name: item.name, api: item.apiMembers, consumers: item.consumers })),
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
 
   if (errors.length) process.exitCode = 1;
 }
 
-main().catch(error => {
-  console.error('Falha no mapeamento arquitetural:', error);
-  process.exitCode = 1;
-});
+export {
+  cssError,
+  extractBalanced,
+  parseTopLevelProperties,
+  readStringLiteral,
+  collectStringConstants,
+  resolveStringExpression,
+  inferExpressionType,
+  collectObjectConstants,
+  extractImportSpecifiers,
+  extractDynamicUrlTemplates,
+  parseComponentApi,
+  extractDynamicRoutes,
+  extractEventCommunication,
+  parseGitNameStatus,
+  keepCustomEventListeners,
+  resolveRelativeImport,
+  resolveLocalReference,
+  extractLocalResourceReferences,
+  classifyFileImpact
+};
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(error => {
+    console.error('Falha no mapeamento arquitetural:', error);
+    process.exitCode = 1;
+  });
+}
