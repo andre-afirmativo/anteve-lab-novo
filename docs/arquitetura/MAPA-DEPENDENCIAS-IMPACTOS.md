@@ -74,6 +74,7 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
+| Adicionado | — | .github/workflows/version-bump.yml | Automação: conferir geração e validação documental. |
 | Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 | Modificado | — | pecas/cabecalho/cabecalho.css | Componente compartilhado: verificar todas as páginas consumidoras. |
 | Adicionado | — | scripts/version-bump.mjs | Automação: conferir geração e validação documental. |
