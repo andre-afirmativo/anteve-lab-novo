@@ -74,7 +74,7 @@
     return '<label class="ui-check-row"><span>' + escape(label) + '</span><input type="checkbox" name="' + escape(name) + '"' + (checked ? ' checked' : '') + (options.disabled ? ' disabled' : '') + (options.value ? ' value="' + escape(options.value) + '"' : '') + '></label>';
   }
   function range(label, name, options = {}) {
-    return '<label class="ui-field ui-range-field"><span>' + escape(label) + '</span><input type="range" name="' + escape(name) + '" min="' + escape(options.min ?? 0) + '" max="' + escape(options.max ?? 100) + '" step="' + escape(options.step ?? 1) + '" value="' + escape(options.value ?? 0) + '"' + (options.disabled ? ' disabled' : '') + (options.ariaLabel ? ' aria-label="' + escape(options.ariaLabel) + '"' : '') + '></label>';
+    return '<label class="ui-field ui-range-field"><span>' + escape(label) + '</span><input type="range" name="' + escape(name) + '" min="' + escape(options.min ?? 0) + '" max="' + escape(options.max ?? 100) + '" step="' + escape(options.step ?? 1) + '" value="' + escape(options.value ?? 0) + '"' + (options.disabled ? ' disabled' : '') + (options.ariaLabel ? ' aria-label="' + escape(options.ariaLabel) + '"' : '') + (options.dataAttribute ? ' ' + escape(options.dataAttribute) : '') + '></label>';
   }
   function field(label, name, options = {}) {
     const type = options.type || 'text';
