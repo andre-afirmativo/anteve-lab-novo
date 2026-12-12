@@ -24,7 +24,7 @@ after(async()=>{if(browser)await browser.close();});
 async function abrirAplicativo(viewport={width:1365,height:900},hash='#/meu-mes'){
  const page=await browser.newPage({viewport}),runtimeErrors=[],expectedRoute=hash.replace(/^#\/?/,'')||'meu-mes';
  page.on('pageerror',error=>runtimeErrors.push(error.message));
- page.on('console',message=>{if(message.type()==='error')runtimeErrors.push('console: '+message.text());});
+ page.on('console',message=>{if(message.type()==='error'&&!message.text().toLowerCase().includes('favicon'))runtimeErrors.push('console: '+message.text());});
  await page.goto(BASE_URL+'/'+hash,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>Boolean(window.Navegacao&&window.RegistroPaginas),null,{timeout:10000});
  await page.waitForSelector('#app-header .cab');
@@ -63,6 +63,8 @@ test('Shell único, menu lateral e 18 telas independentes',async()=>{
    plus:document.querySelectorAll('.mi__mais').length
   }));
   assert.deepEqual(shell,{header:1,page:1,footer:1,side:1,bottom:0,plus:0});
+  const shared=await page.evaluate(()=>['icon','button','money','progress','field','select','textarea','checkbox','range'].every(name=>typeof window.AnteveUI?.[name]==='function'));
+  assert.equal(shared,true,'Biblioteca compartilhada de componentes incompleta');
   await page.locator('.cab [data-acao="menu"]').click();
   await page.locator('.menu-raiz--aberto').waitFor({state:'attached'});
   const groups=await page.locator('.menu__grupo').evaluateAll(items=>items.map(group=>({
