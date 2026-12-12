@@ -1,0 +1,40 @@
+# ANTEVÊ LAB NOVO
+
+Laboratório web isolado para prototipar e testar novas ideias do Antevê com dados fictícios.
+
+## Arquitetura do aplicativo
+
+- Um Shell global persistente por aplicação.
+- Cabeçalho, menu inferior, menu lateral, calendário, alertas, ANTEVÊ Inteligente e folha de lançamentos são componentes compartilhados.
+- Cada página possui módulo JavaScript e CSS próprios em paginas/<slug>/.
+- Navegação por hash routes (#/meu-mes, #/perspectiva etc.).
+- Menu inferior: Meu Mês, Perspectiva, +, Dashboard e Recursos.
+- O botão + abre Entrada, Saída, Diários, Cartão e Economia.
+- Recursos é a área destinada às páginas futuras.
+
+## Adicionar uma página futura em Recursos
+
+1. Criar paginas/<slug>/<slug>.js exportando montar({ container, navegar, id, registro }).
+2. Criar paginas/<slug>/<slug>.css.
+3. Registrar a página com ID iniciado por recursos/ usando RegistroPaginas.registrar({ id: 'recursos/<slug>', titulo, descricao, css, carregar }).
+4. A página aparecerá automaticamente em Recursos e utilizará o mesmo Shell.
+5. Não criar outro menu inferior, cabeçalho ou Shell.
+
+## Mapeamento arquitetural automático
+
+O arquivo scripts/architecture-map.mjs analisa os arquivos do repositório sem executar o aplicativo e gera a documentação em docs/arquitetura/.
+
+O workflow .github/workflows/architecture-maps.yml:
+- executa após alterações na branch main;
+- gera mapas, inventário, catálogo de componentes e matriz de verificações;
+- grava uma atualização documental quando houver diferenças;
+- verifica em Pull Requests se os mapas estão atualizados;
+- não altera arquivos funcionais do aplicativo.
+
+Execução local: node scripts/architecture-map.mjs
+
+A automação usa análise estática. Relações ambíguas são sinalizadas para conferência; testes visuais, de responsividade e funcionais continuam exigindo validação própria.
+
+## Ambiente
+
+As páginas iniciais usam dados fictícios. A integração com o motor financeiro permanece separada.

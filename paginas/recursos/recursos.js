@@ -1,16 +1,6 @@
 /* Recursos é o ponto de entrada para páginas futuras. Não duplica o Shell. */
 
 export function montar({ container }) {
-  if (!window.RegistroPaginas.obter('recursos/fixture-nova')) {
-    window.RegistroPaginas.registrar({
-      id: 'recursos/fixture-nova',
-      titulo: 'Página de Teste Fase 7.1',
-      descricao: 'Fixture temporária de rota dinâmica.',
-      css: new URL('../fixture-nova/fixture-nova.css', import.meta.url).href,
-      carregar: () => import('../fixture-nova/fixture-nova.js')
-    });
-  }
-
   const pagina = document.createElement('section');
   pagina.className = 'pagina pagina--recursos';
 
