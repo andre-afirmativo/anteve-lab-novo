@@ -1070,6 +1070,8 @@ async function main() {
 export {
   cssError,
   extractBalanced,
+  splitTopLevelArray,
+  extractResourceSections,
   parseTopLevelProperties,
   readStringLiteral,
   collectStringConstants,
