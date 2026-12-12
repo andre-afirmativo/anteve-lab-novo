@@ -263,7 +263,7 @@ Se o workflow estiver pendente, falhar ou não puder ser localizado, informar qu
 - **Módulo(s):** cabeçalho global; inicialização do Shell; carregamento de páginas; automação de entrega.
 - **Arquivos/documentos:** `pecas/cabecalho/cabecalho.css`, `scripts/version-bump.mjs`, `.github/workflows/version-bump.yml`, `base/layout.js`, `index.html`, `base/registro-paginas.js`.
 - **PR:** em abertura/validação.
-- **Commit integrado:** pendente.
+- **Commit integrado:** `e9bf67584812577e47e9b53ff7d3b5b8ef05c830` (squash merge).
 - **Testes:** pendentes dos workflows de Pull Request; não declarar validação visual até executar os testes de navegador.
 - **Publicação:** não solicitada; não publicar Web nesta entrega.
 - **Pendências e riscos:** atualizar os mapas gerados e validar o comportamento responsivo e o versionamento em execução.
@@ -371,7 +371,7 @@ A resposta final de uma entrega deve informar, conforme aplicável: PR, commit i
 - **Resumo:** estabelece que toda modificação do aplicativo deve ser integrada, validada e publicada na Web para teste do usuário, sem exigir novo pedido explícito de publicação a cada entrega. A exceção são alterações exclusivamente documentais que não modifiquem o aplicativo.
 - **Módulo(s):** governança, continuidade e entrega Web.
 - **Arquivos/documentos:** `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
-- **PR:** pendente de abertura.
+- **PR:** [#20 — consolida diretriz mestra de execução e entrega](https://github.com/andre-afirmativo/anteve-lab-novo/pull/20).
 - **Commit integrado:** pendente.
 - **Testes:** conferência textual das regras e consistência das seções 7, 9, 12.3 e 12.4; checks automáticos da PR pendentes.
 - **Publicação:** não aplicável a esta alteração exclusivamente documental.
@@ -462,13 +462,13 @@ O objetivo é entregar um aplicativo funcional, organizado, rastreável, validad
 
 ## 21. Registro de reconciliação da diretriz — 2026-12-12
 
-- **Estado:** atualização documental proposta nesta branch; PR e checks pendentes.
+- **Estado:** integrada à main pela PR #20; checks da PR aprovados.
 - **Resumo:** consolida os critérios operacionais apresentados pelo usuário nas seções 13 a 20, preservando as seções anteriores, os mapas referenciados e o histórico já existente. O título foi alinhado ao nome completo da diretriz.
 - **Repositório/branch-base:** `andre-afirmativo/anteve-lab-novo`, `main` em `90e208b010382acd3e9a8c16e10c2d74cdcd4e48`.
 - **Arquivos/documentos:** `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
 - **PR:** pendente de abertura.
 - **Commit integrado:** pendente.
-- **Testes:** pendentes dos checks desta PR; alteração exclusivamente documental.
+- **Testes:** workflow `Sincronizar mapas arquiteturais` aprovado (run [48953094289](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48953094289)); workflow `Validar execução no navegador` aprovado (run [48953094295](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48953094295)).
 - **Publicação Web:** não aplicável; nenhum arquivo funcional do aplicativo foi alterado.
-- **Pendências:** checks da PR, conferência do conteúdo integrado e atualização do histórico com os resultados finais.
-- **Próxima retomada:** concluir a validação documental e integrar somente quando os checks exigidos estiverem aprovados.
+- **Pendências:** nenhuma pendência relativa à integração documental. O push na main também acionou automações gerais; os resultados finais de publicação e smoke pós-merge são registrados separadamente quando concluídos.
+- **Próxima retomada:** utilizar esta versão consolidada como referência; conferir o estado atual da main e dos workflows antes de qualquer nova execução.
