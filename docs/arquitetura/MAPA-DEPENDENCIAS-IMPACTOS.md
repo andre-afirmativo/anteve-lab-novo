@@ -75,11 +75,6 @@
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
 | Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
-| Modificado | — | paginas/recursos/recursos.css | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
-| Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
-| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -108,4 +103,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 046816aa13b1dd3608ee.
+Fingerprint do código: 563e176cdc2137f918e9.
