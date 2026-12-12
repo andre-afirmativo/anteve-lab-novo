@@ -45,7 +45,7 @@
 
   function registrar(definicao) {
     if (!definicao || typeof definicao !== 'object') throw new TypeError('Informe a definição da página.');
-    const id = String(definicao.id || '').trim().replace(/^\\/+|\\/+$/g, '');
+    const id = String(definicao.id || '').trim().replace(/^\/+|\/+$/g, '');
     if (!id.startsWith('recursos/')) throw new Error('Páginas futuras devem usar o namespace recursos/nome-da-pagina.');
     if (paginas.has(id)) throw new Error('A página "' + id + '" já está registrada.');
     if (!definicao.titulo || typeof definicao.carregar !== 'function') throw new Error('A página precisa de titulo e função carregar().');
