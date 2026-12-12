@@ -335,6 +335,8 @@ test('validação estrutural exige apenas as páginas-base; módulos em constru�
     content
   ), [
     'Rota-base ausente: dashboard.',
-    'Página-base dashboard: JS ou CSS ausente.'
+    'Página-base dashboard: JS ou CSS ausente.',
+    'Rota-base ausente: notas.',
+    'Página-base notas: JS ou CSS ausente.'
   ]);
 });
