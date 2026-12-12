@@ -1,41 +1,23 @@
 /* Recursos organiza os módulos por área e mantém o Shell global. */
 
 const secoes = [
-  {
-    titulo: 'Financeiro',
-    itens: [
-      ['Contas', 'recursos/contas'],
-      ['Cartões', 'recursos/cartoes'],
-      ['Diários', 'recursos/diarios'],
-      ['Economia', 'recursos/economia'],
-      ['Objetivos', 'recursos/objetivos'],
-      ['Desafios', 'recursos/desafios'],
-      ['Cashback', 'recursos/cashback'],
-      ['ANTEVÊ Inteligente', 'recursos/anteve-inteligente']
-    ]
-  },
-  {
-    titulo: 'Consultas',
-    itens: [
-      ['Atividades', 'recursos/atividades'],
-      ['Maiores gastos', 'recursos/maiores-gastos']
-    ]
-  },
-  {
-    titulo: 'Ferramentas',
-    itens: [
-      ['Calculadoras e simuladores', 'recursos/calculadoras-simuladores'],
-      ['Exportar informações', 'recursos/exportar-informacoes']
-    ]
-  },
-  {
-    titulo: 'Organização',
-    itens: [
-      ['Notas', 'recursos/notas'],
-      ['Lista de Compras', 'recursos/lista-compras'],
-      ['Lixeira', 'recursos/lixeira']
-    ]
-  }
+  { titulo: 'Financeiro', itens: [
+    ['Contas', 'recursos/contas'], ['Cartões', 'recursos/cartoes'],
+    ['Diários', 'recursos/diarios'], ['Economia', 'recursos/economia'],
+    ['Objetivos', 'recursos/objetivos'], ['Desafios', 'recursos/desafios'],
+    ['Cashback', 'recursos/cashback'], ['ANTEVÊ Inteligente', 'recursos/anteve-inteligente']
+  ]},
+  { titulo: 'Consultas', itens: [
+    ['Atividades', 'recursos/atividades'], ['Maiores gastos', 'recursos/maiores-gastos']
+  ]},
+  { titulo: 'Ferramentas', itens: [
+    ['Calculadoras e simuladores', 'recursos/calculadoras-simuladores'],
+    ['Exportar informações', 'recursos/exportar-informacoes']
+  ]},
+  { titulo: 'Organização', itens: [
+    ['Notas', 'recursos/notas'], ['Lista de Compras', 'recursos/lista-compras'],
+    ['Lixeira', 'recursos/lixeira']
+  ]}
 ];
 
 export function montar({ container }) {
@@ -44,7 +26,6 @@ export function montar({ container }) {
 
   const cabecalho = document.createElement('header');
   cabecalho.className = 'pagina__cabecalho';
-
   const titulo = document.createElement('h1');
   titulo.className = 'pagina__titulo';
   titulo.textContent = 'Recursos';
@@ -53,7 +34,7 @@ export function montar({ container }) {
   const lista = document.createElement('div');
   lista.className = 'pagina__lista-recursos';
 
-  const secoesRenderizadas = secoes.map(secao => {
+  for (const secao of secoes) {
     const grupo = document.createElement('section');
     grupo.className = 'recursos__secao';
 
@@ -64,37 +45,27 @@ export function montar({ container }) {
     const itens = document.createElement('div');
     itens.className = 'recursos__itens';
 
-    const linhas = secao.itens.map(([nome, id]) => {
-      const linha = document.createElement('div');
-      linha.className = 'recursos__item';
-      linha.dataset.recursoId = id;
-      linha.textContent = nome;
-      itens.appendChild(linha);
-      return linha;
-    });
+    for (const [nome, id] of secao.itens) {
+      const link = document.createElement('a');
+      link.className = 'recursos__item';
+      link.dataset.recursoId = id;
+      link.textContent = nome;
+      itens.appendChild(link);
+    }
 
     grupo.append(tituloSecao, itens);
     lista.appendChild(grupo);
-    return { secao, linhas };
-  });
+  }
 
   pagina.append(cabecalho, lista);
   container.replaceChildren(pagina);
 
   function atualizarLinks() {
-    for (const { secao, linhas } of secoesRenderizadas) {
-      secao.itens.forEach(([nome, id], index) => {
-        const registro = window.RegistroPaginas.obter(id);
-        const linhaAtual = linhas[index];
-        const elemento = registro ? document.createElement('a') : document.createElement('div');
-        elemento.className = 'recursos__item';
-        elemento.textContent = nome;
-
-        if (registro) elemento.href = `#/${registro.id}`;
-        linhaAtual.replaceWith(elemento);
-        linhas[index] = elemento;
-      });
-    }
+    lista.querySelectorAll('[data-recurso-id]').forEach(item => {
+      const registro = window.RegistroPaginas.obter(item.dataset.recursoId);
+      if (registro) item.href = `#/${registro.id}`;
+      else item.removeAttribute('href');
+    });
   }
 
   document.addEventListener('registro-paginas-atualizado', atualizarLinks);
