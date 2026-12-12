@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   cssError,
-  extractBalanced,
+  extractBalanced,\n  extractResourceSections,
   extractImportSpecifiers,
   discoverPageModules,
   discoverIndependentComponents,
@@ -29,6 +29,28 @@ test('extractBalanced respeita objetos aninhados, strings e comentários', () =>
   const source = "registrar({ id: 'x', nested: { value: '}' }, texto: '/* não é comentário */' /* } */ });";
   const start = source.indexOf('{');
   assert.equal(extractBalanced(source, start), "{ id: 'x', nested: { value: '}' }, texto: '/* não é comentário */' /* } */ }");
+});
+
+test('extractResourceSections identifica os grupos e itens fixos sem confundir vírgulas aninhadas', () => {
+  const source = `
+    const secoes = [
+      { titulo: 'Financeiro', itens: [
+        { id: 'cartao', titulo: 'Cartões', icone: '▰' },
+        { id: 'recursos/contas', titulo: 'Contas, investimentos', icone: '▱' }
+      ] },
+      { titulo: 'Ferramentas', itens: [{ id: 'recursos/calculadoras', titulo: 'Calculadoras' }] }
+    ];
+  `;
+  assert.deepEqual(extractResourceSections(source), [
+    { title: 'Financeiro', items: [
+      { id: 'cartao', title: 'Cartões' },
+      { id: 'recursos/contas', title: 'Contas, investimentos' }
+    ] },
+    { title: 'Ferramentas', items: [
+      { id: 'recursos/calculadoras', title: 'Calculadoras' }
+    ] }
+  ]);
+  assert.deepEqual(extractResourceSections('const secoes = obterSecoes();'), []);
 });
 
 test('parseTopLevelProperties separa propriedades, shorthand e métodos', () => {
