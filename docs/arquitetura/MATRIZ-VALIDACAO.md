@@ -21,7 +21,7 @@
 | 27 rotas de tela com módulos JS/CSS | Aprovado |
 | Correspondência entre páginas e rotas dinâmicas | Aprovado |
 | Menu inferior desativado | Aprovado |
-| Opções e rotas do botão + | Aprovado |
+| Botão + desativado | Aprovado |
 | Referências locais HTML/CSS/JavaScript | Aprovado |
 | Importações relativas | Aprovado |
 | Sintaxe JavaScript (inclui scripts de automação e testes) | Aprovado |
