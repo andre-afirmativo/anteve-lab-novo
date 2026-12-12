@@ -269,3 +269,17 @@ Se o workflow estiver pendente, falhar ou não puder ser localizado, informar qu
 - **Pendências e riscos:** atualizar os mapas gerados e validar o comportamento responsivo e o versionamento em execução.
 - **Próxima retomada:** concluir os testes, sincronizar os mapas e corrigir qualquer falha antes de integrar.
 
+
+
+### 2026-12-12 — Organização estrutural da tela Recursos
+
+- **Estado:** em validação na PR #17.
+- **Resumo:** reorganização da tela Recursos em Financeiro, Consultas, Ferramentas e Organização; “Exportar informações” foi movido de Consultas para Ferramentas. Itens sem módulo implementado permanecem como estrutura não navegável; quando o módulo correspondente for registrado, a linha passa a abrir sua rota.
+- **Módulo(s):** Recursos.
+- **Arquivos/documentos:** `paginas/recursos/recursos.js`.
+- **PR:** [#17 — Organiza a estrutura da tela Recursos](https://github.com/andre-afirmativo/anteve-lab-novo/pull/17).
+- **Commit proposto:** `e335d680fdb3f3b4df65869247257ee432bfce87`.
+- **Testes:** aguardando workflows de mapeamento arquitetural e validação no navegador; não declarar aprovado antes dos resultados.
+- **Publicação:** não solicitada; não iniciar publicação Web.
+- **Pendências e riscos:** confirmar que a ordem e os itens correspondem à estrutura aprovada; validar atualização de links quando novos módulos forem registrados.
+- **Próxima retomada:** concluir validações da PR #17 e integrar somente após aprovação.
