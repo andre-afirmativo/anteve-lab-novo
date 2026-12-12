@@ -14,8 +14,8 @@
       titulo,
       descricao,
       itemMenuInferior: itemMenuInferior || null,
-      css: new URL(`paginas/${arquivo}/${arquivo}.css?v=12`, raiz).href,
-      carregar: () => import(new URL(`paginas/${arquivo}/${arquivo}.js?v=12`, raiz).href)
+      css: new URL(`paginas/${arquivo}/${arquivo}.css?v=13`, raiz).href,
+      carregar: () => import(new URL(`paginas/${arquivo}/${arquivo}.js?v=13`, raiz).href)
     };
   }
 
