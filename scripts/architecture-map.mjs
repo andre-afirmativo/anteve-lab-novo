@@ -106,8 +106,10 @@ function parseTopLevelProperties(objectSource) {
     const match = segment.match(/^([A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*([\s\S]*)$/);
     if (match) properties.push({ name: match[1].replace(/^['"]|['"]$/g, ''), value: match[2].trim() });
     else {
+      const method = segment.match(/^(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(/);
       const shorthand = segment.match(/^([A-Za-z_$][\w$]*)$/);
-      if (shorthand) properties.push({ name: shorthand[1], value: shorthand[1] });
+      if (method) properties.push({ name: method[1], value: 'method' });
+      else if (shorthand) properties.push({ name: shorthand[1], value: shorthand[1] });
     }
   };
   for (let i = 1; i < objectSource.length - 1; i++) {
@@ -290,16 +292,9 @@ function detectFileChanges() {
   }
   try {
     const output = execFileSync('git', ['diff', '--find-renames', '--name-status', base, 'HEAD', '--'], { encoding: 'utf8' });
-    return output.split(/\r?\n/).filter(Boolean).flatMap(line => {
-      const [status, first, second] = line.split('\t');
-      if (!first || first.startsWith('docs/arquitetura/')) return [];
-      if (status.startsWith('R') || status.startsWith('C')) {
-        return [{ status: status.startsWith('R') ? 'Renomeado (' + status.slice(1) + '%)' : 'Copiado',
-          oldPath: first, path: second || first, impact: classifyFileImpact(second || first) }];
-      }
-      const action = status === 'A' ? 'Adicionado' : status === 'D' ? 'Removido' : 'Modificado';
-      return [{ status: action, oldPath: '', path: first, impact: classifyFileImpact(first) }];
-    });
+    return parseGitNameStatus(output).filter(change =>
+      !change.path.startsWith('docs/arquitetura/') && !(change.oldPath || '').startsWith('docs/arquitetura/')
+    );
   } catch {
     return [{ status: 'Indisponível', oldPath: '', path: 'Não foi possível comparar com ' + base,
       impact: 'Conferir histórico Git e permissões de checkout.' }];
@@ -336,16 +331,8 @@ async function main() {
   }
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    for (const match of source.matchAll(/RegistroPaginas\.registrar\s*\(/g)) {
-      const objectStart = source.indexOf('{', match.index + match[0].length);
-      const objectSource = extractBalanced(source, objectStart, '{', '}');
-      const props = parseTopLevelProperties(objectSource);
-      const constants = collectStringConstants(source);
-      const id = resolveStringExpression(props.find(prop => prop.name === 'id')?.value, constants);
-      const title = resolveStringExpression(props.find(prop => prop.name === 'titulo')?.value, constants);
-      if (id && !routes.some(route => route.id === id)) {
-        routes.push({ id, title: title || id, source: 'registro-dinâmico-estático' });
-      }
+    for (const route of extractDynamicRoutes(source, file)) {
+      if (!routes.some(existing => existing.id === route.id)) routes.push(route);
     }
   }
 
@@ -370,58 +357,32 @@ async function main() {
     .filter(file => /^pecas\/[^/]+\/[^/]+\.js$/.test(file))
     .map(file => {
       const source = content.get(file) || '';
-      const assignments = [...source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*/g)];
-      const assignment = assignments.find(match => source[match.index + match[0].length] === '{') || assignments[0] || null;
-      const exposed = assignment ? assignment[1] : 'exposição não identificada';
-      const objectStart = assignment && source[assignment.index + assignment[0].length] === '{'
-        ? assignment.index + assignment[0].length : -1;
-      const apiObject = objectStart >= 0 ? extractBalanced(source, objectStart, '{', '}') : '';
-      const apiMembers = parseTopLevelProperties(apiObject).map(prop => prop.name);
+      const api = parseComponentApi(source, file.split('/')[1]);
       const description = (source.split(/\r?\n/).slice(0, 8).find(line => /^\s*\*\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/i.test(line)) || '')
         .replace(/^\s*\*\s*/, '').trim();
-      return { name: file.split('/')[1], file, exposed, apiMembers, description };
+      return { ...api, file, apiMembers: api.members, description };
     });
 
   const emitted = new Map();
   const listened = new Map();
   const eventContracts = new Map();
+  const unresolvedEvents = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    const constants = collectStringConstants(source);
-
-    for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
-      const event = resolveStringExpression(match[1], constants);
-      if (!event) continue;
+    const communication = extractEventCommunication(source, file);
+    for (const event of communication.emitted) {
       if (!emitted.has(event)) emitted.set(event, []);
       emitted.get(event).push(file);
-
-      const callStart = source.indexOf('(', match.index);
-      const callSource = extractBalanced(source, callStart, '(', ')');
-      const detailMatch = callSource.match(/\bdetail\s*:\s*\{/);
-      let fields = [];
-      let detailState = 'sem payload detail detectado';
-      if (detailMatch) {
-        const objectStart = callSource.indexOf('{', detailMatch.index);
-        const detailObject = extractBalanced(callSource, objectStart, '{', '}');
-        fields = parseTopLevelProperties(detailObject).map(prop => ({
-          name: prop.name, type: inferExpressionType(prop.value)
-        }));
-        detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
-          : 'detail vazio ou não interpretado';
-      } else {
-        const detailRef = callSource.match(/\bdetail\s*:\s*([^,}\s]+)/);
-        if (detailRef) detailState = 'referência/expressão: ' + detailRef[1];
-      }
-      if (!eventContracts.has(event)) eventContracts.set(event, []);
-      eventContracts.get(event).push({ file, detailState, fields });
     }
-
-    for (const match of source.matchAll(/addEventListener\s*\(\s*([^,)]+)/g)) {
-      const event = resolveStringExpression(match[1], constants);
-      if (!event) continue;
+    for (const event of communication.listened) {
       if (!listened.has(event)) listened.set(event, []);
       listened.get(event).push(file);
     }
+    for (const contract of communication.contracts) {
+      if (!eventContracts.has(contract.event)) eventContracts.set(contract.event, []);
+      eventContracts.get(contract.event).push(contract);
+    }
+    unresolvedEvents.push(...communication.unresolved);
   }
   // O mapa de comunicação inclui somente eventos personalizados com emissor conhecido.
   // Nomes literais e constantes locais de string são aceitos; eventos nativos são descartados.
