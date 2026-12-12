@@ -256,34 +256,66 @@ async function main() {
     .filter(file => /^pecas\/[^/]+\/[^/]+\.js$/.test(file))
     .map(file => {
       const source = content.get(file) || '';
-      const exposed = (source.match(/window\.([A-Za-z_$][\w$]*)\s*=/) || [])[1] || 'exposição não identificada';
+      const assignment = source.match(/window\.([A-Za-z_$][\w$]*)\s*=\s*/);
+      const exposed = assignment ? assignment[1] : 'exposição não identificada';
+      const objectStart = assignment ? source.indexOf('{', assignment.index + assignment[0].length) : -1;
+      const apiObject = objectStart >= 0 ? extractBalanced(source, objectStart, '{', '}') : '';
+      const apiMembers = parseTopLevelProperties(apiObject).map(prop => prop.name);
       const description = (source.split(/\r?\n/).slice(0, 8).find(line => /^\s*\*\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/i.test(line)) || '')
         .replace(/^\s*\*\s*/, '').trim();
-      return { name: file.split('/')[1], file, exposed, description };
+      return { name: file.split('/')[1], file, exposed, apiMembers, description };
     });
 
   const emitted = new Map();
   const listened = new Map();
+  const eventContracts = new Map();
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    for (const match of source.matchAll(/new\s+CustomEvent\(\s*['"]([^'"]+)['"]/g)) {
-      const event = match[1];
+    const constants = collectStringConstants(source);
+
+    for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
+      const event = resolveStringExpression(match[1], constants);
+      if (!event) continue;
       if (!emitted.has(event)) emitted.set(event, []);
       emitted.get(event).push(file);
+
+      const callStart = source.indexOf('(', match.index);
+      const callSource = extractBalanced(source, callStart, '(', ')');
+      const detailMatch = callSource.match(/\bdetail\s*:\s*\{/);
+      let fields = [];
+      let detailState = 'sem payload detail detectado';
+      if (detailMatch) {
+        const objectStart = callSource.indexOf('{', detailMatch.index);
+        const detailObject = extractBalanced(callSource, objectStart, '{', '}');
+        fields = parseTopLevelProperties(detailObject).map(prop => ({
+          name: prop.name, type: inferExpressionType(prop.value)
+        }));
+        detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
+          : 'detail vazio ou não interpretado';
+      } else {
+        const detailRef = callSource.match(/\bdetail\s*:\s*([^,}\s]+)/);
+        if (detailRef) detailState = 'referência/expressão: ' + detailRef[1];
+      }
+      if (!eventContracts.has(event)) eventContracts.set(event, []);
+      eventContracts.get(event).push({ file, detailState, fields });
     }
-    for (const match of source.matchAll(/addEventListener\(\s*['"]([^'"]+)['"]/g)) {
-      const event = match[1];
+
+    for (const match of source.matchAll(/addEventListener\s*\(\s*([^,)]+)/g)) {
+      const event = resolveStringExpression(match[1], constants);
+      if (!event) continue;
       if (!listened.has(event)) listened.set(event, []);
       listened.get(event).push(file);
     }
   }
-  // O mapa de comunicação inclui somente eventos personalizados emitidos pelo app.
-  // Eventos nativos do navegador (click, keydown, hashchange, submit etc.) são excluídos.
+  // O mapa de comunicação inclui somente eventos personalizados com emissor conhecido.
+  // Nomes literais e constantes locais de string são aceitos; eventos nativos são descartados.
   for (const event of [...listened.keys()]) {
     if (!emitted.has(event)) listened.delete(event);
   }
   for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
   for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
+
+  const fileChanges = detectFileChanges();
 
   const dataSignals = { storage: [], network: [], database: [] };
   for (const [file, source] of content) {
