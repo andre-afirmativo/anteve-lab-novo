@@ -74,7 +74,11 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
+| Modificado | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
 | Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
+| Modificado | — | pecas/menu-lateral/menu-lateral.css | Componente compartilhado: verificar todas as páginas consumidoras. |
+| Modificado | — | pecas/menu-lateral/menu-lateral.js | Componente compartilhado: verificar todas as páginas consumidoras. |
+| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -103,4 +107,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 563e176cdc2137f918e9.
+Fingerprint do código: 35bc41e6ad66b312d3de.

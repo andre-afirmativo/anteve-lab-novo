@@ -23,6 +23,12 @@ Laboratório web isolado para prototipar e testar novas ideias do Antevê com da
 4. Para que a página apareça em Recursos, adicionar explicitamente o item correspondente à estrutura fixa em paginas/recursos/recursos.js.
 5. Não criar outro menu inferior, cabeçalho ou Shell.
 
+## Menu lateral — reprodução da V2
+
+O menu lateral compartilhado está sendo reproduzido a partir da estrutura da V2: Personalização (Aparência, Período do resumo e Notificações), Segurança (Privacidade, Bloqueio, Meus aparelhos e Cópias de segurança) e Suporte (Versão, Ajuda e Enviar sugestões). O cabeçalho de perfil e a opção Sair são ações independentes e usam identidade fictícia no LAB NOVO.
+
+O cabeçalho usa o avatar genérico e o nome fictício “Usuário Lab”; nenhum arquivo de foto, conta ou sessão é consultado. As opções permanecem sem navegação até que suas páginas sejam reproduzidas. Por enquanto, os cliques exibem o aviso provisório “em breve”. A opção condicional “Diferenças entre aparelhos” pode ser exibida no estado de demonstração com `window.ANTEVE_LAB.showDeviceDifferences = true`; ela não consulta sincronização real.
+
 ## Mapeamento arquitetural automático
 
 O arquivo scripts/architecture-map.mjs analisa os arquivos do repositório sem executar o aplicativo e gera a documentação em docs/arquitetura/.

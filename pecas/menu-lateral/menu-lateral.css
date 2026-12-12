@@ -1,239 +1,315 @@
 /* ==========================================================================
    PEÇA: MENU LATERAL
-   Peça independente. Mexeu aqui, atualiza o menu de TODAS as páginas.
-   Cores neutras por enquanto (paleta final aplicada na Base depois).
+   Estrutura visual alinhada ao menu da V2, mantendo os tokens do LAB NOVO.
+   O menu permanece independente das páginas e usa dados fictícios.
    ========================================================================== */
 
 .menu-fundo {
   position: fixed;
   inset: 0;
+  z-index: 40;
   background: rgba(15, 23, 42, 0.45);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
-  z-index: 40;
 }
 
 .menu-drawer {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: min(320px, 86vw);
-  background: var(--color-surface);
-  color: var(--color-text);
-  transform: translateX(-100%);
-  transition: transform 0.25s ease;
+  inset: 0 auto 0 0;
   z-index: 50;
   display: flex;
   flex-direction: column;
+  width: min(23rem, calc(100vw - 1rem));
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-surface);
   box-shadow: var(--shadow-md);
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
 }
 
-.menu-raiz--aberto .menu-drawer { transform: translateX(0); }
-.menu-raiz--aberto .menu-fundo { opacity: 1; pointer-events: auto; }
+.menu-raiz--aberto .menu-drawer {
+  transform: translateX(0);
+}
 
-/* Cabeçalho do perfil */
+.menu-raiz--aberto .menu-fundo {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Cabeçalho: avatar, saudação e acesso separado ao perfil. */
 .menu__perfil {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-4) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
 
-.menu__avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-muted);
-  color: var(--color-text);
-  font-weight: 700;
-  font-size: var(--font-size-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .menu__perfil-info {
+  display: flex;
   flex: 1;
   min-width: 0;
-  border: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 2px 0;
+  border: 0;
   background: transparent;
   color: inherit;
-  text-align: left;
   font: inherit;
+  text-align: left;
   cursor: pointer;
-  padding: 2px 0;
+}
+
+.menu__avatar {
+  display: flex;
+  flex: 0 0 50px;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.menu__avatar svg {
+  width: 25px;
+  height: 25px;
+}
+
+.menu__perfil-texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
 }
 
 .menu__saudacao {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  display: block;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menu__nome {
-  font-size: var(--font-size-base);
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
+.menu__dia,
 .menu__data {
-  font-size: var(--font-size-xs);
+  overflow: hidden;
   color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu__perfil-seta {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.menu__perfil-seta svg {
+  width: 18px;
+  height: 18px;
 }
 
 .menu__fechar {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 36px;
-  border: none;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-full);
   background: transparent;
   color: inherit;
-  font-size: 18px;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
   cursor: pointer;
-  flex-shrink: 0;
 }
 
-.menu__fechar:hover { background: var(--color-surface-muted); }
+.menu__fechar:hover,
+.menu__perfil-info:hover {
+  background: var(--color-surface-muted);
+}
 
-/* Corpo rolável */
+/* Grupos do menu. A rolagem fica somente no corpo, sem mover o rodapé. */
 .menu__corpo {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: var(--space-3) var(--space-4);
+  overscroll-behavior: contain;
 }
 
 .menu__grupo {
-  margin-bottom: var(--space-4);
+  min-width: 0;
+  margin: 0 0 var(--space-3);
 }
 
 .menu__grupo-titulo {
+  margin: var(--space-2) 0 var(--space-1);
+  padding: 0;
+  color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: var(--space-2);
-  padding: 0 var(--space-2);
+  letter-spacing: 0;
 }
 
 .menu__item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: var(--space-3);
   width: 100%;
-  border: none;
+  min-height: 48px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 48%, transparent);
+  border-radius: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 500;
-  padding: 11px var(--space-2);
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  cursor: pointer;
   text-align: left;
+  cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
-.menu__item:hover { background: var(--color-surface-muted); }
+.menu__item:hover {
+  background: var(--color-surface-muted);
+}
 
 .menu__item-icone {
-  width: 20px;
-  height: 20px;
-  color: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
-.menu__item-icone svg { width: 20px; height: 20px; }
+.menu__item-icone svg {
+  width: 20px;
+  height: 20px;
+}
 
-.menu__item-texto { flex: 1; }
-
-.menu__item-badge {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  background: var(--color-surface-muted);
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
+.menu__item-texto {
+  min-width: 0;
 }
 
 .menu__item-seta {
-  width: 16px;
-  height: 16px;
+  justify-self: end;
+  width: 17px;
+  height: 17px;
   color: var(--color-text-muted);
 }
 
-/* Rodapé: Sair */
+/* Sair é a segunda ação independente da área do usuário. */
 .menu__rodape {
-  border-top: 1px solid var(--color-border);
+  flex: 0 0 auto;
   padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .menu__sair {
-  width: 100%;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  text-align: left;
-}
-
-.menu__sair:hover { background: var(--color-surface-muted); }
-.menu__sair-titulo { font-size: var(--font-size-sm); font-weight: 600; }
-.menu__sair-email { font-size: var(--font-size-xs); color: var(--color-text-muted); }
-
-/* Sub-tela: Sobre e versão */
-.menu__sobre {
-  display: none;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  flex: 1;
-}
-
-.menu__sobre--aberto { display: flex; }
-
-.menu__voltar {
-  border: none;
+  width: 100%;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  color: inherit;
+  color: var(--color-text);
   font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu__sair:hover {
+  background: var(--color-surface-muted);
+}
+
+.menu__sair .menu__item-icone {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.menu__sair-textos {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.menu__sair-titulo {
   font-size: var(--font-size-sm);
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
-  padding: var(--space-1) 0;
 }
 
-.menu__sobre-card {
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
+.menu__sair-email {
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
-.menu__sobre-linha {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
+.menu__perfil-info:focus-visible,
+.menu__fechar:focus-visible,
+.menu__item:focus-visible,
+.menu__sair:focus-visible {
+  outline: 2px solid var(--color-action, currentColor);
+  outline-offset: 2px;
 }
 
-.menu__sobre-linha span:first-child { color: var(--color-text-muted); }
-.menu__sobre-linha span:last-child { font-weight: 600; }
+@media (max-height: 620px) {
+  .menu__perfil {
+    padding-block: var(--space-2);
+  }
+
+  .menu__avatar {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .menu__corpo {
+    padding-block: var(--space-2);
+  }
+
+  .menu__grupo {
+    margin-bottom: var(--space-2);
+  }
+
+  .menu__item {
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-fundo {
+    transition: none;
+  }
+}
