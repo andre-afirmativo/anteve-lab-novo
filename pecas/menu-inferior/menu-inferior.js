@@ -1,7 +1,7 @@
 /* ==========================================================================
-   PEÇA: MENU INFERIOR
-   Meu Mês • Perspectiva • (+) • Dashboard • Recursos
-   O botão + abre a peça "Folha de lançamentos".
+   PEÇA GLOBAL: MENU INFERIOR
+   Ordem fixa: Meu Mês • Perspectiva • (+) • Dashboard • Recursos.
+   O botão + abre a Folha de Lançamentos; os demais itens navegam no Shell.
    ========================================================================== */
 
 (function () {
@@ -16,46 +16,63 @@
   const ITENS = [
     { id: 'meu-mes', label: 'Meu Mês', icone: IC.mes },
     { id: 'perspectiva', label: 'Perspectiva', icone: IC.perspectiva },
-    null, // espaço do botão +
+    null,
     { id: 'dashboard', label: 'Dashboard', icone: IC.dashboard },
     { id: 'recursos', label: 'Recursos', icone: IC.recursos }
   ];
 
   let raiz;
 
+  function ativar(id) {
+    if (!raiz) return;
+    raiz.querySelectorAll('.mi__item').forEach(botao => {
+      botao.classList.toggle('mi__item--ativo', Boolean(id) && botao.dataset.mi === id);
+      if (botao.dataset.mi === id) botao.setAttribute('aria-current', 'page');
+      else botao.removeAttribute('aria-current');
+    });
+  }
+
   function iniciar(ativo) {
-    if (raiz) return;
-    ativo = ativo || 'meu-mes';
+    if (raiz) {
+      if (ativo !== undefined) ativar(ativo);
+      return;
+    }
+
     raiz = document.createElement('nav');
     raiz.className = 'mi';
     raiz.setAttribute('aria-label', 'Menu inferior');
     raiz.innerHTML = `
       <div class="mi__barra"></div>
       <div class="mi__itens">
-        ${ITENS.map(it => it ? `
-          <button type="button" class="mi__item${it.id === ativo ? ' mi__item--ativo' : ''}" data-mi="${it.id}">
-            ${it.icone}<span>${it.label}</span>
-          </button>` : '<span></span>').join('')}
+        ${ITENS.map(item => item ? `
+          <button type="button" class="mi__item" data-mi="${item.id}" aria-label="${item.label}">
+            ${item.icone}<span>${item.label}</span>
+          </button>` : '<span aria-hidden="true"></span>').join('')}
         <button type="button" class="mi__mais" data-mi="mais" aria-label="Novo lançamento" aria-expanded="false">${IC.mais}</button>
       </div>`;
     document.body.appendChild(raiz);
     document.body.classList.add('tem-menu-inferior');
+    ativar(ativo || null);
 
-    raiz.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-mi]');
-      if (!b) return;
-      if (b.dataset.mi === 'mais') {
+    raiz.addEventListener('click', evento => {
+      const botao = evento.target.closest('[data-mi]');
+      if (!botao) return;
+
+      if (botao.dataset.mi === 'mais') {
         window.FolhaLancamentos && window.FolhaLancamentos.alternar();
         return;
       }
-      raiz.querySelectorAll('.mi__item').forEach(x => x.classList.toggle('mi__item--ativo', x === b));
-      document.dispatchEvent(new CustomEvent('menu-inferior-selecionado', { detail: { id: b.dataset.mi } }));
+
+      if (window.Navegacao) {
+        window.Navegacao.navegar(botao.dataset.mi);
+      }
     });
 
-    document.addEventListener('folha-lancamentos', (e) => {
-      raiz.querySelector('.mi__mais').setAttribute('aria-expanded', e.detail.aberta);
+    document.addEventListener('folha-lancamentos', evento => {
+      const botaoMais = raiz && raiz.querySelector('.mi__mais');
+      if (botaoMais) botaoMais.setAttribute('aria-expanded', String(Boolean(evento.detail.aberta)));
     });
   }
 
-  window.MenuInferior = { iniciar };
+  window.MenuInferior = { iniciar, ativar };
 })();

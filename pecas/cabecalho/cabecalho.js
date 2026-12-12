@@ -1,7 +1,7 @@
 /* ==========================================================================
-   PEÇA: CABEÇALHO
-   Menu • Mês (setas + seletor) • Antevê Inteligente • Alerta Financeiro
-   Dados fictícios — sem conexão com banco de dados.
+   PEÇA GLOBAL: CABEÇALHO
+   Menu • Período • Antevê Inteligente • Alertas.
+   É montado uma única vez pelo Shell e permanece durante a navegação.
    ========================================================================== */
 
 (function () {
@@ -19,13 +19,13 @@
 
   const estado = {
     data: new Date(),
-    modo: 'mes', // 'dia' | 'mes' | 'ano'
-    alertas: 5 // fictício
+    modo: 'mes'
   };
 
   let raiz, calendario;
 
   function toast(msg) {
+    if (!raiz) return;
     const el = raiz.querySelector('.cab__toast');
     el.textContent = msg;
     el.classList.add('cab__toast--visivel');
@@ -40,54 +40,53 @@
   }
 
   function atualizarMes() {
-    const d = estado.data;
+    if (!raiz) return;
+    const data = estado.data;
     const nome = raiz.querySelector('.cab__mes-nome');
     nome.classList.toggle('cab__mes-nome--dia', estado.modo === 'dia');
+
     if (estado.modo === 'dia') {
-      nome.textContent = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+      nome.textContent = `${data.getDate()} de ${MESES[data.getMonth()].toLowerCase()} de ${data.getFullYear()}`;
     } else if (estado.modo === 'mes') {
-      nome.textContent = MESES[d.getMonth()];
+      nome.textContent = MESES[data.getMonth()];
     } else {
-      nome.textContent = d.getFullYear();
+      nome.textContent = data.getFullYear();
     }
     avisarMudanca();
   }
 
   function mudarMes(delta) {
-    const d = estado.data;
-    if (estado.modo === 'dia') estado.data = new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
-    else if (estado.modo === 'mes') estado.data = new Date(d.getFullYear(), d.getMonth() + delta, 1);
-    else estado.data = new Date(d.getFullYear() + delta, 0, 1);
+    const data = estado.data;
+    if (estado.modo === 'dia') estado.data = new Date(data.getFullYear(), data.getMonth(), data.getDate() + delta);
+    else if (estado.modo === 'mes') estado.data = new Date(data.getFullYear(), data.getMonth() + delta, 1);
+    else estado.data = new Date(data.getFullYear() + delta, 0, 1);
     atualizarMes();
   }
 
   function alternarSeletor(abrir) {
-    const btn = raiz.querySelector('.cab__mes-btn');
+    const botao = raiz.querySelector('.cab__mes-btn');
     const painel = raiz.querySelector('.cab__seletor');
-    const aberto = abrir ?? btn.getAttribute('aria-expanded') !== 'true';
-    btn.setAttribute('aria-expanded', aberto);
+    const aberto = abrir ?? botao.getAttribute('aria-expanded') !== 'true';
+    botao.setAttribute('aria-expanded', String(aberto));
     painel.classList.toggle('cab__seletor--aberto', aberto);
     if (aberto) calendario.abrir(estado.data, estado.modo);
   }
-  window.renderCabecalho = function (paginaAtiva) {
+
+  window.renderCabecalho = function () {
     const montagem = document.getElementById('app-header');
-    if (!montagem) return;
-    const setores = (window.ANTEVE_LAB && window.ANTEVE_LAB.sectors) || [];
+    if (!montagem || montagem.querySelector('.cab')) return;
 
     montagem.innerHTML = `
       <header class="cab">
         <div class="cab__inner">
           <button class="cab__icon-btn" data-acao="menu" aria-label="Abrir menu">${ICONES.menu}</button>
-
           <div class="cab__mes">
             <button class="cab__icon-btn" data-acao="anterior" aria-label="Período anterior">${ICONES.esq}</button>
             <button class="cab__mes-btn" data-acao="seletor" aria-expanded="false" aria-label="Abrir calendário">
-              <span class="cab__mes-nome"></span>
-              ${ICONES.baixo}
+              <span class="cab__mes-nome"></span>${ICONES.baixo}
             </button>
             <button class="cab__icon-btn" data-acao="proximo" aria-label="Próximo período">${ICONES.dir}</button>
           </div>
-
           <div class="cab__acoes">
             <button class="cab__icon-btn cab__icon-btn--ia" data-acao="ia" aria-label="Antevê Inteligente" title="Antevê Inteligente">${ICONES.ia}</button>
             <button class="cab__icon-btn" data-acao="alertas" aria-label="Alerta Financeiro" title="Alerta Financeiro">
@@ -96,28 +95,29 @@
             </button>
           </div>
         </div>
-
         <div class="cab__seletor"></div>
         <div class="cab__toast" role="status"></div>
-      </header>
-    `;
+      </header>`;
 
     raiz = montagem.querySelector('.cab');
 
     calendario = window.Calendario.criar(raiz.querySelector('.cab__seletor'), {
       valor: estado.data,
       modo: estado.modo,
-      onModo: (modo) => { estado.modo = modo; atualizarMes(); },
+      onModo: modo => { estado.modo = modo; atualizarMes(); },
       onSelecionar: (data, modo) => {
-        estado.data = data; estado.modo = modo;
-        atualizarMes(); alternarSeletor(false);
+        estado.data = data;
+        estado.modo = modo;
+        atualizarMes();
+        alternarSeletor(false);
       },
       onFechar: () => alternarSeletor(false)
     });
 
-    raiz.addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-acao]');
+    raiz.addEventListener('click', evento => {
+      const alvo = evento.target.closest('[data-acao]');
       if (!alvo) return;
+
       switch (alvo.dataset.acao) {
         case 'menu': window.MenuLateral && window.MenuLateral.abrir(); break;
         case 'anterior': mudarMes(-1); break;
@@ -128,21 +128,23 @@
       }
     });
 
-    document.addEventListener('menu-item-selecionado', (e) => {
-      toast(`${e.detail.id.charAt(0).toUpperCase() + e.detail.id.slice(1)} — em breve`);
+    document.addEventListener('menu-item-selecionado', evento => {
+      const id = evento.detail.id;
+      toast(`${id.charAt(0).toUpperCase() + id.slice(1)} — em breve`);
     });
 
-    const NOMES = { entrada: 'Entrada', saida: 'Saída', diarios: 'Diários', cartao: 'Cartão', economia: 'Economia', ia: 'Antevê Inteligente' };
-    document.addEventListener('lancamento-escolhido', (e) => {
-      if (e.detail.tipo === 'ia') return window.AnteveInteligente && window.AnteveInteligente.abrir();
-      toast(`${NOMES[e.detail.tipo] || e.detail.tipo} — em breve`);
-    });
-    document.addEventListener('menu-inferior-selecionado', (e) => {
-      toast(`${e.detail.id} — em breve`);
+    document.addEventListener('lancamento-escolhido', evento => {
+      const tipo = evento.detail.tipo;
+      if (tipo === 'ia') {
+        window.AnteveInteligente && window.AnteveInteligente.abrir();
+        return;
+      }
+      if (window.Navegacao && window.Navegacao.navegar(tipo)) return;
+      toast(`${tipo} — em breve`);
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') alternarSeletor(false);
+    document.addEventListener('keydown', evento => {
+      if (evento.key === 'Escape') alternarSeletor(false);
     });
 
     atualizarMes();

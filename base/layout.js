@@ -1,42 +1,52 @@
 /* ==========================================================================
-   MOLDE BASE DO APP (CABEÇALHO, NAVEGAÇÃO DE SETORES E RODAPÉ)
-   Adicionou um setor novo aqui? Ele aparece automaticamente no menu de
-   TODAS as páginas.
+   SHELL GLOBAL ÚNICO — ANTEVÊ LAB NOVO
+   Inicializa uma única vez os componentes compartilhados e a navegação.
+   As páginas vivem em módulos independentes dentro de /paginas.
    ========================================================================== */
 
-window.ANTEVE_LAB = {
-  appName: 'Antevê Lab',
-  version: 'v0.7',
-  previousVersion: 'v0.6',
-  updatedAt: '11/12/2026',
-  sectors: [
-    { id: 'index', label: 'Meu Mês', href: 'index.html', status: 'Em construção' } // index.html = Meu Mês (tela principal)
-    // Novos setores serão adicionados aqui conforme formos criando!
-  ]
-};
+(function () {
+  window.ANTEVE_LAB = {
+    appName: 'Antevê Lab',
+    version: 'v0.8',
+    previousVersion: 'v0.7',
+    updatedAt: '11/12/2026',
+    sectors: [
+      { id: 'meu-mes', label: 'Meu Mês', href: '#/meu-mes' },
+      { id: 'perspectiva', label: 'Perspectiva', href: '#/perspectiva' },
+      { id: 'dashboard', label: 'Dashboard', href: '#/dashboard' },
+      { id: 'recursos', label: 'Recursos', href: '#/recursos' }
+    ]
+  };
 
-function renderAppShell(activeId) {
-  const { appName } = window.ANTEVE_LAB;
+  let iniciado = false;
 
-  // Peças separadas: pecas/menu-lateral/, pecas/menu-inferior/ e pecas/cabecalho/
-  if (window.MenuLateral && typeof window.MenuLateral.iniciar === 'function') {
-    window.MenuLateral.iniciar();
-  }
-  if (window.MenuInferior && typeof window.MenuInferior.iniciar === 'function') {
-    window.MenuInferior.iniciar();
-  }
-  if (window.AlertasFinanceiros) window.AlertasFinanceiros.iniciar();
-  if (window.AnteveInteligente) window.AnteveInteligente.iniciar();
-  if (typeof window.renderCabecalho === 'function') {
-    window.renderCabecalho(activeId);
-  }
+  function renderAppShell() {
+    if (iniciado) return;
 
-  const footerMount = document.getElementById('app-footer');
-  if (footerMount) {
-    footerMount.innerHTML = `
+    const montagemCabecalho = document.getElementById('app-header');
+    const montagemPagina = document.getElementById('app-page');
+    const montagemRodape = document.getElementById('app-footer');
+
+    if (!montagemCabecalho || !montagemPagina || !montagemRodape) {
+      throw new Error('Estrutura do Shell incompleta: confira app-header, app-page e app-footer.');
+    }
+
+    // Componentes globais: uma única instância durante toda a navegação.
+    if (window.MenuLateral) window.MenuLateral.iniciar();
+    if (window.MenuInferior) window.MenuInferior.iniciar();
+    if (window.AlertasFinanceiros) window.AlertasFinanceiros.iniciar();
+    if (window.AnteveInteligente) window.AnteveInteligente.iniciar();
+    if (typeof window.renderCabecalho === 'function') window.renderCabecalho();
+
+    montagemRodape.innerHTML = `
       <footer class="app-footer">
-        ${appName} — Ambiente isolado com dados fictícios (sem conexão com banco de dados).
+        ${window.ANTEVE_LAB.appName} — Ambiente isolado com dados fictícios (sem conexão com banco de dados).
       </footer>
     `;
+
+    iniciado = true;
+    if (window.Navegacao) window.Navegacao.iniciar();
   }
-}
+
+  window.renderAppShell = renderAppShell;
+})();
