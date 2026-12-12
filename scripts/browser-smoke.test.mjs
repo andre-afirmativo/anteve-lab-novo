@@ -208,6 +208,23 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
     });
 
     await aguardarRota(page, 'recursos');
+
+    const recursosFixos = await page.locator('.recursos__secao').evaluateAll(secoes =>
+      secoes.map(secao => ({
+        titulo: secao.querySelector('.recursos__titulo-secao')?.textContent.trim(),
+        links: [...secao.querySelectorAll('a.pagina__recurso-link')].map(link => ({
+          href: link.getAttribute('href'),
+          titulo: link.textContent.trim()
+        }))
+      }))
+    );
+    const financeiro = recursosFixos.find(secao => secao.titulo === 'Financeiro');
+    assert.deepEqual(financeiro?.links.map(link => link.href), [
+      '#/entrada', '#/saida', '#/diarios', '#/cartao', '#/economia'
+    ], 'Os cinco módulos fixos devem aparecer em Financeiro com suas rotas reais.');
+    assert.equal(await page.locator('.recursos__secao a.pagina__recurso-link').count(), 5,
+      'Somente os módulos fixos existentes devem aparecer antes dos registros dinâmicos.');
+
     const linkRecurso = page.locator('a.pagina__recurso-link[href="#/recursos/browser-smoke"]');
     await linkRecurso.waitFor({ state: 'visible' });
     await linkRecurso.click();
