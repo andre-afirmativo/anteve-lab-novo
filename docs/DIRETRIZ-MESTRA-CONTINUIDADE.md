@@ -231,13 +231,13 @@ Se o workflow estiver pendente, falhar ou não puder ser localizado, informar qu
 
 ### 2026-12-12 — Consolidação da diretriz mestra e do histórico vivo
 
-- **Estado:** atualização documental integrada somente após confirmação do merge.
+- **Estado:** integrado; PR #13 confirmada como merged.
 - **Resumo:** consolidação das informações de continuidade, histórico da fundação, estado real conhecido, ordem de leitura, direção visual, modularidade, rastreabilidade, protocolo de autorização e atualização obrigatória deste próprio arquivo.
 - **Módulo(s):** documentação e governança do projeto; nenhum módulo funcional alterado.
 - **Arquivos/documentos:** `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
-- **PR:** a preencher após criação e integração desta atualização.
-- **Commit integrado:** a preencher após integração na `main`.
-- **Testes:** não aplicável à alteração exclusivamente documental; confirmar integridade do arquivo e estado da PR.
+- **PR:** [#13 — consolidação da diretriz mestra viva](https://github.com/andre-afirmativo/anteve-lab-novo/pull/13).
+- **Commit integrado:** `4139557e392851a8b0adeb7bae63975b9fa6e549` (squash merge da PR #13).
+- **Testes:** alteração exclusivamente documental; conteúdo conferido na branch e PR #13 confirmada como integrada.
 - **Publicação:** não solicitada; nenhuma publicação Web acionada.
 - **Pendências e riscos:** a publicação do commit mais recente precisa ser verificada separadamente quando solicitada.
 - **Próxima retomada:** conferir a `main` e iniciar a próxima funcionalidade real conforme prioridade do usuário.
