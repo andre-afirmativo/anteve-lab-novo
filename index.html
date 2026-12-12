@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#222427" />
   <title>Antevê Lab — Meu Mês</title>
-
-  <!-- Estilos globais e componentes compartilhados -->
   <link rel="stylesheet" href="base/theme.css?v=16" />
   <link rel="stylesheet" href="base/components.css?v=16" />
+  <link rel="stylesheet" href="pecas/ui/ui.css?v=16" />
   <link rel="stylesheet" href="base/pagina.css?v=16" />
   <link rel="stylesheet" href="base/tela-cheia.css?v=16" />
   <link rel="stylesheet" href="pecas/anteve-inteligente/anteve-inteligente.css?v=16" />
@@ -20,14 +19,12 @@
   <link rel="stylesheet" href="pecas/cabecalho/cabecalho.css?v=16" />
 </head>
 <body>
-  <!-- Shell persistente: estes pontos de montagem não são recriados ao navegar. -->
   <div id="app-header"></div>
   <main id="app-page" class="app-main" tabindex="-1" aria-live="polite" aria-busy="false"></main>
   <div id="app-footer"></div>
-
-  <!-- Componentes globais: carregados uma vez para toda a aplicação. -->
   <script src="base/preferencias-aparencia.js?v=16"></script>
   <script src="base/layout.js?v=16"></script>
+  <script src="pecas/ui/ui.js?v=16"></script>
   <script src="base/tela-cheia.js?v=16"></script>
   <script src="pecas/anteve-inteligente/anteve-inteligente.js?v=16"></script>
   <script src="pecas/alertas/alertas.js?v=16"></script>
@@ -36,12 +33,8 @@
   <script src="pecas/menu-inferior/menu-inferior.js?v=16"></script>
   <script src="pecas/folha-lancamentos/folha-lancamentos.js?v=16"></script>
   <script src="pecas/cabecalho/cabecalho.js?v=16"></script>
-
-  <!-- Registro de páginas e roteador são inicializados depois dos componentes. -->
   <script src="base/registro-paginas.js?v=16"></script>
   <script src="base/navegacao.js?v=16"></script>
-  <script>
-    renderAppShell();
-  </script>
+  <script>renderAppShell();</script>
 </body>
 </html>
