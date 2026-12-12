@@ -659,8 +659,8 @@ async function main() {
       imports.push({ file, target, resolved: result.resolved, local: result.local, path: result.path || '' });
       if (result.local && !result.resolved) missingImports.push({ file, target });
     }
-    if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{arquivo\}\/\$\{arquivo\}\.js/.test(source)) {
-      dynamicImports.push({ file, target: 'paginas/<arquivo>/<arquivo>.js', type: 'módulo de página dinâmico por registro' });
+    if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{base\}\.js/.test(source)) {
+      dynamicImports.push({ file, target: 'paginas/<slug>/<slug>.js ou paginas/recursos/<slug>.js', type: 'módulo de página dinâmico por registro' });
     }
     dynamicResources.push(...extractDynamicUrlTemplates(source, file));
   }
