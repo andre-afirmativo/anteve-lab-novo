@@ -802,7 +802,11 @@ async function main() {
     '',
     '## Recursos',
     '',
-    'Recursos é o ponto de entrada destinado às páginas futuras. O registro permite adicionar novos módulos com IDs iniciados por recursos/. A tela consulta o registro e atualiza sua lista quando ocorre registro-paginas-atualizado.',
+    table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
+      [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
+    ))),
+    '',
+    'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.',
     '',
     '## Ciclo de navegação',
     '',
@@ -820,8 +824,10 @@ async function main() {
     '',
     table(['Página', 'Módulo', 'Estado pelo conteúdo encontrado'], [...pages.entries()].map(([slug, page]) => {
       const source = page.js ? (content.get(page.js) || '') : '';
-      const state = /em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
-        ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado');
+      const state = slug === 'recursos'
+        ? (resourceStructurePass ? 'Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados' : 'Estrutura de Recursos inválida')
+        : (/em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
+          ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado'));
       return [slug, page.js || 'ausente', state];
     })),
     '',
@@ -1018,6 +1024,7 @@ async function main() {
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Estrutura fixa de Recursos (4 grupos e 15 itens)', resourceStructurePass ? 'Aprovado' : 'Falhou'],
       ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
       ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
       ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
