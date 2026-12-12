@@ -20,7 +20,7 @@
 | menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | pecas/cabecalho/cabecalho.js | Emissão e consumo detectados |
 | pagina-carregada | base/navegacao.js | Não detectado | Sem consumidor detectado |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | Não detectado | Sem consumidor detectado |
-| registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js | Emissão e consumo detectados |
+| registro-paginas-atualizado | base/registro-paginas.js | Não detectado | Sem consumidor detectado |
 
 ## Contratos de dados dos eventos personalizados
 
@@ -50,4 +50,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 84d015e60ad3fd9f87b9.
+Fingerprint do código: 046816aa13b1dd3608ee.

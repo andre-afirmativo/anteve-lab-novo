@@ -11,7 +11,7 @@
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
 | meu-mes | paginas/meu-mes/meu-mes.js | Módulo encontrado; validar no navegador |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
-| recursos | paginas/recursos/recursos.js | Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados |
+| recursos | paginas/recursos/recursos.js | Página intencionalmente vazia; somente título e rota |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
 
 ## Peças compartilhadas detectadas
@@ -32,9 +32,9 @@
 - Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.
 - Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.
 - Alertas e ANTEVÊ Inteligente utilizam TelaCheia.
-- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.
+- Recursos mantém apenas a página, o título e a rota; não há conteúdo interno.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 84d015e60ad3fd9f87b9.
+Fingerprint do código: 046816aa13b1dd3608ee.

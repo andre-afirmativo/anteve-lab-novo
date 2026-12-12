@@ -676,15 +676,20 @@ async function main() {
   const independentComponents = discoverIndependentComponents(
     files.map(rel), imports, content
   );
-  const resourceSections = extractResourceSections(content.get('paginas/recursos/recursos.js') || '');
+  const resourcesSource = content.get('paginas/recursos/recursos.js') || '';
+  const resourceSections = extractResourceSections(resourcesSource);
   const resourceItemCount = resourceSections.reduce((total, section) => total + section.items.length, 0);
   const resourceIds = resourceSections.flatMap(section => section.items.map(item => item.id));
   const resourceTitles = resourceSections.map(section => section.title);
   const expectedResourceSections = ['Financeiro', 'Ferramentas', 'Consultas', 'Organização'];
-  const resourceStructurePass = resourceSections.length === 4 && resourceItemCount === 15 &&
+  const resourcesPageIntentionallyEmpty = resourceSections.length === 0 &&
+    /A página Recursos permanece intencionalmente sem conteúdo interno\./.test(resourcesSource);
+  const resourceStructurePass = resourcesPageIntentionallyEmpty || (
+    resourceSections.length === 4 && resourceItemCount === 15 &&
     JSON.stringify(resourceTitles) === JSON.stringify(expectedResourceSections) &&
     resourceSections.every(section => section.title && section.items.every(item => item.id && item.title)) &&
-    new Set(resourceIds).size === resourceIds.length;
+    new Set(resourceIds).size === resourceIds.length
+  );
 
   const errors = [];
   const warnings = [];
@@ -692,7 +697,7 @@ async function main() {
   const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
   const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const routeIds = new Set(routes.map(route => route.id));
-  if (!resourceStructurePass) errors.push('Estrutura fixa de Recursos inválida: esperado 4 grupos e 15 itens estáticos, com títulos e IDs únicos.');
+  if (!resourceStructurePass) errors.push('Estrutura de Recursos inválida: esperado página intencionalmente vazia ou a estrutura aprovada de quatro grupos e quinze itens.');
 
   if (!index) errors.push('index.html não encontrado.');
   errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
@@ -802,11 +807,15 @@ async function main() {
     '',
     '## Recursos',
     '',
-    table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
-      [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
-    ))),
-    '',
-    'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.',
+    resourcesPageIntentionallyEmpty
+      ? 'A página Recursos está intencionalmente sem conteúdo interno; apenas o título e a rota permanecem.'
+      : [
+        table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
+          [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
+        ))),
+        '',
+        'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.'
+      ].join('\\n'),
     '',
     '## Ciclo de navegação',
     '',
@@ -825,7 +834,7 @@ async function main() {
     table(['Página', 'Módulo', 'Estado pelo conteúdo encontrado'], [...pages.entries()].map(([slug, page]) => {
       const source = page.js ? (content.get(page.js) || '') : '';
       const state = slug === 'recursos'
-        ? (resourceStructurePass ? 'Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados' : 'Estrutura de Recursos inválida')
+        ? (resourcesPageIntentionallyEmpty ? 'Página intencionalmente vazia; somente título e rota' : resourceStructurePass ? 'Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados' : 'Estrutura de Recursos inválida')
         : (/em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
           ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado'));
       return [slug, page.js || 'ausente', state];
@@ -841,7 +850,7 @@ async function main() {
     '- Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.',
     '- Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.',
     '- Alertas e ANTEVÊ Inteligente utilizam TelaCheia.',
-    '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
+    resourcesPageIntentionallyEmpty ? '- Recursos mantém apenas a página, o título e a rota; não há conteúdo interno.' : '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
     footer
   ].join('\n');
 
@@ -1024,7 +1033,7 @@ async function main() {
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
-      ['Estrutura fixa de Recursos (4 grupos e 15 itens)', resourceStructurePass ? 'Aprovado' : 'Falhou'],
+      ['Recursos vazio ou estrutura fixa válida', resourceStructurePass ? 'Aprovado' : 'Falhou'],
       ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
       ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
       ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],

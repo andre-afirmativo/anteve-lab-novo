@@ -1,8 +1,8 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Fingerprint do código: 84d015e60ad3fd9f87b9
+- Fingerprint do código: 046816aa13b1dd3608ee
 - Arquivos analisados: 48
-- Mudanças de arquivos detectadas: 1
+- Mudanças de arquivos detectadas: 6
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
@@ -22,7 +22,7 @@
 | Correspondência entre páginas e rotas dinâmicas | Aprovado |
 | Ordem exata do menu inferior | Aprovado |
 | Opções e rotas do botão + | Aprovado |
-| Estrutura fixa de Recursos (4 grupos e 15 itens) | Aprovado |
+| Recursos vazio ou estrutura fixa válida | Aprovado |
 | Referências locais HTML/CSS/JavaScript | Aprovado |
 | Importações relativas | Aprovado |
 | Sintaxe JavaScript (inclui scripts de automação e testes) | Aprovado |
@@ -41,4 +41,4 @@ A automação não substitui testes visuais, de responsividade, acessibilidade o
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 84d015e60ad3fd9f87b9.
+Fingerprint do código: 046816aa13b1dd3608ee.
