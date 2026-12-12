@@ -13,7 +13,7 @@
 
 Este documento organiza as telas, rotas, módulos e fluxos encontrados na V2 para orientar a reprodução no ANTEVÊ LAB NOVO. Ele registra a referência e a arquitetura desejada; não copia código, regras financeiras, credenciais, sessões ou integrações do repositório de origem.
 
-Esta etapa é **somente mapeamento documental**. Nenhuma tela, rota, regra de negócio ou componente funcional foi modificado. O repositório V2 foi consultado em modo de leitura.
+Este documento permanece como inventário de referência da V2. A reconstrução funcional está sendo executada em branch dedicada do repositório de destino, com módulos próprios e estados demonstrativos. O repositório V2 continua sendo consultado somente em modo de leitura.
 
 A regra de navegação definida para o LAB NOVO é:
 
