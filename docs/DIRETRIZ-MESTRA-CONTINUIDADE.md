@@ -1,4 +1,4 @@
-# DIRETRIZ MESTRA DE CONTINUIDADE — ANTEVÊ LAB NOVO
+# DIRETRIZ MESTRA DE EXECUÇÃO, CONTINUIDADE E ENTREGA — ANTEVÊ LAB NOVO
 
 **Documento:** referência única de continuidade operacional e histórico vivo do projeto.  
 **Projeto:** ANTEVÊ LAB NOVO.  
@@ -377,3 +377,98 @@ A resposta final de uma entrega deve informar, conforme aplicável: PR, commit i
 - **Publicação:** não aplicável a esta alteração exclusivamente documental.
 - **Pendências e riscos:** integrar a atualização na `main` após checks; confirmar o texto integrado.
 - **Próxima retomada:** aplicar publicação Web obrigatória a toda próxima modificação do aplicativo e entregar o link permanente verificado.
+
+
+## 13. Critérios operacionais completos de implementação
+
+Toda implementação deve respeitar o escopo autorizado e os critérios definidos pelo usuário. Antes de codificar, registrar o comportamento esperado e os critérios objetivos de aceite. A investigação deve identificar a implementação real, regras de negócio, dependências, consumidores, riscos, testes existentes e possíveis efeitos colaterais.
+
+A implementação deve preservar funcionalidades não relacionadas, contemplar estados de carregamento, vazio, erro e sucesso quando aplicáveis, manter responsividade, acessibilidade e navegação coerentes, e evitar funcionalidades fictícias ou simulações apresentadas como capacidades reais.
+
+## 14. Validação e correção obrigatórias
+
+Conforme a natureza da alteração, executar testes unitários, de integração, funcionais, de navegador, navegação, responsividade, acessibilidade, mapeador, dependências e console. Testar também os fluxos existentes que possam ter sido afetados.
+
+Uma tela abrir ou um botão responder não comprova a validação funcional. A validação deve cobrir o comportamento esperado e os critérios objetivos de aceite.
+
+Quando houver falha:
+1. Consultar o resultado e os logs.
+2. Identificar a causa real.
+3. Localizar o arquivo, módulo ou processo responsável.
+4. Corrigir a causa, sem desabilitar testes ou reduzir critérios.
+5. Reexecutar o teste afetado e as verificações relacionadas.
+6. Confirmar que a correção não introduziu regressões.
+
+Falhas corrigíveis não podem ser encerradas como impedimentos externos. Se um impedimento externo real bloquear a continuidade, registrar a evidência, a operação indisponível e a condição necessária para retomar.
+
+## 15. Pull Request, integração e proteção da main
+
+Toda alteração deve ser desenvolvida em branch própria e proposta por Pull Request direcionada à `main`. A PR deve descrever objetivo, escopo, arquivos, módulos, testes, resultados, atualização dos mapas, riscos e pendências.
+
+Acompanhar todos os checks e workflows até estados finais. Não integrar com conflitos ou verificações obrigatórias pendentes. Se houver conflito, atualizar a branch com segurança, preservar alterações de terceiros e repetir as validações. Após a integração, confirmar o commit efetivamente incorporado à `main`.
+
+Não fazer alterações diretamente na `main`. Não forçar merge, contornar proteção ou declarar integração com base apenas na existência de uma PR.
+
+## 16. Publicação Web e controle de versão
+
+Toda modificação funcional do aplicativo deve ser publicada na Web para teste do usuário, como parte da entrega autorizada. Não é necessário novo pedido explícito de publicação. Alterações exclusivamente documentais, sem mudança no aplicativo, não exigem publicação Web.
+
+Endereço permanente:
+https://andre-afirmativo.github.io/anteve-lab-novo/
+
+A publicação só pode ser confirmada após verificar o commit publicado, o workflow de Pages concluído com sucesso, a aplicação acessível no endereço permanente e a presença da alteração entregue. Testar os fluxos afetados sempre que possível.
+
+Quando houver versionamento automático, acompanhar sua execução após a integração e confirmar a versão resultante, os identificadores de cache e os arquivos servidos. Merge não comprova atualização da Web. Se a aplicação servir versão antiga, investigar cache, versionamento e publicação antes de encerrar.
+
+## 17. Atualização do histórico e dos documentos arquiteturais
+
+Toda entrega deve atualizar os mapas pertinentes e esta diretriz, preferencialmente na mesma PR. Registrar data, objetivo, funcionalidades e módulos afetados, arquivos, PR, commit integrado, testes e resultados, versão, workflow de publicação, link permanente, resultado da conferência Web e pendências.
+
+Não apagar registros anteriores nem reescrever o histórico para ocultar falhas, reversões ou mudanças de estado. Acrescentar registros corretivos com evidências. Conferir os arquivos gerados pelo mapeador, diferenças em relação aos arquivos versionados e testes do mapeador. Não liberar PR com mapas inconsistentes.
+
+## 18. Estados oficiais de conclusão
+
+Utilizar os estados separadamente e somente com evidência:
+
+- **EXECUTADA:** implementação autorizada realizada.
+- **INTEGRADA:** alteração incorporada à `main`, com commit confirmado.
+- **VALIDADA:** testes pertinentes executados e aprovados.
+- **PUBLICADA:** workflow de publicação concluído com sucesso e Web conferida.
+- **ENTREGUE PARA TESTE:** alteração publicada e link permanente fornecido ao usuário.
+- **APROVADA PELO USUÁRIO:** usuário conferiu e aprovou o resultado.
+
+PR aberta não é entrega. Workflow iniciado não é validação. Merge não é publicação. Endereço configurado não prova que a alteração está publicada.
+
+## 19. Resposta obrigatória ao final de cada entrega
+
+A resposta final deve apresentar, conforme aplicável:
+1. O que foi implementado.
+2. Módulos e arquivos alterados.
+3. Link da PR.
+4. Commit integrado.
+5. Versão resultante.
+6. Testes e workflows com resultados.
+7. Link permanente da Web.
+8. Confirmação de que a alteração está presente na Web.
+9. Pendências reais.
+
+Em entregas funcionais, destacar o endereço permanente para teste. Não encerrar com apenas um resumo de tentativas ou com a informação de que existe uma PR. Se alguma etapa não foi concluída, declarar o estado exato e a evidência do impedimento.
+
+## 20. Continuidade entre conversas e regra final
+
+Todo novo chat deve começar lendo esta diretriz diretamente da `main`, conferir repositório, branch, commit, PRs, workflows e publicação Web, recuperar o último ponto de trabalho e continuar a partir do estado real. Não presumir que o estado de uma conversa anterior continua válido e não exigir que o usuário reconstrua manualmente o histórico.
+
+O objetivo é entregar um aplicativo funcional, organizado, rastreável, validado e disponível na Web para teste. Toda modificação funcional deve chegar à Web; toda entrega deve ter evidência; toda falha corrigível deve ser tratada; toda atualização deve preservar a continuidade. Nenhuma etapa intermediária pode ser apresentada como conclusão.
+
+## 21. Registro de reconciliação da diretriz — 2026-12-12
+
+- **Estado:** atualização documental proposta nesta branch; PR e checks pendentes.
+- **Resumo:** consolida os critérios operacionais apresentados pelo usuário nas seções 13 a 20, preservando as seções anteriores, os mapas referenciados e o histórico já existente. O título foi alinhado ao nome completo da diretriz.
+- **Repositório/branch-base:** `andre-afirmativo/anteve-lab-novo`, `main` em `90e208b010382acd3e9a8c16e10c2d74cdcd4e48`.
+- **Arquivos/documentos:** `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
+- **PR:** pendente de abertura.
+- **Commit integrado:** pendente.
+- **Testes:** pendentes dos checks desta PR; alteração exclusivamente documental.
+- **Publicação Web:** não aplicável; nenhum arquivo funcional do aplicativo foi alterado.
+- **Pendências:** checks da PR, conferência do conteúdo integrado e atualização do histórico com os resultados finais.
+- **Próxima retomada:** concluir a validação documental e integrar somente quando os checks exigidos estiverem aprovados.
