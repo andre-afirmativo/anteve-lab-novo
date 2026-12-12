@@ -105,9 +105,16 @@ async function main() {
   }
 
   const bottomItems = [];
-  for (const match of menu.matchAll(/\{\s*id:\s*'([^']+)',\s*label:\s*'([^']+)'/g)) {
-    bottomItems.push({ id: match[1], title: match[2] });
+  const menuArray = (menu.match(/const ITENS = \[([\s\S]*?)\n  \];/) || [])[1] || '';
+  const orderedMenuItems = [];
+  for (const match of menuArray.matchAll(/\{\s*id:\s*'([^']+)',\s*label:\s*'([^']+)'/g)) {
+    orderedMenuItems.push({ index: match.index, id: match[1], title: match[2] });
   }
+  for (const match of menuArray.matchAll(/\bnull\b/g)) {
+    orderedMenuItems.push({ index: match.index, id: 'mais', title: '+' });
+  }
+  orderedMenuItems.sort((a, b) => a.index - b.index);
+  bottomItems.push(...orderedMenuItems);
 
   const components = files.map(rel)
     .filter(file => /^pecas\/[^/]+\/[^/]+\.js$/.test(file))
@@ -134,6 +141,13 @@ async function main() {
       listened.get(event).push(file);
     }
   }
+  // O mapa de comunicação inclui somente eventos personalizados emitidos pelo app.
+  // Eventos nativos do navegador (click, keydown, hashchange, submit etc.) são excluídos.
+  for (const event of [...listened.keys()]) {
+    if (!emitted.has(event)) listened.delete(event);
+  }
+  for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
+  for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
 
   const dataSignals = { storage: [], network: [], database: [] };
   for (const [file, source] of content) {
