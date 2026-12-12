@@ -21,6 +21,7 @@ import {
   extractEventCommunication,
   parseGitNameStatus,
   keepCustomEventListeners,
+  validateRequiredPageModules,
   resolveRelativeImport
 } from './architecture-map.mjs';
 
@@ -284,4 +285,30 @@ test('cssError ignora chaves em comentários e strings e detecta desequilíbrio 
   assert.equal(cssError(".a { content: '}'; } /* } */"), null);
   assert.match(cssError('.a { color: red;'), /desbalanceadas/);
   assert.match(cssError('.a }}'), /fechamento sem abertura/);
+});
+
+
+test('validação estrutural exige apenas as páginas-base; módulos em construção não bloqueiam', () => {
+  const required = ['meu-mes', 'dashboard'];
+  const pages = new Map([
+    ['meu-mes', { js: 'paginas/meu-mes/meu-mes.js', css: 'paginas/meu-mes/meu-mes.css' }],
+    ['dashboard', { js: 'paginas/dashboard/dashboard.js', css: 'paginas/dashboard/dashboard.css' }],
+    ['rascunho', { js: 'paginas/rascunho/rascunho.js', css: '' }],
+    ['futura', { js: '', css: '' }]
+  ]);
+  const routes = new Set(['meu-mes', 'dashboard']);
+  const content = new Map([
+    ['paginas/meu-mes/meu-mes.js', 'export function montar() {}'],
+    ['paginas/dashboard/dashboard.js', 'export function montar() {}']
+  ]);
+  assert.deepEqual(validateRequiredPageModules(required, pages, routes, content), []);
+  assert.deepEqual(validateRequiredPageModules(
+    required,
+    new Map([['meu-mes', pages.get('meu-mes')]]),
+    new Set(['meu-mes']),
+    content
+  ), [
+    'Rota-base ausente: dashboard.',
+    'Página-base dashboard: JS ou CSS ausente.'
+  ]);
 });

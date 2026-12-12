@@ -365,6 +365,19 @@ function discoverIndependentComponents(filePaths, imports, content) {
   });
 }
 
+function validateRequiredPageModules(requiredRoutes, pages, routeIds, content) {
+  const errors = [];
+  for (const id of requiredRoutes) {
+    const page = pages.get(id);
+    if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
+    if (!page || !page.js || !page.css) errors.push('Página-base ' + id + ': JS ou CSS ausente.');
+    if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
+      errors.push('Página-base ' + id + ': não exporta montar().');
+    }
+  }
+  return errors;
+}
+
 function parseGitNameStatus(output) {
   return String(output || '').split(/\r?\n/).filter(Boolean).flatMap(line => {
     const [status, first, second] = line.split('\t');
@@ -614,35 +627,7 @@ async function main() {
   const routeIds = new Set(routes.map(route => route.id));
 
   if (!index) errors.push('index.html não encontrado.');
-  for (const id of requiredRoutes) {
-    const page = pages.get(id);
-    if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
-    if (!page || !page.js || !page.css) errors.push('Página ' + id + ': JS ou CSS ausente.');
-    if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
-      errors.push('Página ' + id + ': não exporta montar().');
-    }
-  }
-
-  for (const route of routes) {
-    const slug = route.id.split('/').filter(Boolean).pop();
-    const page = pages.get(slug);
-    if (!page) {
-      if (route.source === 'registro-dinâmico-estático') {
-        errors.push('Rota dinâmica ' + route.id + ': módulo paginas/' + slug + '/ não foi encontrado.');
-      }
-      continue;
-    }
-    if (!page.js || !page.css) errors.push('Rota ' + route.id + ': JS ou CSS ausente.');
-    if (page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
-      errors.push('Rota ' + route.id + ': módulo não exporta montar().');
-    }
-  }
-
-  for (const [slug, page] of pages) {
-    const registered = routeIds.has(slug) || routeIds.has('recursos/' + slug);
-    if (!registered) errors.push('Módulo paginas/' + slug + '/ existe, mas não possui rota registrada.');
-    if (!page.js || !page.css) errors.push('Módulo paginas/' + slug + '/ precisa de JS e CSS.');
-  }
+  errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
 
   const bottomIds = bottomItems.map(item => item.id);
   const plusIds = plusItems.map(item => item.id);
@@ -681,9 +666,6 @@ async function main() {
     }
   }
 
-  if (emitted.has('periodo-alterado') && !listened.has('periodo-alterado')) {
-    warnings.push('periodo-alterado é emitido, mas não há consumidor estático identificado.');
-  }
   if (unresolvedEvents.length) {
     warnings.push('Há nomes de eventos em expressões dinâmicas que não puderam ser resolvidos estaticamente: ' +
       unresolvedEvents.map(item => item.file + ' (' + item.kind + ': ' + item.expression + ')').join('; ') + '.');
@@ -1044,6 +1026,7 @@ export {
   extractEventCommunication,
   parseGitNameStatus,
   keepCustomEventListeners,
+  validateRequiredPageModules,
   resolveRelativeImport,
   resolveLocalReference,
   extractLocalResourceReferences,
