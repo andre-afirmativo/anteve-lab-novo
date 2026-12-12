@@ -74,10 +74,9 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
-| Modificado | — | paginas/recursos/recursos.css | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
-| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
+| Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
