@@ -74,7 +74,8 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | pecas/cabecalho/cabecalho.css | Documentação: conferir referências e mapas. |
+| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
+| Modificado | — | pecas/cabecalho/cabecalho.css | Componente compartilhado: verificar todas as páginas consumidoras. |
 
 ## Critérios de impacto
 
