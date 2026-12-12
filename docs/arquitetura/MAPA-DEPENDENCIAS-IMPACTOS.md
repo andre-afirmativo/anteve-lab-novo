@@ -117,6 +117,7 @@
 | menu-inferior | MenuInferior | base/layout.js, base/navegacao.js |
 | menu-lateral | MenuLateral | base/layout.js, pecas/cabecalho/cabecalho.js |
 | painel-acoes | PainelAcoes | paginas/relatorios/relatorios.js |
+
 ## Consumidores de componentes independentes
 
 | Página | Componente | Arquivo | Consumidores |
