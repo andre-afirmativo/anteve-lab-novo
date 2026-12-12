@@ -4,15 +4,32 @@
 
 | Página | Módulo | Estado pelo conteúdo encontrado |
 | --- | --- | --- |
-| aparencia | paginas/aparencia/aparencia.js | Módulo encontrado; validar no navegador |
+| aparencia | paginas/aparencia/aparencia.js | Módulo independente encontrado; validar no navegador |
 | cartao | paginas/cartao/cartao.js | Estrutura inicial / em construção |
 | dashboard | paginas/dashboard/dashboard.js | Estrutura inicial / em construção |
 | diarios | paginas/diarios/diarios.js | Estrutura inicial / em construção |
 | economia | paginas/economia/economia.js | Estrutura inicial / em construção |
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
-| meu-mes | paginas/meu-mes/meu-mes.js | Módulo encontrado; validar no navegador |
+| meu-mes | paginas/meu-mes/meu-mes.js | Módulo independente encontrado; validar no navegador |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
-| recursos | paginas/recursos/recursos.js | Página intencionalmente vazia; somente título e rota |
+| recursos/atividades | paginas/recursos/atividades.js | Módulo independente encontrado; validar no navegador |
+| recursos/calculadora | paginas/recursos/calculadora.js | Módulo independente encontrado; validar no navegador |
+| recursos/cartoes | paginas/recursos/cartoes.js | Estrutura inicial / em construção |
+| recursos/cashback | paginas/recursos/cashback.js | Módulo independente encontrado; validar no navegador |
+| recursos/contas | paginas/recursos/contas.js | Módulo independente encontrado; validar no navegador |
+| recursos/desafios | paginas/recursos/desafios.js | Módulo independente encontrado; validar no navegador |
+| recursos/diarios | paginas/recursos/diarios.js | Módulo independente encontrado; validar no navegador |
+| recursos/economia | paginas/recursos/economia.js | Módulo independente encontrado; validar no navegador |
+| recursos/exportar | paginas/recursos/exportar.js | Módulo independente encontrado; validar no navegador |
+| recursos/juros-compostos | paginas/recursos/juros-compostos.js | Módulo independente encontrado; validar no navegador |
+| recursos/lista-compras | paginas/recursos/lista-compras.js | Módulo independente encontrado; validar no navegador |
+| recursos/lixeira | paginas/recursos/lixeira.js | Módulo independente encontrado; validar no navegador |
+| recursos/metas | paginas/recursos/metas.js | Módulo independente encontrado; validar no navegador |
+| recursos/notas | paginas/recursos/notas.js | Módulo independente encontrado; validar no navegador |
+| recursos/objetivos | paginas/recursos/objetivos.js | Módulo independente encontrado; validar no navegador |
+| recursos/parcelas | paginas/recursos/parcelas.js | Módulo independente encontrado; validar no navegador |
+| recursos/porcentagem | paginas/recursos/porcentagem.js | Módulo independente encontrado; validar no navegador |
+| recursos/resumo-mes | paginas/recursos/resumo-mes.js | Módulo independente encontrado; validar no navegador |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
 
 ## Peças compartilhadas detectadas
@@ -26,16 +43,17 @@
 | folha-lancamentos | FolhaLancamentos | pecas/folha-lancamentos/folha-lancamentos.js |
 | menu-inferior | MenuInferior | pecas/menu-inferior/menu-inferior.js |
 | menu-lateral | MenuLateral | pecas/menu-lateral/menu-lateral.js |
+| ui | AnteveUI | pecas/ui/ui.js |
 
 ## Fluxos conhecidos
 
-- Menu inferior → botão + → Folha de Lançamentos.
-- Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.
+- Menu lateral → grupos Financeiro, Ferramentas, Consultas e Organização → rotas independentes.
 - Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.
+- Menu inferior e folha de lançamentos não são carregados nesta arquitetura de navegação única.
 - Alertas e ANTEVÊ Inteligente utilizam TelaCheia.
-- Recursos mantém apenas a página, o título e a rota; não há conteúdo interno.
+- Não existe catálogo Recursos; as 18 telas de destino são acessadas pelo menu lateral único.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 6cc8d141d2f7b307eb6b.
