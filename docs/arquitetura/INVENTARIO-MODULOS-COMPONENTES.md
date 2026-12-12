@@ -26,6 +26,11 @@
 | menu-inferior | MenuInferior | iniciar, ativar | pecas/menu-inferior/menu-inferior.js | pecas/menu-inferior/menu-inferior.css |
 | menu-lateral | MenuLateral | iniciar, abrir, fechar | pecas/menu-lateral/menu-lateral.js | pecas/menu-lateral/menu-lateral.css |
 
+## Componentes independentes por página
+
+| Página | Componente | Exports | JavaScript | CSS | Consumidores |
+| --- | --- | --- | --- | --- | --- |
+
 ## Base, automação e entrada
 
 - .github/workflows/architecture-maps.yml

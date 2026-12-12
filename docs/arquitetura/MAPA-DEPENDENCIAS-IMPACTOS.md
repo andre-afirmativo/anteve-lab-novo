@@ -74,9 +74,8 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
-| Adicionado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -94,6 +93,11 @@
 | folha-lancamentos | FolhaLancamentos | pecas/menu-inferior/menu-inferior.js |
 | menu-inferior | MenuInferior | base/layout.js, base/navegacao.js |
 | menu-lateral | MenuLateral | base/layout.js, pecas/cabecalho/cabecalho.js |
+
+## Consumidores de componentes independentes
+
+| Página | Componente | Arquivo | Consumidores |
+| --- | --- | --- | --- |
 - paginas/<slug>/: impacto primário na própria página; conferir contratos e componentes usados.
 - Eventos e contratos: conferir emissores e consumidores.
 

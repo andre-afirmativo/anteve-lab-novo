@@ -2,13 +2,14 @@
 
 - Fingerprint do código: bb50b1ebdefbbd14cdfd
 - Arquivos analisados: 44
-- Mudanças de arquivos detectadas: 3
+- Mudanças de arquivos detectadas: 2
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
 - Recursos locais validados: 22
 - Recursos dinâmicos identificados: 2
 - Componentes com análise de consumidores: 7
+- Componentes independentes por página: 0
 - Nomes de eventos não resolvidos estaticamente: 0
 - Erros encontrados: 0
 - Avisos: 2
