@@ -1,23 +1,20 @@
-.pagina--recursos .pagina__lista-recursos:empty { display: none; }
-
-.pagina--recursos,
-.pagina--recursos .pagina__lista-recursos,
-.pagina--recursos .recursos__secao,
-.pagina--recursos .recursos__itens,
-.pagina--recursos .pagina__recurso-link {
-  box-sizing: border-box;
+.pagina--recursos {
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
 }
 
-.pagina--recursos { width: 100%; }
+.pagina--recursos .pagina__cabecalho {
+  margin-bottom: var(--space-6);
+}
 
 .pagina--recursos .pagina__lista-recursos {
-  gap: var(--space-5);
+  display: grid;
+  gap: var(--space-6);
+  margin-top: 0;
 }
 
 .pagina--recursos .recursos__secao {
-  width: 100%;
+  min-width: 0;
 }
 
 .pagina--recursos .recursos__titulo-secao {
@@ -28,15 +25,57 @@
 
 .pagina--recursos .recursos__itens {
   display: grid;
-  width: 100%;
+  min-width: 0;
 }
 
-.pagina--recursos .pagina__recurso-link {
+.pagina--recursos .recursos__item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 4rem;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pagina--recursos .recursos__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 2rem;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: inherit;
+}
+
+.pagina--recursos .recursos__nome {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.pagina--recursos .recursos__vazio {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+.pagina--recursos .recursos__seta {
+  justify-self: end;
+  font-size: 1.8rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.pagina--recursos .recursos__item--indisponivel {
+  cursor: default;
+  opacity: 1;
+}
+
+.pagina--recursos .recursos__item--indisponivel .recursos__seta {
+  visibility: hidden;
+}
+
+@media (max-width: 360px) {
+  .pagina--recursos .recursos__item {
+    grid-template-columns: 1.9rem minmax(0, 1fr) 1rem;
+    gap: var(--space-2);
+    font-size: var(--font-size-base);
+  }
 }

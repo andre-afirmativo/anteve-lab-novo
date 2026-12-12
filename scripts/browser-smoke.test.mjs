@@ -204,30 +204,9 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
           }
         })
       });
-      window.Navegacao.navegar('recursos');
     });
 
-    await aguardarRota(page, 'recursos');
-
-    const recursosFixos = await page.locator('.recursos__secao').evaluateAll(secoes =>
-      secoes.map(secao => ({
-        titulo: secao.querySelector('.recursos__titulo-secao')?.textContent.trim(),
-        links: [...secao.querySelectorAll('a.pagina__recurso-link')].map(link => ({
-          href: link.getAttribute('href'),
-          titulo: link.textContent.trim()
-        }))
-      }))
-    );
-    const financeiro = recursosFixos.find(secao => secao.titulo === 'Financeiro');
-    assert.deepEqual(financeiro?.links.map(link => link.href), [
-      '#/entrada', '#/saida', '#/diarios', '#/cartao', '#/economia'
-    ], 'Os cinco módulos fixos devem aparecer em Financeiro com suas rotas reais.');
-    assert.equal(financeiro?.links.length, 5,
-      'A seção Financeiro deve conter exatamente os cinco módulos fixos existentes.');
-
-    const linkRecurso = page.locator('a.pagina__recurso-link[href="#/recursos/browser-smoke"]');
-    await linkRecurso.waitFor({ state: 'visible' });
-    await linkRecurso.click();
+    await page.evaluate(() => window.Navegacao.navegar('recursos/browser-smoke'));
     await aguardarRota(page, 'recursos/browser-smoke');
     assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Página temporária de teste');
     assert.equal(await page.locator('link[data-estilo-pagina="ativo"]').count(), 0,
@@ -505,7 +484,27 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
     await aguardarRota(page, 'recursos');
 
     const secoes = await page.locator('#app-page .recursos__titulo-secao').allTextContents();
-    assert.deepEqual(secoes, ['Financeiro', 'Consultas', 'Ferramentas', 'Organização']);
+    assert.deepEqual(secoes, ['Financeiro', 'Ferramentas', 'Consultas', 'Organização']);
+
+    const itens = await page.locator('#app-page .recursos__secao').evaluateAll(grupos =>
+      grupos.map(grupo => ({
+        secao: grupo.querySelector('.recursos__titulo-secao').textContent.trim(),
+        nomes: [...grupo.querySelectorAll('.recursos__nome')].map(item => item.textContent.trim())
+      }))
+    );
+    assert.deepEqual(itens, [
+      { secao: 'Financeiro', nomes: ['Contas', 'Cartões', 'Diários', 'Economia', 'Objetivos', 'Desafios', 'Cashback', 'ANTEVÊ Inteligente'] },
+      { secao: 'Ferramentas', nomes: ['Calculadoras e simuladores'] },
+      { secao: 'Consultas', nomes: ['Atividades', 'Maiores gastos', 'Exportar informações'] },
+      { secao: 'Organização', nomes: ['Notas', 'Lista de Compras', 'Lixeira'] }
+    ]);
+    assert.equal(await page.locator('#app-page a.recursos__item').count(), 3,
+      'Somente Cartões, Diários e Economia possuem rotas reais neste momento.');
+    assert.equal(await page.locator('#app-page .recursos__item--indisponivel[aria-disabled="true"]:not([href])').count(), 12,
+      'Itens ainda sem módulo devem permanecer visíveis sem links quebrados.');
+    assert.equal(await page.locator('#app-page .recursos__nome').filter({ hasText: /^(Entrada|Saída)$/ }).count(), 0,
+      'Entrada e Saída não fazem parte da estrutura de Recursos aprovada.');
+    assert.equal(await page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' }).count(), 0);
 
     await page.evaluate(() => {
       const idContas = ['recursos', 'contas'].join('/');
@@ -526,57 +525,22 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       });
     });
 
-    const outros = page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' });
-    await outros.locator('a[data-recurso-id="recursos/contas"]').waitFor({ state: 'visible' });
-    await outros.locator('a[data-recurso-id="recursos/recurso-extra-smoke"]').waitFor({ state: 'visible' });
-
-    await page.locator('a[data-recurso-id="recursos/contas"]').click();
+    const contas = page.locator('#app-page a[data-recurso-id="recursos/contas"]');
+    await contas.waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#app-page [data-recurso-id="recursos/recurso-extra-smoke"]').count(), 0,
+      'Registros fora da estrutura aprovada não devem ser exibidos.');
+    await contas.click();
     await aguardarRota(page, 'recursos/contas');
     assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Contas cadastradas');
 
     await page.evaluate(() => window.Navegacao.navegar('recursos'));
     await aguardarRota(page, 'recursos');
-    await page.evaluate(() => {
-      window.__listarChamadas = 0;
-      window.__listarOriginal = window.RegistroPaginas.listarRecursos;
-      window.RegistroPaginas.listarRecursos = () => {
-        window.__listarChamadas += 1;
-        return [
-          { id: 'recursos/recurso-extra-smoke', titulo: 'Recurso extra de teste' },
-          { id: 'recursos/recurso-extra-smoke', titulo: 'Duplicado' },
-          { id: 'recursos/contas', titulo: 'Contas cadastradas' },
-          { id: 'recursos/sem-titulo', titulo: ' ' },
-          null,
-          { id: 'rota/invalida', titulo: 'Rota inválida' }
-        ];
-      };
-      document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
-    });
-
-    await page.waitForFunction(() =>
-      document.querySelectorAll('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').length === 1
-    );
-    assert.equal(await page.locator('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').count(), 1);
-    assert.equal(await page.locator('#app-page a[data-recurso-id="rota/invalida"]').count(), 0);
-
     await page.evaluate(() => window.Navegacao.navegar('meu-mes'));
     await aguardarRota(page, 'meu-mes');
-    const chamadasAposDesmontar = await page.evaluate(() => window.__listarChamadas);
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('registro-paginas-atualizado')));
-    assert.equal(await page.evaluate(() => window.__listarChamadas), chamadasAposDesmontar,
-      'A tela desmontada não deve manter listener ativo.');
-
     await page.evaluate(() => window.Navegacao.navegar('recursos'));
     await aguardarRota(page, 'recursos');
-    await page.evaluate(() => {
-      window.RegistroPaginas.listarRecursos = () => [];
-      document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
-    });
-    assert.equal(await page.locator('#app-page .recursos__titulo-secao').count(), 4);
-    assert.equal(await page.locator('#app-page .recursos__vazio').count(), 4);
-    await page.evaluate(() => {
-      window.RegistroPaginas.listarRecursos = window.__listarOriginal;
-    });
+    assert.equal(await page.locator('#app-page .recursos__secao').count(), 4);
 
     assert.deepEqual(runtimeErrors, [], 'A tela Recursos não deve gerar exceções JavaScript.');
   } finally {

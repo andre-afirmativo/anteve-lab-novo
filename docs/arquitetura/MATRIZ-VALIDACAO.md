@@ -1,8 +1,8 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Fingerprint do código: 9380bee9ca57a1ac7774
+- Fingerprint do código: fa36c078fc394687ade3
 - Arquivos analisados: 48
-- Mudanças de arquivos detectadas: 3
+- Mudanças de arquivos detectadas: 4
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
@@ -40,4 +40,4 @@ A automação não substitui testes visuais, de responsividade, acessibilidade o
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 9380bee9ca57a1ac7774.
+Fingerprint do código: fa36c078fc394687ade3.

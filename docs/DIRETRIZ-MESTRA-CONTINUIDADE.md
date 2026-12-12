@@ -513,3 +513,17 @@ Este registro atualiza o estado da entrada anterior da PR #22 sem apagar seu his
 - **Pendências:** nenhuma pendência obrigatória desta entrega.
 - **Sincronização documental:** os mapas arquiteturais foram regenerados pelo procedimento oficial e atualizados nesta mesma PR documental; o cache registrado no mapa de dependências corresponde ao build 7.
 - **Próxima retomada:** iniciar novas atividades somente após ler esta diretriz e conferir o estado real da `main`, mantendo o endereço permanente como ambiente de teste.
+
+
+### 2026-12-12 — Estrutura fixa de Recursos conforme referência do usuário
+
+- **Estado:** implementação na branch `feat/recursos-estrutura-referencia`; validação e integração pendentes.
+- **Resumo:** reproduz a ordem e os agrupamentos das capturas: Financeiro (Contas, Cartões, Diários, Economia, Objetivos, Desafios, Cashback e ANTEVÊ Inteligente), Ferramentas (Calculadoras e simuladores), Consultas (Atividades, Maiores gastos e Exportar informações) e Organização (Notas, Lista de Compras e Lixeira). As cores foram explicitamente desconsideradas: não houve alteração de paleta, tokens ou semântica cromática. Itens sem página registrada aparecem como estrutura sem link; rotas existentes continuam navegáveis. Itens fora da relação aprovada e a seção dinâmica “Outros recursos” deixam de ser exibidos.
+- **Módulo(s):** Recursos e RegistroPaginas.
+- **Arquivos:** `paginas/recursos/recursos.js`, `paginas/recursos/recursos.css`, `scripts/browser-smoke.test.mjs`.
+- **PR:** pendente de abertura.
+- **Commit integrado:** pendente.
+- **Testes:** workflows de mapeamento e navegador pendentes.
+- **Publicação Web:** pendente; obrigatória após integração.
+- **Pendências e riscos:** os itens que ainda não possuem módulo/rota real serão apresentados sem navegação, para evitar links quebrados. Esta entrega organiza a entrada visual; não implementa as funcionalidades dessas páginas.
+- **Próxima retomada:** concluir checks, corrigir falhas, integrar, acompanhar versionamento e Pages, validar a tela publicada e completar este registro com evidências.
