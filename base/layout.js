@@ -9,13 +9,7 @@
     appName: 'Antevê Lab',
     version: 'v0.8.15',
     previousVersion: 'v0.8.14',
-    updatedAt: '12/12/2026',
-    sectors: [
-      { id: 'meu-mes', label: 'Meu Mês', href: '#/meu-mes' },
-      { id: 'perspectiva', label: 'Perspectiva', href: '#/perspectiva' },
-      { id: 'dashboard', label: 'Dashboard', href: '#/dashboard' },
-      { id: 'recursos', label: 'Recursos', href: '#/recursos' }
-    ]
+    updatedAt: '12/12/2026'
   };
 
   let iniciado = false;
