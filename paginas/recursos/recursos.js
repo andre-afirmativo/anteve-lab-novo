@@ -47,7 +47,7 @@ export function montar({ container }) {
 
     for (const [nome, id] of secao.itens) {
       const link = document.createElement('a');
-      link.className = 'recursos__item';
+      link.className = 'pagina__recurso-link';
       link.dataset.recursoId = id;
       link.textContent = nome;
       itens.appendChild(link);
