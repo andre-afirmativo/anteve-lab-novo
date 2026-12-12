@@ -74,6 +74,7 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
+| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 | Modificado | — | paginas/meu-mes/meu-mes.js | Página independente: impacto primário no próprio módulo e seus contratos. |
 | Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
