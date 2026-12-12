@@ -34,6 +34,7 @@
 ## Base, automação e entrada
 
 - .github/workflows/architecture-maps.yml
+- .github/workflows/browser-smoke.yml
 - base/components.css
 - base/layout.js
 - base/navegacao.js
@@ -45,6 +46,7 @@
 - index.html
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
+- scripts/browser-smoke.test.mjs
 
 Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página futura em Recursos, registrá-la com ID recursos/<slug>.
 

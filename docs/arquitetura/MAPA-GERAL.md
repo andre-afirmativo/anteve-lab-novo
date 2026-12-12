@@ -1,7 +1,7 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
 - Fingerprint do código: bb50b1ebdefbbd14cdfd
-- Arquivos analisados: 44
+- Arquivos analisados: 46
 - Pastas de páginas detectadas: 9
 - Rotas detectadas: 9
 
@@ -32,6 +32,7 @@
 ## Arquivos analisados
 
 - .github/workflows/architecture-maps.yml
+- .github/workflows/browser-smoke.yml
 - base/components.css
 - base/layout.js
 - base/navegacao.js
@@ -75,6 +76,7 @@
 - pecas/menu-lateral/menu-lateral.js
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
+- scripts/browser-smoke.test.mjs
 
 A estrutura global deverá continuar compartilhada e expansível. Páginas independentes não devem duplicar Shell ou componentes globais.
 
