@@ -22,6 +22,21 @@
 | periodo-alterado | pecas/cabecalho/cabecalho.js | Não detectado | Sem consumidor detectado |
 | registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js | Emissão e consumo detectados |
 
+## Contratos de dados dos eventos personalizados
+
+| Evento | Emissor | Payload detail detectado |
+| --- | --- | --- |
+| pagina-carregada | base/navegacao.js | id: expressão; titulo: expressão |
+| registro-paginas-atualizado | base/registro-paginas.js | sem payload detail detectado |
+| alertas-atualizados | pecas/alertas/alertas.js | sem payload detail detectado |
+| periodo-alterado | pecas/cabecalho/cabecalho.js | data: date; modo: expressão |
+| folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | aberta: expressão |
+| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: expressão |
+| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: string |
+| menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | id: expressão |
+
+O scanner identifica campos literais no objeto detail e classifica tipos aparentes. Expressões, variáveis e estruturas dinâmicas permanecem sinalizadas como inferência estática, não como contrato validado em execução.
+
 ## Persistência, rede e banco
 
 | Tipo | Arquivos |
@@ -35,4 +50,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.
+Fingerprint do código: bb50b1ebdefbbd14cdfd.

@@ -42,6 +42,25 @@
 | periodo-alterado | pecas/cabecalho/cabecalho.js | — |
 | registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js |
 
+## Contratos de eventos
+
+| Evento | Emissor | Campos detail |
+| --- | --- | --- |
+| pagina-carregada | base/navegacao.js | id: expressão; titulo: expressão |
+| registro-paginas-atualizado | base/registro-paginas.js | sem payload detail detectado |
+| alertas-atualizados | pecas/alertas/alertas.js | sem payload detail detectado |
+| periodo-alterado | pecas/cabecalho/cabecalho.js | data: date; modo: expressão |
+| folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | aberta: expressão |
+| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: expressão |
+| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: string |
+| menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | id: expressão |
+
+## Mudanças recentes de arquivos
+
+| Status | Origem | Caminho atual | Impacto provável |
+| --- | --- | --- | --- |
+| Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
+
 ## Critérios de impacto
 
 - base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.
@@ -52,4 +71,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.
+Fingerprint do código: bb50b1ebdefbbd14cdfd.

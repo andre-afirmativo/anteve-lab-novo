@@ -1,8 +1,11 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Branch: main
-- Commit: 8ac875df324b73305944ce987af4d1f7a56c4a30
+- Branch: fix/architecture-mapper-phase-7-1
+- Commit: cfcdbc71e4be58e65b356518286e5aaaa68193e7
 - Arquivos analisados: 43
+- Mudanças de arquivos detectadas: 1
+- Eventos personalizados detectados: 7
+- Contratos de eventos documentados: 7
 - Erros encontrados: 0
 - Avisos: 2
 
@@ -29,4 +32,4 @@ A automação não substitui testes visuais, de responsividade, acessibilidade o
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.
+Fingerprint do código: bb50b1ebdefbbd14cdfd.
