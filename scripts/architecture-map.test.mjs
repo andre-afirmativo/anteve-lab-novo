@@ -214,14 +214,18 @@ test('resolveRelativeImport valida somente caminhos relativos e reconhece extens
   assert.equal(resolveRelativeImport('base/app.js', './missing.js', available).resolved, false);
 });
 
-test('discoverPageModules seleciona somente JS e CSS com o slug da página', () => {
+test('discoverPageModules reconhece páginas-base e módulos independentes do grupo Recursos', () => {
   const files = [
     'paginas/relatorios/relatorios.js',
     'paginas/relatorios/relatorios.css',
     'paginas/relatorios/tema.css',
     'paginas/relatorios/componentes/resumo-relatorios.css',
     'paginas/meu-mes/meu-mes.js',
-    'paginas/meu-mes/meu-mes.css'
+    'paginas/meu-mes/meu-mes.css',
+    'paginas/recursos/cartoes.js',
+    'paginas/recursos/cartoes.css',
+    'paginas/recursos/contas.js',
+    'paginas/recursos/contas.css'
   ];
   assert.deepEqual([...discoverPageModules(files).entries()], [
     ['relatorios', {
@@ -231,6 +235,14 @@ test('discoverPageModules seleciona somente JS e CSS com o slug da página', () 
     ['meu-mes', {
       js: 'paginas/meu-mes/meu-mes.js',
       css: 'paginas/meu-mes/meu-mes.css'
+    }],
+    ['cartoes', {
+      js: 'paginas/recursos/cartoes.js',
+      css: 'paginas/recursos/cartoes.css'
+    }],
+    ['contas', {
+      js: 'paginas/recursos/contas.js',
+      css: 'paginas/recursos/contas.css'
     }]
   ]);
 });
