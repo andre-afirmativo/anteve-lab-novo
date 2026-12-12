@@ -7,8 +7,8 @@
 (function () {
   window.ANTEVE_LAB = {
     appName: 'Antevê Lab',
-    version: 'v0.8.10',
-    previousVersion: 'v0.8.9',
+    version: 'v0.8.11',
+    previousVersion: 'v0.8.10',
     updatedAt: '12/12/2026',
     sectors: [
       { id: 'meu-mes', label: 'Meu Mês', href: '#/meu-mes' },
