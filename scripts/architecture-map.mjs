@@ -174,7 +174,7 @@ function splitTopLevelArray(arraySource) {
 }
 
 function extractResourceSections(source) {
-  const match = String(source || '').match(/\\bconst\\s+secoes\\s*=\\s*\\[/);
+  const match = String(source || '').match(/\bconst\s+secoes\s*=\s*\[/);
   if (!match) return [];
   const openIndex = match.index + match[0].lastIndexOf('[');
   const arraySource = extractBalanced(source, openIndex, '[', ']');
