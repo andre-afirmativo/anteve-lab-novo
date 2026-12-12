@@ -7,8 +7,8 @@
     const base = arquivo.includes('/') ? arquivo : arquivo + '/' + arquivo;
     return {
       id, titulo, descricao,
-      css: new URL(`paginas/${base}.css?v=16`, raiz).href,
-      carregar: () => import(new URL(`paginas/${base}.js?v=16`, raiz).href)
+      css: new URL(`paginas/${base}.css?v=17`, raiz).href,
+      carregar: () => import(new URL(`paginas/${base}.js?v=17`, raiz).href)
     };
   }
 
