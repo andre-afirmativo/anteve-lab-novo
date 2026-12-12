@@ -22,6 +22,9 @@ jobs:
   sincronizar:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    env:
+      MAP_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+      MAP_BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
@@ -46,7 +49,7 @@ jobs:
             exit 1
           fi
 
-      - name: Gravar documentação atualizada na main
+      - name: Gravar documentação atualizada na branch principal
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name 'github-actions[bot]'

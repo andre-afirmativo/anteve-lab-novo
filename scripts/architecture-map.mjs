@@ -6,6 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs', 'arquitetura');
@@ -61,6 +62,143 @@ function cssError(source, filename) {
   return depth === 0 ? null : filename + ': chaves CSS desbalanceadas.';
 }
 
+
+function extractBalanced(source, openIndex, openChar = '{', closeChar = '}') {
+  if (openIndex < 0 || source[openIndex] !== openChar) return '';
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = openIndex; i < source.length; i++) {
+    const ch = source[i], next = source[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === '"' || ch === "'" || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === openChar) depth++;
+    if (ch === closeChar && --depth === 0) return source.slice(openIndex, i + 1);
+  }
+  return '';
+}
+
+function parseTopLevelProperties(objectSource) {
+  const properties = [];
+  if (!objectSource || objectSource[0] !== '{') return properties;
+  let start = 1, curly = 0, round = 0, square = 0;
+  let quote = null, escaped = false, lineComment = false, blockComment = false;
+  const add = end => {
+    const segment = objectSource.slice(start, end).trim();
+    const match = segment.match(/^([A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*([\s\S]*)$/);
+    if (match) properties.push({ name: match[1].replace(/^['"]|['"]$/g, ''), value: match[2].trim() });
+    else {
+      const shorthand = segment.match(/^([A-Za-z_$][\w$]*)$/);
+      if (shorthand) properties.push({ name: shorthand[1], value: shorthand[1] });
+    }
+  };
+  for (let i = 1; i < objectSource.length - 1; i++) {
+    const ch = objectSource[i], next = objectSource[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === '"' || ch === "'" || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === '{') curly++;
+    else if (ch === '}') curly--;
+    else if (ch === '(') round++;
+    else if (ch === ')') round--;
+    else if (ch === '[') square++;
+    else if (ch === ']') square--;
+    else if (ch === ',' && curly === 0 && round === 0 && square === 0) { add(i); start = i + 1; }
+  }
+  add(objectSource.length - 1);
+  return properties;
+}
+
+function readStringLiteral(expression) {
+  const value = String(expression || '').trim();
+  const match = value.match(/^(['"])((?:\\.|[\s\S])*?)\1$/);
+  if (!match) return null;
+  return match[2].replace(/\\(['"\\])/g, '$1');
+}
+
+function collectStringConstants(source) {
+  const constants = new Map();
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/g;
+  for (const match of source.matchAll(pattern)) constants.set(match[1], match[2] + match[3] + match[2]);
+  return constants;
+}
+
+function resolveStringExpression(expression, constants) {
+  const literal = readStringLiteral(expression);
+  if (literal !== null) return literal;
+  const identifier = String(expression || '').trim();
+  return constants.has(identifier) ? readStringLiteral(constants.get(identifier)) : null;
+}
+
+function inferExpressionType(expression) {
+  const value = String(expression || '').trim();
+  if (/^(['"])/.test(value)) return 'string';
+  if (/^(true|false)\b/.test(value)) return 'boolean';
+  if (/^null\b/.test(value)) return 'null';
+  if (/^-?\d+(?:\.\d+)?\b/.test(value)) return 'number';
+  if (/^new\s+Date\b/.test(value)) return 'date';
+  if (/^\[/.test(value)) return 'array';
+  if (/^\{/.test(value)) return 'object';
+  if (/^new\s+/.test(value)) return 'instância';
+  return 'expressão';
+}
+
+function classifyFileImpact(file) {
+  if (file.startsWith('base/')) return 'Base / Shell / navegação: possível impacto global.';
+  if (file.startsWith('pecas/')) return 'Componente compartilhado: verificar todas as páginas consumidoras.';
+  if (file.startsWith('paginas/')) return 'Página independente: impacto primário no próprio módulo e seus contratos.';
+  if (file === 'index.html') return 'Entrada do aplicativo: conferir montagem do Shell e recursos globais.';
+  if (file.startsWith('docs/')) return 'Documentação: conferir referências e mapas.';
+  if (file.startsWith('scripts/') || file.startsWith('.github/')) return 'Automação: conferir geração e validação documental.';
+  return 'Arquivo de suporte: avaliar consumidores e referências.';
+}
+
+function detectFileChanges() {
+  let base = process.env.MAP_BASE_SHA || process.env.GITHUB_EVENT_BEFORE || '';
+  const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_REF_NAME || '';
+  // Em pushes de branches de trabalho, compara com a base comum de main.
+  // Isso mantém o mapa idêntico entre execução por push e validação do Pull Request.
+  if (process.env.GITHUB_EVENT_NAME === 'push' && branch && branch !== 'main') {
+    try { base = execFileSync('git', ['merge-base', 'HEAD', 'origin/main'], { encoding: 'utf8' }).trim(); }
+    catch {}
+  }
+  if (!base || /^0+$/.test(base)) {
+    try { base = execFileSync('git', ['rev-parse', 'HEAD^'], { encoding: 'utf8' }).trim(); }
+    catch { return []; }
+  }
+  try {
+    const output = execFileSync('git', ['diff', '--find-renames', '--name-status', base, 'HEAD', '--'], { encoding: 'utf8' });
+    return output.split(/\r?\n/).filter(Boolean).flatMap(line => {
+      const [status, first, second] = line.split('\t');
+      if (!first || first.startsWith('docs/arquitetura/')) return [];
+      if (status.startsWith('R') || status.startsWith('C')) {
+        return [{ status: status.startsWith('R') ? 'Renomeado (' + status.slice(1) + '%)' : 'Copiado',
+          oldPath: first, path: second || first, impact: classifyFileImpact(second || first) }];
+      }
+      const action = status === 'A' ? 'Adicionado' : status === 'D' ? 'Removido' : 'Modificado';
+      return [{ status: action, oldPath: '', path: first, impact: classifyFileImpact(first) }];
+    });
+  } catch {
+    return [{ status: 'Indisponível', oldPath: '', path: 'Não foi possível comparar com ' + base,
+      impact: 'Conferir histórico Git e permissões de checkout.' }];
+  }
+}
+
 async function main() {
   const files = await walk(ROOT);
   const content = new Map();
@@ -70,7 +208,7 @@ async function main() {
   if (sha === 'não disponível') {
     try { sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
   }
-  const branch = process.env.GITHUB_REF_NAME || 'execução local';
+  const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || 'execução local';
   const index = content.get('index.html') || '';
   const registry = content.get('base/registro-paginas.js') || '';
   const menu = content.get('pecas/menu-inferior/menu-inferior.js') || '';
@@ -91,10 +229,15 @@ async function main() {
   }
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    const pattern = /RegistroPaginas\.registrar\s*\(\s*\{[\s\S]{0,1000}?\bid:\s*['"]([^'"]+)['"]/g;
-    for (const match of source.matchAll(pattern)) {
-      if (!routes.some(route => route.id === match[1])) {
-        routes.push({ id: match[1], title: match[1], source: 'registro-dinâmico-estático' });
+    for (const match of source.matchAll(/RegistroPaginas\.registrar\s*\(/g)) {
+      const objectStart = source.indexOf('{', match.index + match[0].length);
+      const objectSource = extractBalanced(source, objectStart, '{', '}');
+      const props = parseTopLevelProperties(objectSource);
+      const constants = collectStringConstants(source);
+      const id = resolveStringExpression(props.find(prop => prop.name === 'id')?.value, constants);
+      const title = resolveStringExpression(props.find(prop => prop.name === 'titulo')?.value, constants);
+      if (id && !routes.some(route => route.id === id)) {
+        routes.push({ id, title: title || id, source: 'registro-dinâmico-estático' });
       }
     }
   }
@@ -120,34 +263,68 @@ async function main() {
     .filter(file => /^pecas\/[^/]+\/[^/]+\.js$/.test(file))
     .map(file => {
       const source = content.get(file) || '';
-      const exposed = (source.match(/window\.([A-Za-z_$][\w$]*)\s*=/) || [])[1] || 'exposição não identificada';
+      const assignments = [...source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*/g)];
+      const assignment = assignments.find(match => source[match.index + match[0].length] === '{') || assignments[0] || null;
+      const exposed = assignment ? assignment[1] : 'exposição não identificada';
+      const objectStart = assignment && source[assignment.index + assignment[0].length] === '{'
+        ? assignment.index + assignment[0].length : -1;
+      const apiObject = objectStart >= 0 ? extractBalanced(source, objectStart, '{', '}') : '';
+      const apiMembers = parseTopLevelProperties(apiObject).map(prop => prop.name);
       const description = (source.split(/\r?\n/).slice(0, 8).find(line => /^\s*\*\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/i.test(line)) || '')
         .replace(/^\s*\*\s*/, '').trim();
-      return { name: file.split('/')[1], file, exposed, description };
+      return { name: file.split('/')[1], file, exposed, apiMembers, description };
     });
 
   const emitted = new Map();
   const listened = new Map();
+  const eventContracts = new Map();
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    for (const match of source.matchAll(/new\s+CustomEvent\(\s*['"]([^'"]+)['"]/g)) {
-      const event = match[1];
+    const constants = collectStringConstants(source);
+
+    for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
+      const event = resolveStringExpression(match[1], constants);
+      if (!event) continue;
       if (!emitted.has(event)) emitted.set(event, []);
       emitted.get(event).push(file);
+
+      const callStart = source.indexOf('(', match.index);
+      const callSource = extractBalanced(source, callStart, '(', ')');
+      const detailMatch = callSource.match(/\bdetail\s*:\s*\{/);
+      let fields = [];
+      let detailState = 'sem payload detail detectado';
+      if (detailMatch) {
+        const objectStart = callSource.indexOf('{', detailMatch.index);
+        const detailObject = extractBalanced(callSource, objectStart, '{', '}');
+        fields = parseTopLevelProperties(detailObject).map(prop => ({
+          name: prop.name, type: inferExpressionType(prop.value)
+        }));
+        detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
+          : 'detail vazio ou não interpretado';
+      } else {
+        const detailRef = callSource.match(/\bdetail\s*:\s*([^,}\s]+)/);
+        if (detailRef) detailState = 'referência/expressão: ' + detailRef[1];
+      }
+      if (!eventContracts.has(event)) eventContracts.set(event, []);
+      eventContracts.get(event).push({ file, detailState, fields });
     }
-    for (const match of source.matchAll(/addEventListener\(\s*['"]([^'"]+)['"]/g)) {
-      const event = match[1];
+
+    for (const match of source.matchAll(/addEventListener\s*\(\s*([^,)]+)/g)) {
+      const event = resolveStringExpression(match[1], constants);
+      if (!event) continue;
       if (!listened.has(event)) listened.set(event, []);
       listened.get(event).push(file);
     }
   }
-  // O mapa de comunicação inclui somente eventos personalizados emitidos pelo app.
-  // Eventos nativos do navegador (click, keydown, hashchange, submit etc.) são excluídos.
+  // O mapa de comunicação inclui somente eventos personalizados com emissor conhecido.
+  // Nomes literais e constantes locais de string são aceitos; eventos nativos são descartados.
   for (const event of [...listened.keys()]) {
     if (!emitted.has(event)) listened.delete(event);
   }
   for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
   for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
+
+  const fileChanges = detectFileChanges();
 
   const dataSignals = { storage: [], network: [], database: [] };
   for (const [file, source] of content) {
@@ -215,13 +392,18 @@ async function main() {
   }
 
   await fs.mkdir(DOCS, { recursive: true });
-  const footer = '\n\n' + GENERATED + '\n\nCommit analisado: ' + sha + '.\n';
+  const sourceSnapshot = [...content.entries()]
+    .filter(([name]) => !name.startsWith('docs/arquitetura/') && !name.startsWith('scripts/') && !name.startsWith('.github/'))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, source]) => name + '\n' + source)
+    .join('\n--FILE--\n');
+  const sourceFingerprint = createHash('sha256').update(sourceSnapshot).digest('hex').slice(0, 20);
+  const footer = '\n\n' + GENERATED + '\n\nFingerprint do código: ' + sourceFingerprint + '.\n';
 
   const general = [
     '# MAPA GERAL — ANTEVÊ LAB NOVO',
     '',
-    '- Branch: ' + branch,
-    '- Commit: ' + sha,
+    '- Fingerprint do código: ' + sourceFingerprint,
     '- Arquivos analisados: ' + files.length,
     '- Pastas de páginas detectadas: ' + pages.size,
     '- Rotas detectadas: ' + routes.length,
@@ -329,6 +511,14 @@ async function main() {
       emitted.has(event) && listened.has(event) ? 'Emissão e consumo detectados' : emitted.has(event) ? 'Sem consumidor detectado' : 'Sem emissor detectado'
     ])),
     '',
+    '## Contratos de dados dos eventos personalizados',
+    '',
+    table(['Evento', 'Emissor', 'Payload detail detectado'], [...eventContracts.entries()].flatMap(([event, contracts]) =>
+      contracts.map(contract => [event, contract.file, contract.detailState])
+    )),
+    '',
+    'O scanner identifica campos literais no objeto detail e classifica tipos aparentes. Expressões, variáveis e estruturas dinâmicas permanecem sinalizadas como inferência estática, não como contrato validado em execução.',
+    '',
     '## Persistência, rede e banco',
     '',
     table(['Tipo', 'Arquivos'], [
@@ -358,6 +548,18 @@ async function main() {
       event, (emitted.get(event) || []).join(', ') || '—', (listened.get(event) || []).join(', ') || '—'
     ])),
     '',
+    '## Contratos de eventos',
+    '',
+    table(['Evento', 'Emissor', 'Campos detail'], [...eventContracts.entries()].flatMap(([event, contracts]) =>
+      contracts.map(contract => [event, contract.file, contract.detailState])
+    )),
+    '',
+    '## Mudanças recentes de arquivos',
+    '',
+    table(['Status', 'Origem', 'Caminho atual', 'Impacto provável'], fileChanges.map(change =>
+      [change.status, change.oldPath || '—', change.path, change.impact]
+    )),
+    '',
     '## Critérios de impacto',
     '',
     '- base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.',
@@ -376,8 +578,8 @@ async function main() {
     '',
     '## Componentes em pecas/',
     '',
-    table(['Módulo', 'API global', 'JavaScript', 'CSS esperado'], components.map(item => [
-      item.name, item.exposed, item.file, item.file.replace(/\.js$/, '.css')
+    table(['Módulo', 'API global', 'Membros públicos detectados', 'JavaScript', 'CSS esperado'], components.map(item => [
+      item.name, item.exposed, item.apiMembers.join(', ') || 'não identificado', item.file, item.file.replace(/\.js$/, '.css')
     ])),
     '',
     '## Base, automação e entrada',
@@ -393,8 +595,9 @@ async function main() {
     '',
     'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.* encontrada no arquivo.',
     '',
-    table(['Componente', 'Exposição global', 'Arquivo', 'Descrição inicial'], components.map(item => [
-      item.name, item.exposed, item.file, item.description || 'Descrição funcional deve ser conferida.'
+    table(['Componente', 'Exposição global', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
+      item.name, item.exposed, item.apiMembers.join(', ') || 'API não identificada como objeto', item.file,
+      item.description || 'Descrição funcional deve ser conferida.'
     ])),
     '',
     'A classificação definitiva e os contratos completos devem ser mantidos no registro de decisões e revisados quando novos consumidores forem adicionados.',
@@ -412,9 +615,11 @@ async function main() {
   const matrix = [
     '# MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO',
     '',
-    '- Branch: ' + branch,
-    '- Commit: ' + sha,
+    '- Fingerprint do código: ' + sourceFingerprint,
     '- Arquivos analisados: ' + files.length,
+    '- Mudanças de arquivos detectadas: ' + fileChanges.length,
+    '- Eventos personalizados detectados: ' + emitted.size,
+    '- Contratos de eventos documentados: ' + eventContracts.size,
     '- Erros encontrados: ' + errors.length,
     '- Avisos: ' + warnings.length,
     '',
@@ -447,7 +652,19 @@ async function main() {
     ['MAPA-DEPENDENCIAS-IMPACTOS.md', dependencies],
     ['INVENTARIO-MODULOS-COMPONENTES.md', inventory],
     ['CATALOGO-COMPONENTES-GLOBAIS.md', catalog],
-    ['MATRIZ-VALIDACAO.md', matrix]
+    ['MATRIZ-VALIDACAO.md', matrix],
+    ['MAPA-ALTERACOES-ARQUIVOS.md', [
+      '# MAPA DE ALTERAÇÕES DE ARQUIVOS — ANTEVÊ LAB NOVO',
+      '',
+      'Registro das alterações identificadas pelo histórico Git no intervalo analisado. Renomeações são detectadas com similaridade pelo Git; remoções são mantidas mesmo quando o arquivo já não existe na árvore atual.',
+      '',
+      table(['Status', 'Caminho anterior', 'Caminho atual', 'Impacto provável'], fileChanges.map(change =>
+        [change.status, change.oldPath || '—', change.path, change.impact]
+      )),
+      '',
+      'A identificação depende do histórico Git disponível no checkout e do commit-base fornecido ao scanner. Quando não houver base comparável, confira a matriz e os logs.',
+      footer
+    ].join('\n')]
   ]);
 
   for (const [filename, markdown] of generated) {
@@ -455,7 +672,10 @@ async function main() {
   }
 
   console.log(JSON.stringify({
-    branch, sha, files: files.length, pages: pages.size, routes: routes.length,
+    branch, sha, sourceFingerprint, files: files.length, pages: pages.size, routes: routes.length,
+    dynamicRoutes: routes.filter(route => route.source === 'registro-dinâmico-estático'),
+    events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
+    fileChanges, components: components.map(item => ({ name: item.name, api: item.apiMembers })),
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
 
