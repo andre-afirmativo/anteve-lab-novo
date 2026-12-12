@@ -222,8 +222,8 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
     assert.deepEqual(financeiro?.links.map(link => link.href), [
       '#/entrada', '#/saida', '#/diarios', '#/cartao', '#/economia'
     ], 'Os cinco módulos fixos devem aparecer em Financeiro com suas rotas reais.');
-    assert.equal(await page.locator('.recursos__secao a.pagina__recurso-link').count(), 5,
-      'Somente os módulos fixos existentes devem aparecer antes dos registros dinâmicos.');
+    assert.equal(financeiro?.links.length, 5,
+      'A seção Financeiro deve conter exatamente os cinco módulos fixos existentes.');
 
     const linkRecurso = page.locator('a.pagina__recurso-link[href="#/recursos/browser-smoke"]');
     await linkRecurso.waitFor({ state: 'visible' });
@@ -526,9 +526,8 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       });
     });
 
-    const financeiro = page.locator('#app-page .recursos__secao').filter({ hasText: 'Financeiro' });
-    await financeiro.locator('a[data-recurso-id="recursos/contas"]').waitFor({ state: 'visible' });
     const outros = page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' });
+    await outros.locator('a[data-recurso-id="recursos/contas"]').waitFor({ state: 'visible' });
     await outros.locator('a[data-recurso-id="recursos/recurso-extra-smoke"]').waitFor({ state: 'visible' });
 
     await page.locator('a[data-recurso-id="recursos/contas"]').click();
