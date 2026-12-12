@@ -254,6 +254,16 @@ function extractEventCommunication(source, file = '') {
   return { emitted, listened, contracts, unresolved };
 }
 
+
+function keepCustomEventListeners(emitted, listened) {
+  for (const event of [...listened.keys()]) {
+    if (!emitted.has(event)) listened.delete(event);
+  }
+  for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
+  for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
+  return { emitted, listened };
+}
+
 function parseGitNameStatus(output) {
   return String(output || '').split(/\r?\n/).filter(Boolean).flatMap(line => {
     const [status, first, second] = line.split('\t');
@@ -386,11 +396,7 @@ async function main() {
   }
   // O mapa de comunicação inclui somente eventos personalizados com emissor conhecido.
   // Nomes literais e constantes locais de string são aceitos; eventos nativos são descartados.
-  for (const event of [...listened.keys()]) {
-    if (!emitted.has(event)) listened.delete(event);
-  }
-  for (const [event, sources] of emitted) emitted.set(event, [...new Set(sources)]);
-  for (const [event, sources] of listened) listened.set(event, [...new Set(sources)]);
+  keepCustomEventListeners(emitted, listened);
 
   const fileChanges = detectFileChanges();
 
@@ -827,6 +833,7 @@ export {
   extractDynamicRoutes,
   extractEventCommunication,
   parseGitNameStatus,
+  keepCustomEventListeners,
   resolveRelativeImport,
   classifyFileImpact
 };
