@@ -263,9 +263,11 @@ async function main() {
     .filter(file => /^pecas\/[^/]+\/[^/]+\.js$/.test(file))
     .map(file => {
       const source = content.get(file) || '';
-      const assignment = source.match(/window\.([A-Za-z_$][\w$]*)\s*=\s*/);
+      const assignments = [...source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*/g)];
+      const assignment = assignments.find(match => source[match.index + match[0].length] === '{') || assignments[0] || null;
       const exposed = assignment ? assignment[1] : 'exposição não identificada';
-      const objectStart = assignment ? source.indexOf('{', assignment.index + assignment[0].length) : -1;
+      const objectStart = assignment && source[assignment.index + assignment[0].length] === '{'
+        ? assignment.index + assignment[0].length : -1;
       const apiObject = objectStart >= 0 ? extractBalanced(source, objectStart, '{', '}') : '';
       const apiMembers = parseTopLevelProperties(apiObject).map(prop => prop.name);
       const description = (source.split(/\r?\n/).slice(0, 8).find(line => /^\s*\*\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/i.test(line)) || '')
@@ -613,8 +615,7 @@ async function main() {
   const matrix = [
     '# MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO',
     '',
-    '- Branch: ' + branch,
-    '- Commit: ' + sha,
+    '- Fingerprint do código: ' + sourceFingerprint,
     '- Arquivos analisados: ' + files.length,
     '- Mudanças de arquivos detectadas: ' + fileChanges.length,
     '- Eventos personalizados detectados: ' + emitted.size,
