@@ -11,7 +11,7 @@ const secoes = [
       { id: 'recursos/objetivos', titulo: 'Objetivos', icone: '◎' },
       { id: 'recursos/desafios', titulo: 'Desafios', icone: '♜' },
       { id: 'recursos/cashback', titulo: 'Cashback', icone: '◉' },
-      { id: 'recursos/anteve-inteligente', titulo: 'ANTEVE Inteligente', icone: '✧' }
+      { id: 'recursos/anteve-inteligente', titulo: 'ANTE VÊ Inteligente', icone: '✧' }
     ]
   },
   {
@@ -32,7 +32,7 @@ const secoes = [
     titulo: 'Organização',
     itens: [
       { id: 'recursos/notas', titulo: 'Notas', icone: '▣' },
-      { id: 'recursos/lista-compras', titulo: 'Lista de Compras', icone: '🛒' },
+      { id: 'recursos/lista-compras', titulo: 'Lista de Compras', icone: '▱' },
       { id: 'recursos/lixeira', titulo: 'Lixeira', icone: '♧' }
     ]
   }
