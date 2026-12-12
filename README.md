@@ -1,54 +1,64 @@
 # ANTEVÊ LAB NOVO
 
-Laboratório web isolado para prototipar e testar novas ideias do Antevê com dados fictícios.
+Laboratório web isolado para reconstruir e validar as telas da V2 com módulos independentes e dados demonstrativos.
 
-## Arquitetura do aplicativo
+## Arquitetura de navegação
 
-- Um Shell global persistente por aplicação.
-- Cabeçalho, menu inferior, menu lateral, calendário, alertas, ANTEVÊ Inteligente e folha de lançamentos são componentes compartilhados.
-- Cada página possui módulo JavaScript e CSS próprios em paginas/<slug>/.
-- Navegação por hash routes (#/meu-mes, #/perspectiva etc.).
-- Menu inferior: Meu Mês, Perspectiva, +, Dashboard e Recursos.
-- Aparência possui módulo próprio em `paginas/aparencia/`, rota `#/aparencia` e entrada pelo item correspondente do menu lateral.
-- O botão + abre Entrada, Saída, Diários, Cartão e Economia.
-- Recursos apresenta uma lista fixa de quatro grupos e 15 itens, na ordem definida em paginas/recursos/recursos.js.
-- Um item só fica navegável quando sua rota já está registrada. Itens sem módulo permanecem visíveis, sem link.
-- O registro de páginas futuras continua extensível, mas registrar um módulo não cria automaticamente um novo item na lista de Recursos.
-- O evento registro-paginas-atualizado atualiza a disponibilidade de navegação dos itens já previstos.
+- Um único Shell persistente.
+- Um cabeçalho global e um único menu lateral global.
+- O menu lateral é a única navegação entre telas independentes.
+- Menu inferior, botão global + e catálogo/página Recursos não são carregados.
+- Calendário e alertas continuam como controles globais do cabeçalho.
+- Cada tela independente possui seu próprio módulo JavaScript e CSS.
+- As telas do conjunto Recursos usam rotas #/recursos/<slug> e arquivos em paginas/recursos/<slug>.js e paginas/recursos/<slug>.css.
+- Componentes realmente repetidos (botões, ícones, campos, indicadores e padrões de diálogo) são compartilhados pela biblioteca pecas/ui/; elementos e comportamentos exclusivos permanecem no módulo da tela.
+- O menu lateral agrupa os destinos em Financeiro, Ferramentas, Consultas, Organização, Personalização, Segurança e Suporte.
 
-## Adicionar uma página futura em Recursos
+## Destinos reconstruídos
 
-1. Criar paginas/<slug>/<slug>.js exportando montar({ container, navegar, id, registro }).
-2. Criar paginas/<slug>/<slug>.css.
-3. Registrar a página com ID iniciado por recursos/ usando RegistroPaginas.registrar({ id: 'recursos/<slug>', titulo, descricao, css, carregar }).
-4. Para que a página apareça em Recursos, adicionar explicitamente o item correspondente à estrutura fixa em paginas/recursos/recursos.js.
-5. Não criar outro menu inferior, cabeçalho ou Shell.
+**Financeiro:** Contas, Cartões, Diários, Economia, Objetivos, Desafios e Cashback.
 
-## Menu lateral — reprodução da V2
+**Ferramentas:** Calculadora, Porcentagem, Juros compostos, Parcelas e Metas.
 
-O menu lateral compartilhado está sendo reproduzido a partir da estrutura da V2: Personalização (Aparência, Período do resumo e Notificações), Segurança (Privacidade, Bloqueio, Meus aparelhos e Cópias de segurança) e Suporte (Versão, Ajuda e Enviar sugestões). O cabeçalho de perfil e a opção Sair são ações independentes e usam identidade fictícia no LAB NOVO.
+**Consultas:** Resumo do mês, Atividades e Exportar informações.
 
-O cabeçalho usa o avatar genérico e o nome fictício “Usuário Lab”; nenhum arquivo de foto, conta ou sessão é consultado. A tela Aparência já possui módulo independente e é a única opção de configuração conectada à sua rota. As demais opções permanecem sem navegação e exibem o aviso provisório “em breve”. A opção condicional “Diferenças entre aparelhos” pode ser exibida no estado de demonstração com `window.ANTEVE_LAB.showDeviceDifferences = true`; ela não consulta sincronização real.
+**Organização:** Notas, Lista de Compras e Lixeira.
 
-## Tela Aparência
+Regras específicas:
+- **Contas** é uma exceção: a tela contém somente o título “Contas”.
+- **ANTEVÊ Inteligente** não faz parte do conjunto de Recursos e não recebe rota ou item nesse grupo.
+- O antigo catálogo “Recursos” não é uma segunda tela de navegação; os 18 destinos ficam diretamente no menu lateral.
 
-A tela `#/aparencia` reproduz as opções de tema, cor de destaque, animações, estilo dos ícones, apresentação dos indicadores e ícones personalizados. As preferências ficam no armazenamento local do navegador, sem conta, banco ou sincronização. O gerenciador global está em `base/preferencias-aparencia.js` e aplica o tema antes da montagem do Shell.
+## Componentes compartilhados
 
-## Mapeamento arquitetural automático
+A biblioteca pecas/ui/ui.js e pecas/ui/ui.css padroniza:
+- botões e suas variantes;
+- ícones SVG;
+- campos e formulários;
+- indicadores, barras de progresso e listas;
+- folhas de ação e estados de interface.
 
-O arquivo scripts/architecture-map.mjs analisa os arquivos do repositório sem executar o aplicativo e gera a documentação em docs/arquitetura/.
+A reutilização é feita somente quando estrutura e comportamento são equivalentes. Não se força telas diferentes a usar o mesmo componente genérico.
 
-O workflow .github/workflows/architecture-maps.yml:
-- executa após alterações na branch main;
-- gera mapas, inventário, catálogo de componentes e matriz de verificações;
-- grava uma atualização documental quando houver diferenças;
-- verifica em Pull Requests se os mapas estão atualizados;
-- não altera arquivos funcionais do aplicativo.
+## Dados e limites desta etapa
 
-Execução local: node scripts/architecture-map.mjs
+- As telas usam dados locais/demonstrativos.
+- Não há conexão com banco, API financeira, sincronização ou contas reais.
+- Cálculos e ações são executados localmente para validação visual e funcional.
+- A branch V2 de referência é somente leitura.
+- O trabalho deste conjunto fica isolado na branch feat/reconstrucao-recursos-v2.
+- Não gerar nem publicar Web durante a reconstrução parcial.
 
-A automação usa análise estática. Relações ambíguas são sinalizadas para conferência; testes visuais, de responsividade e funcionais continuam exigindo validação própria.
+## Entrega e publicação
 
-## Ambiente
+As telas serão validadas por grupo e por rota, incluindo responsividade, acessibilidade básica, navegação e interações. A Web será gerada e publicada uma única vez, somente depois que o conjunto estiver completo e validado. Depois da publicação, o usuário fará a validação final e indicará os ajustes.
 
-As páginas iniciais usam dados fictícios. A integração com o motor financeiro permanece separada. A reprodução das telas V2 deve manter os módulos isolados e não pressupõe conexão antecipada entre rotas.
+## Mapeamento arquitetural
+
+O arquivo scripts/architecture-map.mjs analisa o código sem executar o aplicativo e gera a documentação em docs/arquitetura/.
+
+- Execução local: node scripts/architecture-map.mjs.
+- Testes do analisador: node --test scripts/architecture-map.test.mjs.
+- Testes de navegador: node --test scripts/browser-smoke.test.mjs.
+
+A análise estática não substitui os testes reais no navegador. A documentação e os mapas devem ser atualizados junto com a integração do código.
