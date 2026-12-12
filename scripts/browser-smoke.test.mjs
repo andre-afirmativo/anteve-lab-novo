@@ -28,7 +28,10 @@ async function abrirAplicativo(viewport={width:1365,height:900},hash='#/meu-mes'
  await page.goto(BASE_URL+'/'+hash,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>Boolean(window.Navegacao&&window.RegistroPaginas),null,{timeout:10000});
  await page.waitForSelector('#app-header .cab');
- await page.waitForSelector('#app-page h1',{timeout:10000});
+ try{await page.waitForSelector('#app-page h1',{timeout:5000});}catch{
+  const debug=await page.evaluate(()=>({route:window.Navegacao?.paginaAtual(),hash:location.hash,registry:window.RegistroPaginas?.listar().map(r=>r.id),shell:!!document.querySelector('#app-header .cab'),menu:!!document.querySelector('body > .menu-raiz'),page:document.querySelector('#app-page')?.innerHTML?.slice(0,500)}));
+  throw new Error('Página inicial não montou: '+JSON.stringify(debug)+'; erros: '+runtimeErrors.join(' | '));
+ }
  const initial=await page.evaluate(()=>({route:window.Navegacao?.paginaAtual(),hash:location.hash,title:document.querySelector('#app-page h1')?.textContent}));
  if(initial.route!=='meu-mes')throw new Error('Falha na rota inicial: '+JSON.stringify(initial)+'; erros: '+runtimeErrors.join(' | '));
  await page.locator('body > .menu-raiz').waitFor({state:'attached'});
