@@ -4,6 +4,7 @@
 
 | Slug | JavaScript | CSS |
 | --- | --- | --- |
+| aparencia | paginas/aparencia/aparencia.js | paginas/aparencia/aparencia.css |
 | cartao | paginas/cartao/cartao.js | paginas/cartao/cartao.css |
 | dashboard | paginas/dashboard/dashboard.js | paginas/dashboard/dashboard.css |
 | diarios | paginas/diarios/diarios.js | paginas/diarios/diarios.css |
@@ -40,11 +41,14 @@
 - base/layout.js
 - base/navegacao.js
 - base/pagina.css
+- base/preferencias-aparencia.js
 - base/registro-paginas.js
 - base/tela-cheia.css
 - base/tela-cheia.js
 - base/theme.css
 - index.html
+- paginas/aparencia/aparencia.css
+- paginas/aparencia/aparencia.js
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
 - scripts/browser-smoke.test.mjs
@@ -55,4 +59,4 @@ Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recurso
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: ad4a346e0ee5bd77816a.
+Fingerprint do código: 66875f9b33ad32ffb26e.
