@@ -1,11 +1,11 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Fingerprint do código: 91eed6171d6403e9d1a1
-- Arquivos analisados: 51
-- Mudanças de arquivos detectadas: 1
+- Fingerprint do código: 29149c71b0b436d6ccfa
+- Arquivos analisados: 57
+- Mudanças de arquivos detectadas: 14
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
-- Importações locais validadas: 0
+- Importações locais validadas: 3
 - Recursos locais validados: 23
 - Recursos dinâmicos identificados: 2
 - Componentes com análise de consumidores: 7
@@ -18,7 +18,7 @@
 | --- | --- |
 | index.html presente | Aprovado |
 | Pontos únicos do Shell | Aprovado |
-| Dez páginas-base e módulos JS/CSS | Aprovado |
+| Onze páginas-base e módulos JS/CSS | Aprovado |
 | Correspondência entre páginas e rotas dinâmicas | Aprovado |
 | Ordem exata do menu inferior | Aprovado |
 | Opções e rotas do botão + | Aprovado |
@@ -41,4 +41,4 @@ A automação não substitui testes visuais, de responsividade, acessibilidade o
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 29149c71b0b436d6ccfa.

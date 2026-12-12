@@ -11,6 +11,7 @@
 | economia | paginas/economia/economia.js | paginas/economia/economia.css |
 | entrada | paginas/entrada/entrada.js | paginas/entrada/entrada.css |
 | meu-mes | paginas/meu-mes/meu-mes.js | paginas/meu-mes/meu-mes.css |
+| notas | paginas/notas/notas.js | paginas/notas/notas.css |
 | perspectiva | paginas/perspectiva/perspectiva.js | paginas/perspectiva/perspectiva.css |
 | recursos | paginas/recursos/recursos.js | paginas/recursos/recursos.css |
 | saida | paginas/saida/saida.js | paginas/saida/saida.css |
@@ -50,6 +51,7 @@
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
 - scripts/browser-smoke.test.mjs
+- scripts/notas-domain.test.mjs
 - scripts/version-bump.mjs
 
 Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.
@@ -57,4 +59,4 @@ Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recurso
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 29149c71b0b436d6ccfa.

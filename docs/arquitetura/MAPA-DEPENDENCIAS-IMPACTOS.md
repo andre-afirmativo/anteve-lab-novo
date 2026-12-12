@@ -32,6 +32,9 @@
 
 | Origem | Destino | Resolução |
 | --- | --- | --- |
+| aplicacao/notas/servico-notas.js | ../../dominio/notas/nota.js | Local resolvido: dominio/notas/nota.js |
+| paginas/notas/notas.js | ../../aplicacao/notas/servico-notas.js | Local resolvido: aplicacao/notas/servico-notas.js |
+| paginas/notas/notas.js | ../../infraestrutura/notas/repositorio-indexeddb.js | Local resolvido: infraestrutura/notas/repositorio-indexeddb.js |
 
 ## Carregamentos dinâmicos por registro de página
 
@@ -75,7 +78,20 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
+| Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
+| Modificado | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
+| Adicionado | — | aplicacao/notas/servico-notas.js | Arquivo de suporte: avaliar consumidores e referências. |
+| Modificado | — | base/registro-paginas.js | Base / Shell / navegação: possível impacto global. |
+| Adicionado | — | dominio/notas/nota.js | Arquivo de suporte: avaliar consumidores e referências. |
+| Adicionado | — | infraestrutura/notas/repositorio-indexeddb.js | Arquivo de suporte: avaliar consumidores e referências. |
+| Adicionado | — | paginas/notas/notas.css | Página independente: impacto primário no próprio módulo e seus contratos. |
+| Adicionado | — | paginas/notas/notas.js | Página independente: impacto primário no próprio módulo e seus contratos. |
+| Modificado | — | pecas/cabecalho/cabecalho.js | Componente compartilhado: verificar todas as páginas consumidoras. |
+| Modificado | — | pecas/menu-lateral/menu-lateral.js | Componente compartilhado: verificar todas as páginas consumidoras. |
+| Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
+| Adicionado | — | scripts/notas-domain.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
@@ -104,4 +120,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 29149c71b0b436d6ccfa.

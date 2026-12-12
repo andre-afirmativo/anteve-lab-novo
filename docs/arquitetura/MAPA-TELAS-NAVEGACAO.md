@@ -29,6 +29,7 @@
 | #/dashboard | Dashboard | paginas/dashboard/dashboard.js |
 | #/recursos | Recursos | paginas/recursos/recursos.js |
 | #/aparencia | Aparência | paginas/aparencia/aparencia.js |
+| #/notas | Notas | paginas/notas/notas.js |
 | #/entrada | Entrada | paginas/entrada/entrada.js |
 | #/saida | Saída | paginas/saida/saida.js |
 | #/diarios | Diários | paginas/diarios/diarios.js |
@@ -49,4 +50,4 @@ A página Recursos está intencionalmente sem conteúdo interno; apenas o títul
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 29149c71b0b436d6ccfa.

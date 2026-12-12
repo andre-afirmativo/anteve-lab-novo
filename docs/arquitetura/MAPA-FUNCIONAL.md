@@ -11,6 +11,7 @@
 | economia | paginas/economia/economia.js | Estrutura inicial / em construção |
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
 | meu-mes | paginas/meu-mes/meu-mes.js | Módulo encontrado; validar no navegador |
+| notas | paginas/notas/notas.js | Módulo encontrado; validar no navegador |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
 | recursos | paginas/recursos/recursos.js | Página intencionalmente vazia; somente título e rota |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
@@ -38,4 +39,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 29149c71b0b436d6ccfa.

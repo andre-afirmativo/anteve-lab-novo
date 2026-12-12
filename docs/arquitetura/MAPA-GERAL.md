@@ -1,9 +1,9 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
-- Fingerprint do código: 91eed6171d6403e9d1a1
-- Arquivos analisados: 51
-- Pastas de páginas detectadas: 10
-- Rotas detectadas: 10
+- Fingerprint do código: 29149c71b0b436d6ccfa
+- Arquivos analisados: 57
+- Pastas de páginas detectadas: 11
+- Rotas detectadas: 11
 
 ## Arquitetura observada
 
@@ -26,6 +26,7 @@
 | economia | paginas/economia/economia.js | paginas/economia/economia.css |
 | entrada | paginas/entrada/entrada.js | paginas/entrada/entrada.css |
 | meu-mes | paginas/meu-mes/meu-mes.js | paginas/meu-mes/meu-mes.css |
+| notas | paginas/notas/notas.js | paginas/notas/notas.css |
 | perspectiva | paginas/perspectiva/perspectiva.js | paginas/perspectiva/perspectiva.css |
 | recursos | paginas/recursos/recursos.js | paginas/recursos/recursos.css |
 | saida | paginas/saida/saida.js | paginas/saida/saida.css |
@@ -35,6 +36,7 @@
 - .github/workflows/architecture-maps.yml
 - .github/workflows/browser-smoke.yml
 - .github/workflows/version-bump.yml
+- aplicacao/notas/servico-notas.js
 - base/components.css
 - base/layout.js
 - base/navegacao.js
@@ -44,7 +46,9 @@
 - base/tela-cheia.css
 - base/tela-cheia.js
 - base/theme.css
+- dominio/notas/nota.js
 - index.html
+- infraestrutura/notas/repositorio-indexeddb.js
 - paginas/aparencia/aparencia.css
 - paginas/aparencia/aparencia.js
 - paginas/cartao/cartao.css
@@ -59,6 +63,8 @@
 - paginas/entrada/entrada.js
 - paginas/meu-mes/meu-mes.css
 - paginas/meu-mes/meu-mes.js
+- paginas/notas/notas.css
+- paginas/notas/notas.js
 - paginas/perspectiva/perspectiva.css
 - paginas/perspectiva/perspectiva.js
 - paginas/recursos/recursos.css
@@ -82,6 +88,7 @@
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
 - scripts/browser-smoke.test.mjs
+- scripts/notas-domain.test.mjs
 - scripts/version-bump.mjs
 
 A estrutura global deverá continuar compartilhada e expansível. Páginas independentes não devem duplicar Shell ou componentes globais.
@@ -89,4 +96,4 @@ A estrutura global deverá continuar compartilhada e expansível. Páginas indep
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 29149c71b0b436d6ccfa.
