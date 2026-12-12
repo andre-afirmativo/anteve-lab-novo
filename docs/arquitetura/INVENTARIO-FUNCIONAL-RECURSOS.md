@@ -1,7 +1,7 @@
 # Inventário funcional — Recursos da V2 no ANTEVÊ LAB NOVO
 
 **Referência somente leitura:** andre-afirmativo/app-andre-lab010, branch dev/anteve-v2-etapa-1.  
-**Destino:** andre-afirmativo/anteve-lab-novo, branch feat/reconstrucao-recursos-v2.  
+**Destino:** andre-afirmativo/anteve-lab-novo, branch feat/reconstrucao-recursos-v2-final.  
 **Limite desta etapa:** reconstrução visual e funcional local, sem banco, API financeira, sincronização ou dados reais.
 
 ## Estrutura global
