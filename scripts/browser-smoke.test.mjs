@@ -547,7 +547,7 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
           { id: 'recursos/contas', titulo: 'Contas cadastradas' },
           { id: 'recursos/sem-titulo', titulo: ' ' },
           null,
-          { id: 'rota-invalida', titulo: 'Rota inválida' }
+          { id: 'rota/invalida', titulo: 'Rota inválida' }
         ];
       };
       document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
@@ -557,7 +557,7 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
       document.querySelectorAll('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').length === 1
     );
     assert.equal(await page.locator('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').count(), 1);
-    assert.equal(await page.locator('#app-page a[data-recurso-id="rota-invalida"]').count(), 0);
+    assert.equal(await page.locator('#app-page a[data-recurso-id="rota/invalida"]').count(), 0);
 
     await page.evaluate(() => window.Navegacao.navegar('meu-mes'));
     await aguardarRota(page, 'meu-mes');
