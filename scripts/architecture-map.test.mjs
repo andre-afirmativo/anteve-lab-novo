@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   cssError,
-  extractBalanced,\n  extractResourceSections,
+  extractBalanced,
+  extractResourceSections,
   extractImportSpecifiers,
   discoverPageModules,
   discoverIndependentComponents,
