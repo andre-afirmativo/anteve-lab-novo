@@ -408,16 +408,41 @@ async function main() {
   const missingRefs = localRefs.filter(value => !content.has(value));
 
   const imports = [];
+  const missingImports = [];
+  const availableFiles = new Set(files.map(rel));
+  const dynamicImports = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+)['"]/g)) {
-      imports.push({ file, target: match[1] });
+    const pattern = /(?:\bfrom\s*|\bimport\s*\()\s*['"]([^'"]+)['"]/g;
+    for (const match of source.matchAll(pattern)) {
+      const result = resolveRelativeImport(file, match[1], availableFiles);
+      imports.push({ file, target: match[1], resolved: result.resolved, local: result.local, path: result.path || '' });
+      if (result.local && !result.resolved) missingImports.push({ file, target: match[1] });
+    }
+    if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{arquivo\}\/\$\{arquivo\}\.js/.test(source)) {
+      dynamicImports.push({ file, target: 'paginas/<arquivo>/<arquivo>.js', type: 'módulo de página dinâmico por registro' });
     }
   }
+
+  const componentConsumers = components.map(component => {
+    const expression = component.exposed && component.exposed !== 'exposição não identificada'
+      ? new RegExp('\\bwindow\\.' + component.exposed + '\\b')
+      : null;
+    const consumers = [];
+    if (expression) {
+      for (const [file, source] of content) {
+        if (file === component.file || !/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
+        if (expression.test(source)) consumers.push(file);
+      }
+    }
+    return { ...component, consumers };
+  });
 
   const errors = [];
   const warnings = [];
   const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia'];
+  const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
+  const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const routeIds = new Set(routes.map(route => route.id));
 
   if (!index) errors.push('index.html não encontrado.');
@@ -425,9 +450,42 @@ async function main() {
     const page = pages.get(id);
     if (!routeIds.has(id)) errors.push('Rota-base ausente: ' + id + '.');
     if (!page || !page.js || !page.css) errors.push('Página ' + id + ': JS ou CSS ausente.');
-    if (page && page.js && !/export\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
+    if (page && page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
       errors.push('Página ' + id + ': não exporta montar().');
     }
+  }
+
+  for (const route of routes) {
+    const slug = route.id.split('/').filter(Boolean).pop();
+    const page = pages.get(slug);
+    if (!page) {
+      if (route.source === 'registro-dinâmico-estático') {
+        errors.push('Rota dinâmica ' + route.id + ': módulo paginas/' + slug + '/ não foi encontrado.');
+      }
+      continue;
+    }
+    if (!page.js || !page.css) errors.push('Rota ' + route.id + ': JS ou CSS ausente.');
+    if (page.js && !/\bexport\s+(?:async\s+)?function\s+montar\b/.test(content.get(page.js) || '')) {
+      errors.push('Rota ' + route.id + ': módulo não exporta montar().');
+    }
+  }
+
+  for (const [slug, page] of pages) {
+    const registered = routeIds.has(slug) || routeIds.has('recursos/' + slug);
+    if (!registered) errors.push('Módulo paginas/' + slug + '/ existe, mas não possui rota registrada.');
+    if (!page.js || !page.css) errors.push('Módulo paginas/' + slug + '/ precisa de JS e CSS.');
+  }
+
+  const bottomIds = bottomItems.map(item => item.id);
+  const plusIds = plusItems.map(item => item.id);
+  if (JSON.stringify(bottomIds) !== JSON.stringify(expectedBottomItems)) {
+    errors.push('Menu inferior fora da ordem definida. Esperado: ' + expectedBottomItems.join(' → ') + '; encontrado: ' + bottomIds.join(' → ') + '.');
+  }
+  if (JSON.stringify(plusIds) !== JSON.stringify(expectedPlusItems)) {
+    errors.push('Opções do botão + fora da ordem definida. Esperado: ' + expectedPlusItems.join(', ') + '; encontrado: ' + plusIds.join(', ') + '.');
+  }
+  for (const item of plusItems) {
+    if (!routeIds.has(item.id)) errors.push('Opção do botão + sem rota registrada: ' + item.id + '.');
   }
 
   for (const id of ['app-header', 'app-page', 'app-footer']) {
@@ -438,11 +496,14 @@ async function main() {
     errors.push('index.html não carrega registro de páginas e roteador.');
   }
   if (missingRefs.length) errors.push('Referências locais ausentes no index.html: ' + missingRefs.join(', ') + '.');
+  if (missingImports.length) {
+    for (const item of missingImports) errors.push('Importação local não resolvida em ' + item.file + ': ' + item.target + '.');
+  }
 
   for (const file of files) {
     const name = rel(file);
     const source = content.get(name);
-    if (/\.(js|mjs)$/.test(name) && !name.startsWith('scripts/')) {
+    if (/\.(js|mjs)$/.test(name)) {
       const error = syntaxError(source, name);
       if (error) errors.push(error);
     }
@@ -454,6 +515,10 @@ async function main() {
 
   if (emitted.has('periodo-alterado') && !listened.has('periodo-alterado')) {
     warnings.push('periodo-alterado é emitido, mas não há consumidor estático identificado.');
+  }
+  if (unresolvedEvents.length) {
+    warnings.push('Há nomes de eventos em expressões dinâmicas que não puderam ser resolvidos estaticamente: ' +
+      unresolvedEvents.map(item => item.file + ' (' + item.kind + ': ' + item.expression + ')').join('; ') + '.');
   }
   if (!dataSignals.storage.length && !dataSignals.network.length && !dataSignals.database.length) {
     warnings.push('Nenhuma persistência, API/rede ou conexão de banco foi detectada no código analisado.');
