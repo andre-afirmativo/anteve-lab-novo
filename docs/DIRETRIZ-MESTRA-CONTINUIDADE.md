@@ -157,7 +157,7 @@ Fluxo obrigatório:
 6. Executar testes relevantes, corrigir falhas e validar a integração.
 7. Atualizar documentação, mapas e esta diretriz na mesma entrega.
 8. Informar apenas resultados confirmados, incluindo arquivos, módulos, testes, PR, commit, integração e pendências.
-9. Não publicar na Web nem executar publicação/entrega externa sem pedido expresso.
+9. Toda modificação no aplicativo deve ser publicada na Web para teste do usuário, como etapa obrigatória da própria entrega. A publicação deve ocorrer após integração e validações técnicas, sem exigir pedido adicional a cada modificação. Não publicar alterações documentais isoladas que não modifiquem o aplicativo, salvo solicitação expressa.
 10. Não ocultar falhas, limitações ou verificações que não puderam ser feitas.
 
 Não pedir ao usuário para repetir informações já presentes nesta diretriz ou confirmáveis no repositório. Se houver conflito entre este documento e o estado real do GitHub, o estado real deve ser investigado; corrigir a diretriz com evidência, sem apagar o histórico.
@@ -209,7 +209,7 @@ Use este formato para cada nova atualização:
 
 ## 9. Verificação obrigatória de publicação Web
 
-Quando o usuário autorizar uma publicação Web:
+Para toda modificação do aplicativo, a publicação Web para teste do usuário é obrigatória. Aplicar o seguinte procedimento:
 
 1. Identificar o commit exato que deve ser disponibilizado.
 2. Verificar a execução do workflow **pages build and deployment** associada ao commit.
@@ -307,14 +307,14 @@ Não encerrar a execução com expressões como “PR criada”, “workflow ini
 ### 12.3 Autoridade para integrar e publicar
 
 - **EXECUTE**, após escopo definido e autorizado, permite concluir a implementação, corrigir falhas, abrir PR e integrar na `main` quando os critérios e checks estiverem aprovados. Não solicitar nova autorização para cada etapa operacional já contida no escopo.
-- A integração não autoriza por si só publicação externa se o pedido não incluir publicação.
-- Se o usuário pedir expressamente para executar e entregar/publicar a Web, isso inclui integração e publicação Web no escopo aprovado; não pedir confirmação repetida.
+- A integração de uma modificação do aplicativo deve ser seguida de publicação Web para teste, mesmo que o pedido original não repita a palavra “publicar”. Essa publicação é parte obrigatória do fluxo de entrega já autorizado.
+- Alterações exclusivamente documentais, sem mudança no aplicativo, não exigem publicação Web. Se a documentação alterar o protocolo operacional de publicação, atualizar a diretriz e aplicar a regra às próximas modificações do aplicativo.
 - Ações destrutivas, mudanças fora do escopo, alteração de credenciais, custos ou decisões irreversíveis não previstas continuam exigindo autorização específica.
 - Nunca alterar outros repositórios, aplicativos ou branches fora do projeto definido.
 
 ### 12.4 Link permanente e conferência obrigatória da Web
 
-Quando a entrega incluir publicação Web, a resposta final deve conter obrigatoriamente o **link permanente de acesso à aplicação**, e não apenas o link da PR, do workflow ou de um preview temporário.
+Em toda entrega que modifique o aplicativo, a publicação Web para teste é obrigatória e a resposta final deve conter o **link permanente de acesso à aplicação**, e não apenas o link da PR, do workflow ou de um preview temporário.
 
 Para este projeto, o endereço público permanente configurado é:
 
@@ -363,3 +363,17 @@ A resposta final de uma entrega deve informar, conforme aplicável: PR, commit i
 - **Publicação:** não solicitada nesta operação; nenhuma publicação Web deve ser acionada.
 - **Pendências e riscos:** validar checks da PR, integrar na `main` e confirmar o conteúdo integrado.
 - **Próxima retomada:** usar este protocolo em toda execução autorizada; quando uma entrega Web for solicitada, apresentar e conferir o link permanente https://andre-afirmativo.github.io/anteve-lab-novo/.
+
+
+### 2026-12-12 — Publicação Web obrigatória após toda modificação do aplicativo
+
+- **Estado:** proposta documental em branch; aguardando validação e integração.
+- **Resumo:** estabelece que toda modificação do aplicativo deve ser integrada, validada e publicada na Web para teste do usuário, sem exigir novo pedido explícito de publicação a cada entrega. A exceção são alterações exclusivamente documentais que não modifiquem o aplicativo.
+- **Módulo(s):** governança, continuidade e entrega Web.
+- **Arquivos/documentos:** `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md`.
+- **PR:** pendente de abertura.
+- **Commit integrado:** pendente.
+- **Testes:** conferência textual das regras e consistência das seções 7, 9, 12.3 e 12.4; checks automáticos da PR pendentes.
+- **Publicação:** não aplicável a esta alteração exclusivamente documental.
+- **Pendências e riscos:** integrar a atualização na `main` após checks; confirmar o texto integrado.
+- **Próxima retomada:** aplicar publicação Web obrigatória a toda próxima modificação do aplicativo e entregar o link permanente verificado.
