@@ -4,6 +4,7 @@
 
 | Página | Módulo | Estado pelo conteúdo encontrado |
 | --- | --- | --- |
+| aparencia | paginas/aparencia/aparencia.js | Módulo encontrado; validar no navegador |
 | cartao | paginas/cartao/cartao.js | Estrutura inicial / em construção |
 | dashboard | paginas/dashboard/dashboard.js | Estrutura inicial / em construção |
 | diarios | paginas/diarios/diarios.js | Estrutura inicial / em construção |
@@ -37,4 +38,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: ad4a346e0ee5bd77816a.
+Fingerprint do código: 66875f9b33ad32ffb26e.
