@@ -598,6 +598,10 @@ test('Menu lateral reproduz a hierarquia da V2 sem conectar páginas ainda inexi
         itens: ['Aparência', 'Período do resumo', 'Notificações']
       },
       {
+        titulo: 'Organização',
+        itens: ['Notas']
+      },
+      {
         titulo: 'Segurança',
         itens: ['Privacidade', 'Bloqueio', 'Meus aparelhos', 'Cópias de segurança']
       },
