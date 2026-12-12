@@ -74,7 +74,7 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | .github/workflows/browser-smoke.yml | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 

@@ -288,3 +288,136 @@ test('Shell e navegação permanecem dentro da largura em viewport móvel', asyn
     await page.close();
   }
 });
+
+
+test('Calendário global alterna Dia, Mês e Ano e publica o período escolhido', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo();
+
+  try {
+    await page.evaluate(() => {
+      window.__periodChanges = [];
+      document.addEventListener('periodo-alterado', evento => {
+        window.__periodChanges.push({
+          data: evento.detail.data.toISOString(),
+          modo: evento.detail.modo
+        });
+      });
+    });
+
+    const botaoPeriodo = page.locator('.cab__mes-btn');
+    await botaoPeriodo.click();
+    await page.locator('.cab__seletor--aberto .cal').waitFor({ state: 'visible' });
+    assert.equal(await botaoPeriodo.getAttribute('aria-expanded'), 'true');
+
+    await page.locator('.cal [data-modo="dia"]').click();
+    await page.locator('.cal [data-modo="dia"].cal__modo--ativo').waitFor({ state: 'visible' });
+    await page.locator('.cal [data-v="15"]').click();
+
+    const diaSelecionado = await page.locator('.cab__mes-nome').textContent();
+    assert.match(diaSelecionado, /^15 de /);
+    assert.equal(await botaoPeriodo.getAttribute('aria-expanded'), 'false');
+
+    let eventos = await page.evaluate(() => window.__periodChanges);
+    assert.equal(eventos.at(-1).modo, 'dia');
+    assert.equal(new Date(eventos.at(-1).data).getDate(), 15);
+
+    await botaoPeriodo.click();
+    await page.locator('.cab__seletor--aberto .cal').waitFor({ state: 'visible' });
+    await page.locator('.cal [data-modo="mes"]').click();
+    await page.locator('.cal [data-modo="mes"].cal__modo--ativo').waitFor({ state: 'visible' });
+    await page.locator('.cal [data-v="2"]').click();
+
+    assert.equal((await page.locator('.cab__mes-nome').textContent()).trim(), 'Março');
+    eventos = await page.evaluate(() => window.__periodChanges);
+    assert.equal(eventos.at(-1).modo, 'mes');
+    assert.equal(new Date(eventos.at(-1).data).getMonth(), 2);
+    assert.equal(new Date(eventos.at(-1).data).getDate(), 1);
+
+    await botaoPeriodo.click();
+    await page.locator('.cab__seletor--aberto .cal').waitFor({ state: 'visible' });
+    await page.locator('.cal [data-modo="ano"]').click();
+    await page.locator('.cal [data-modo="ano"].cal__modo--ativo').waitFor({ state: 'visible' });
+
+    const anoAtual = await page.evaluate(() => new Date().getFullYear());
+    await page.locator('.cal [data-v="' + (anoAtual + 1) + '"]').click();
+
+    assert.equal((await page.locator('.cab__mes-nome').textContent()).trim(), String(anoAtual + 1));
+    eventos = await page.evaluate(() => window.__periodChanges);
+    assert.equal(eventos.at(-1).modo, 'ano');
+    assert.equal(new Date(eventos.at(-1).data).getFullYear(), anoAtual + 1);
+    assert.equal(new Date(eventos.at(-1).data).getMonth(), 0);
+
+    assert.deepEqual(runtimeErrors, [], 'O calendário não deve gerar exceções JavaScript.');
+  } finally {
+    await page.close();
+  }
+});
+
+test('Inicializar o Shell repetidamente não duplica componentes ou ouvintes visuais', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo();
+
+  try {
+    await page.evaluate(() => {
+      window.renderAppShell();
+      window.renderAppShell();
+      window.Navegacao.iniciar();
+      window.MenuInferior.iniciar();
+      window.MenuLateral.iniciar();
+    });
+
+    const contagens = await page.evaluate(() => ({
+      cabecalho: document.querySelectorAll('#app-header .cab').length,
+      pagina: document.querySelectorAll('#app-page').length,
+      rodape: document.querySelectorAll('#app-footer .app-footer').length,
+      menuInferior: document.querySelectorAll('body > nav.mi').length,
+      menuLateral: document.querySelectorAll('body > .menu-raiz').length,
+      folhaLancamentos: document.querySelectorAll('body > .fl-raiz').length
+    }));
+
+    assert.deepEqual(contagens, {
+      cabecalho: 1,
+      pagina: 1,
+      rodape: 1,
+      menuInferior: 1,
+      menuLateral: 1,
+      folhaLancamentos: 0
+    });
+
+    await page.locator('.mi__mais').click();
+    await page.locator('.fl-raiz--aberta').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('body > .fl-raiz').count(), 1,
+      'Interações após inicialização repetida não devem criar folhas duplicadas.');
+
+    assert.deepEqual(runtimeErrors, [], 'Inicializações idempotentes não devem gerar exceções.');
+  } finally {
+    await page.close();
+  }
+});
+
+test('Escape fecha calendário, menu lateral e folha de lançamentos', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo();
+
+  try {
+    const calendario = page.locator('.cab__mes-btn');
+    await calendario.click();
+    await page.locator('.cab__seletor--aberto .cal').waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('.cab__mes-btn')?.getAttribute('aria-expanded') === 'false');
+    assert.equal(await page.locator('.cab__seletor--aberto').count(), 0);
+
+    await page.locator('.cab [data-acao="menu"]').click();
+    await page.waitForFunction(() => document.querySelector('.menu-raiz')?.classList.contains('menu-raiz--aberto'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.menu-raiz')?.classList.contains('menu-raiz--aberto'));
+
+    await page.locator('.mi__mais').click();
+    await page.locator('.fl-raiz--aberta').waitFor({ state: 'attached' });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.fl-raiz--aberta'));
+    await page.waitForFunction(() => document.querySelector('.mi__mais')?.getAttribute('aria-expanded') === 'false');
+
+    assert.deepEqual(runtimeErrors, [], 'O Escape não deve gerar exceções JavaScript.');
+  } finally {
+    await page.close();
+  }
+});
