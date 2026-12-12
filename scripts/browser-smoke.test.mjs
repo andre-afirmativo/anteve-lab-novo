@@ -478,3 +478,92 @@ test('Escape fecha calendário, menu lateral e folha de lançamentos', async () 
     await page.close();
   }
 });
+
+
+test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta seus listeners', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo();
+
+  try {
+    await page.evaluate(() => window.Navegacao.navegar('recursos'));
+    await aguardarRota(page, 'recursos');
+
+    const secoes = await page.locator('#app-page .recursos__titulo-secao').allTextContents();
+    assert.deepEqual(secoes, ['Financeiro', 'Consultas', 'Ferramentas', 'Organização']);
+
+    await page.evaluate(() => {
+      const idContas = ['recursos', 'contas'].join('/');
+      const idExtra = ['recursos', 'recurso-extra-smoke'].join('/');
+      window.RegistroPaginas.registrar({
+        id: idContas,
+        titulo: 'Contas cadastradas',
+        carregar: async () => ({ montar({ container }) {
+          container.innerHTML = '<section><h1>Contas cadastradas</h1></section>';
+        } })
+      });
+      window.RegistroPaginas.registrar({
+        id: idExtra,
+        titulo: 'Recurso extra de teste',
+        carregar: async () => ({ montar({ container }) {
+          container.innerHTML = '<section><h1>Recurso extra de teste</h1></section>';
+        } })
+      });
+    });
+
+    const financeiro = page.locator('#app-page .recursos__secao').filter({ hasText: 'Financeiro' });
+    await financeiro.locator('a[data-recurso-id="recursos/contas"]').waitFor({ state: 'visible' });
+    const outros = page.locator('#app-page .recursos__secao').filter({ hasText: 'Outros recursos' });
+    await outros.locator('a[data-recurso-id="recursos/recurso-extra-smoke"]').waitFor({ state: 'visible' });
+
+    await page.locator('a[data-recurso-id="recursos/contas"]').click();
+    await aguardarRota(page, 'recursos/contas');
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Contas cadastradas');
+
+    await page.evaluate(() => window.Navegacao.navegar('recursos'));
+    await aguardarRota(page, 'recursos');
+    await page.evaluate(() => {
+      window.__listarChamadas = 0;
+      window.__listarOriginal = window.RegistroPaginas.listarRecursos;
+      window.RegistroPaginas.listarRecursos = () => {
+        window.__listarChamadas += 1;
+        return [
+          { id: 'recursos/recurso-extra-smoke', titulo: 'Recurso extra de teste' },
+          { id: 'recursos/recurso-extra-smoke', titulo: 'Duplicado' },
+          { id: 'recursos/contas', titulo: 'Contas cadastradas' },
+          { id: 'recursos/sem-titulo', titulo: ' ' },
+          null,
+          { id: 'rota-invalida', titulo: 'Rota inválida' }
+        ];
+      };
+      document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
+    });
+
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').length === 1
+    );
+    assert.equal(await page.locator('#app-page a[data-recurso-id="recursos/recurso-extra-smoke"]').count(), 1);
+    assert.equal(await page.locator('#app-page a[data-recurso-id="rota-invalida"]').count(), 0);
+
+    await page.evaluate(() => window.Navegacao.navegar('meu-mes'));
+    await aguardarRota(page, 'meu-mes');
+    const chamadasAposDesmontar = await page.evaluate(() => window.__listarChamadas);
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('registro-paginas-atualizado')));
+    assert.equal(await page.evaluate(() => window.__listarChamadas), chamadasAposDesmontar,
+      'A tela desmontada não deve manter listener ativo.');
+
+    await page.evaluate(() => window.Navegacao.navegar('recursos'));
+    await aguardarRota(page, 'recursos');
+    await page.evaluate(() => {
+      window.RegistroPaginas.listarRecursos = () => [];
+      document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
+    });
+    assert.equal(await page.locator('#app-page .recursos__titulo-secao').count(), 4);
+    assert.equal(await page.locator('#app-page .recursos__vazio').count(), 4);
+    await page.evaluate(() => {
+      window.RegistroPaginas.listarRecursos = window.__listarOriginal;
+    });
+
+    assert.deepEqual(runtimeErrors, [], 'A tela Recursos não deve gerar exceções JavaScript.');
+  } finally {
+    await page.close();
+  }
+});

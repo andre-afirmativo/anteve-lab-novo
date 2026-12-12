@@ -11,7 +11,7 @@
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
 | meu-mes | paginas/meu-mes/meu-mes.js | Estrutura inicial / em construção |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
-| recursos | paginas/recursos/recursos.js | Módulo encontrado; validar no navegador |
+| recursos | paginas/recursos/recursos.js | Estrutura inicial / em construção |
 | saida | paginas/saida/saida.js | Estrutura inicial / em construção |
 
 ## Peças compartilhadas detectadas
@@ -37,4 +37,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bbef44b5c7a0e9038e74.
+Fingerprint do código: 17ed4229516375a1814e.
