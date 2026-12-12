@@ -46,4 +46,4 @@ A automação usa análise estática. Relações ambíguas são sinalizadas para
 
 ## Ambiente
 
-As páginas iniciais usam dados fictícios. A integração com o motor financeiro permanece separada.
+As páginas iniciais usam dados fictícios. A integração com o motor financeiro permanece separada. A reprodução das telas V2 deve manter os módulos isolados e não pressupõe conexão antecipada entre rotas.
