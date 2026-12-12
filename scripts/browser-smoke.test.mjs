@@ -469,6 +469,13 @@ test('Recursos agrupa os módulos registrados, atualiza dinamicamente e desmonta
     await page.evaluate(() => window.Navegacao.navegar('recursos'));
     await aguardarRota(page, 'recursos');
 
+    const apiRegistro = await page.evaluate(() => ({
+      listar: typeof window.RegistroPaginas.listar,
+      listarRecursos: typeof window.RegistroPaginas.listarRecursos
+    }));
+    assert.equal(apiRegistro.listar, 'function', 'O registro geral de páginas deve permanecer extensível.');
+    assert.equal(apiRegistro.listarRecursos, 'undefined', 'A listagem dinâmica antiga de Recursos foi removida.');
+
     const secoes = await page.locator('#app-page .recursos__titulo-secao').allTextContents();
     assert.deepEqual(secoes, ['Financeiro', 'Ferramentas', 'Consultas', 'Organização']);
 

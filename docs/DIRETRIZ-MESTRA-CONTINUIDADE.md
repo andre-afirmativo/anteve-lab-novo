@@ -546,3 +546,41 @@ Este registro atualiza o estado da entrada anterior da PR #22 sem apagar seu his
 ### 13.1 Conteúdo provisório e critérios dos testes
 
 Textos internos, títulos, descrições, rótulos, dados demonstrativos e botões/controles de apresentação das páginas em construção são provisórios e poderão ser substituídos durante a implementação funcional. Os testes automatizados não devem exigir a redação, o nome ou a composição visual desses elementos enquanto não houver especificação aprovada. Devem validar a estrutura semântica necessária, a existência de elementos principais, navegação por identificadores/rotas, comportamento funcional efetivamente especificado, acessibilidade estrutural, carregamento, integração e ausência de erros. Não usar conteúdo temporário como contrato de teste. Quando um texto, rótulo ou controle for definido como requisito funcional pelo usuário, testar esse requisito explicitamente.
+
+### 2026-12-12 — Registro corretivo: PR #27 integrada
+
+- **Estado:** INTEGRADA e VALIDADA.
+- **Resumo:** a PR #27 corrigiu o mapeador para extrair e validar a estrutura fixa de Recursos (quatro grupos e quinze itens), mantendo o evento `registro-paginas-atualizado` apenas para atualizar a disponibilidade de destinos já previstos.
+- **Arquivos/documentos:** `scripts/architecture-map.mjs`, `scripts/architecture-map.test.mjs`, `README.md` e os nove mapas em `docs/arquitetura/`.
+- **PR:** [#27 — Corrige o mapeamento da estrutura fixa de Recursos](https://github.com/andre-afirmativo/anteve-lab-novo/pull/27).
+- **Commit integrado:** `e5b0c295653de4abde479d50a03fcfbf4929c5fd`.
+- **Testes:** 22/22 testes unitários do mapeador aprovados; checks de mapeamento e navegador da PR aprovados.
+- **Publicação Web:** a alteração foi documental/mapeador; não exigiu nova publicação funcional.
+- **Pendências:** nenhuma pendência da PR #27.
+
+### 2026-12-12 — PR #28: remoção da demonstração de Meu Mês
+
+- **Estado:** INTEGRADA, VALIDADA e PUBLICADA.
+- **Resumo:** removida a demonstração fictícia da página Meu Mês; os testes deixaram de exigir textos de apresentação provisórios e mantiveram os contratos estruturais e funcionais. O teste de Recursos valida os quatro grupos, os quinze itens e a ordem aprovada.
+- **Arquivos/documentos:** `paginas/meu-mes/meu-mes.js`, `scripts/browser-smoke.test.mjs`, esta diretriz e os nove mapas arquiteturais.
+- **PR:** [#28 — Remove demonstração antiga de Meu Mês](https://github.com/andre-afirmativo/anteve-lab-novo/pull/28).
+- **Commit integrado:** `95d7105944cab806f799b3440da5345457af445c`.
+- **Testes da PR:** mapeador aprovado (run [48975097215](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975097215)); navegador aprovado (run [48975097261](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975097261)).
+- **Pós-merge:** mapeador aprovado (run [48975186256](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975186256)); navegador aprovado contra o endereço permanente após confirmar a publicação da `main` em `b5ce6103e70d83e251f1b2e8b34ea368d2301635` (run [48975186193](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975186193)).
+- **Versionamento:** workflow aprovado (run [48975186243](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975186243)); versão `v0.8.10`, anterior `v0.8.9`, cache/build `11`.
+- **Publicação Web:** Pages aprovado (run [48975200159](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48975200159)); commit publicado `b5ce6103e70d83e251f1b2e8b34ea368d2301635`. Smoke test confirmou resposta do endereço permanente e 10/10 testes aprovados.
+- **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
+- **Pendências:** nenhuma pendência obrigatória da PR #28.
+
+### 2026-12-12 — Etapa 2: limpeza de APIs e estilos legados comprovadamente sem uso
+
+- **Estado:** em validação na PR #29.
+- **Resumo:** após conferir consumidores nos módulos JavaScript, componentes e páginas, foi iniciada a remoção dos metadados e da listagem dinâmica antiga de Recursos (`mostrarEmRecursos` e `listarRecursos`). O registro extensível, `listar()`, a navegação SPA, `obter()`, o campo `itemMenuInferior` e o evento `registro-paginas-atualizado` permanecem. Também foram removidos estilos do scaffold antigo sem consumidores: cabeçalho/navegação antigos, hero/títulos de seção, grids, cards, badges, botão primário, agrupador de botões e espaçadores; mantidos os estilos estruturais do Shell e os botões secundários usados pelos componentes ativos. O CSS específico do Meu Mês foi limpo.
+- **Módulo(s):** RegistroPaginas, estilos globais e Meu Mês.
+- **Arquivos:** `base/registro-paginas.js`, `base/components.css`, `paginas/meu-mes/meu-mes.css`, `docs/DIRETRIZ-MESTRA-CONTINUIDADE.md` e mapas gerados.
+- **PR:** [#29 — Remove APIs e estilos legados sem consumidores](https://github.com/andre-afirmativo/anteve-lab-novo/pull/29).
+- **Commit integrado:** pendente.
+- **Testes:** workflows da PR pendentes; a validação existente cobre nove rotas, Shell, menus, registro extensível, atualização de Recursos, navegação, responsividade e ausência de erros.
+- **Publicação Web:** pendente após integração.
+- **Pendências e riscos:** conferir a saída do gerador arquitetural, passar os dois workflows, integrar, acompanhar versionamento/Pages e validar o link permanente.
+- **Próxima retomada:** concluir a PR #29, fazer uma revisão final do diff e da auditoria, e registrar a publicação efetiva.

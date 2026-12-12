@@ -8,28 +8,27 @@
   const scriptAtual = document.currentScript;
   const raiz = new URL('../', scriptAtual.src);
 
-  function criarRegistro(id, titulo, descricao, arquivo, itemMenuInferior, mostrarEmRecursos) {
+  function criarRegistro(id, titulo, descricao, arquivo, itemMenuInferior) {
     return {
       id,
       titulo,
       descricao,
       itemMenuInferior: itemMenuInferior || null,
-      mostrarEmRecursos: Boolean(mostrarEmRecursos),
       css: new URL(`paginas/${arquivo}/${arquivo}.css?v=11`, raiz).href,
       carregar: () => import(new URL(`paginas/${arquivo}/${arquivo}.js?v=11`, raiz).href)
     };
   }
 
   const paginas = new Map([
-    ['meu-mes', criarRegistro('meu-mes', 'Meu Mês', 'Resumo mensal do aplicativo.', 'meu-mes', 'meu-mes', false)],
-    ['perspectiva', criarRegistro('perspectiva', 'Perspectiva', 'Visão de planejamento e acompanhamento.', 'perspectiva', 'perspectiva', false)],
-    ['dashboard', criarRegistro('dashboard', 'Dashboard', 'Painel de indicadores do aplicativo.', 'dashboard', 'dashboard', false)],
-    ['recursos', criarRegistro('recursos', 'Recursos', 'Área destinada às páginas e ferramentas futuras.', 'recursos', 'recursos', false)],
-    ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null, true)],
-    ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null, true)],
-    ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null, true)],
-    ['cartao', criarRegistro('cartao', 'Cartão', 'Área de cartões e faturas.', 'cartao', null, true)],
-    ['economia', criarRegistro('economia', 'Economia', 'Área de economia e reservas.', 'economia', null, true)]
+    ['meu-mes', criarRegistro('meu-mes', 'Meu Mês', 'Resumo mensal do aplicativo.', 'meu-mes', 'meu-mes')],
+    ['perspectiva', criarRegistro('perspectiva', 'Perspectiva', 'Visão de planejamento e acompanhamento.', 'perspectiva', 'perspectiva')],
+    ['dashboard', criarRegistro('dashboard', 'Dashboard', 'Painel de indicadores do aplicativo.', 'dashboard', 'dashboard')],
+    ['recursos', criarRegistro('recursos', 'Recursos', 'Área destinada às páginas e ferramentas futuras.', 'recursos', 'recursos')],
+    ['entrada', criarRegistro('entrada', 'Entrada', 'Registro de entradas.', 'entrada', null)],
+    ['saida', criarRegistro('saida', 'Saída', 'Registro de saídas.', 'saida', null)],
+    ['diarios', criarRegistro('diarios', 'Diários', 'Acompanhamento dos gastos diários.', 'diarios', null)],
+    ['cartao', criarRegistro('cartao', 'Cartão', 'Área de cartões e faturas.', 'cartao', null)],
+    ['economia', criarRegistro('economia', 'Economia', 'Área de economia e reservas.', 'economia', null)]
   ]);
 
   function registrar(definicao) {
@@ -49,8 +48,7 @@
       descricao: String(definicao.descricao || ''),
       css: definicao.css || null,
       carregar: definicao.carregar,
-      itemMenuInferior: 'recursos',
-      mostrarEmRecursos: true
+      itemMenuInferior: 'recursos'
     };
 
     paginas.set(id, pagina);
@@ -66,9 +64,5 @@
     return Array.from(paginas.values());
   }
 
-  function listarRecursos() {
-    return listar().filter(pagina => pagina.mostrarEmRecursos);
-  }
-
-  window.RegistroPaginas = { registrar, obter, listar, listarRecursos };
+  window.RegistroPaginas = { registrar, obter, listar };
 })();
