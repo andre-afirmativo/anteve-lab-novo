@@ -186,8 +186,9 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
 
   try {
     await page.evaluate(() => {
+      const registrarPagina = window.RegistroPaginas['registrar'].bind(window.RegistroPaginas);
       window.__smokeCleanupCount = 0;
-      window.RegistroPaginas.registrar({
+      registrarPagina({
         id: 'recursos/browser-smoke',
         titulo: 'Página temporária de teste',
         descricao: 'Registro usado somente pela validação automatizada.',
@@ -221,8 +222,9 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
     await verificarCssDaPagina(page, 'meu-mes');
 
     await page.evaluate(() => {
+      const registrarPagina = window.RegistroPaginas['registrar'].bind(window.RegistroPaginas);
       window.__slowRouteMounts = 0;
-      window.RegistroPaginas.registrar({
+      registrarPagina({
         id: 'recursos/lenta-smoke',
         titulo: 'Rota lenta de teste',
         css: null,
@@ -236,7 +238,7 @@ test('Registro de Recursos, desmontagem e navegação rápida não deixam págin
           }), 450);
         })
       });
-      window.RegistroPaginas.registrar({
+      registrarPagina({
         id: 'recursos/rapida-smoke',
         titulo: 'Rota rápida de teste',
         css: null,

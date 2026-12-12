@@ -66,4 +66,4 @@ jobs:
           exit 1
 
       - name: Testes reais de navegador
-        run: node --test tests/browser-smoke.test.mjs
+        run: node --test scripts/browser-smoke.test.mjs
