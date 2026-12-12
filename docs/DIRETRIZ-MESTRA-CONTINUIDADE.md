@@ -518,7 +518,7 @@ Este registro atualiza o estado da entrada anterior da PR #22 sem apagar seu his
 ### 2026-12-12 — Estrutura fixa de Recursos conforme referência do usuário
 
 - **Estado:** implementação na branch `feat/recursos-estrutura-referencia`; validação e integração pendentes.
-- **Resumo:** reproduz a ordem e os agrupamentos das capturas: Financeiro (Contas, Cartões, Diários, Economia, Objetivos, Desafios, Cashback e ANTEVÊ Inteligente), Ferramentas (Calculadoras e simuladores), Consultas (Atividades, Maiores gastos e Exportar informações) e Organização (Notas, Lista de Compras e Lixeira). As cores foram explicitamente desconsideradas. Itens sem página registrada aparecem como estrutura sem link; rotas existentes continuam navegáveis. Itens fora da relação aprovada e a seção dinâmica “Outros recursos” deixam de ser exibidos.
+- **Resumo:** reproduz a ordem e os agrupamentos das capturas: Financeiro (Contas, Cartões, Diários, Economia, Objetivos, Desafios, Cashback e ANTEVÊ Inteligente), Ferramentas (Calculadoras e simuladores), Consultas (Atividades, Maiores gastos e Exportar informações) e Organização (Notas, Lista de Compras e Lixeira). As cores foram explicitamente desconsideradas: não houve alteração de paleta, tokens ou semântica cromática. Itens sem página registrada aparecem como estrutura sem link; rotas existentes continuam navegáveis. Itens fora da relação aprovada e a seção dinâmica “Outros recursos” deixam de ser exibidos.
 - **Módulo(s):** Recursos e RegistroPaginas.
 - **Arquivos:** `paginas/recursos/recursos.js`, `paginas/recursos/recursos.css`, `scripts/browser-smoke.test.mjs`.
 - **PR:** pendente de abertura.
