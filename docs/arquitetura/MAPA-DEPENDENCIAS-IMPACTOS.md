@@ -82,6 +82,7 @@
 | Modificado | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
 | Adicionado | — | aplicacao/notas/servico-notas.js | Arquivo de suporte: avaliar consumidores e referências. |
 | Modificado | — | base/registro-paginas.js | Base / Shell / navegação: possível impacto global. |
+| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
 | Adicionado | — | dominio/notas/nota.js | Arquivo de suporte: avaliar consumidores e referências. |
 | Adicionado | — | infraestrutura/notas/repositorio-indexeddb.js | Arquivo de suporte: avaliar consumidores e referências. |
 | Adicionado | — | paginas/notas/notas.css | Página independente: impacto primário no próprio módulo e seus contratos. |

@@ -58,3 +58,6 @@ As páginas iniciais usam dados fictícios. A integração com o motor financeir
 A página Notas está disponível pela opção **Organização → Notas** no menu lateral e pela rota `#/notas`. Sua apresentação fica em `paginas/notas/`, as regras em `dominio/notas/`, os casos de uso em `aplicacao/notas/` e o adaptador de armazenamento em `infraestrutura/notas/`.
 
 As notas são persistidas no IndexedDB do navegador, no banco `anteve-lab-notas-v1`. Criação, edição, exclusão lógica, pesquisa, ordenação, recuperação como cópia e limpeza confirmada permanecem após atualizar a página. O armazenamento pertence ao perfil deste navegador/aparelho: **não existe sincronização com nuvem, conta ou outro dispositivo nesta entrega**.
+
+
+A página Notas é acessada pelo menu lateral em **Organização → Notas**. Para validar a persistência, recarregue o navegador: as anotações continuam armazenadas localmente neste aparelho.
