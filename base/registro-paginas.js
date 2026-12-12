@@ -54,7 +54,7 @@
     };
 
     paginas.set(id, pagina);
-    document.dispatchEvent(new CustomEvent('registro-paginas-atualizado'));
+    document.dispatchEvent(new CustomEvent('registro-paginas-atualizado', { detail: { id, titulo: pagina.titulo } }));
     return pagina;
   }
 

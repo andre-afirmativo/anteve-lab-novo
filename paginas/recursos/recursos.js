@@ -19,6 +19,16 @@ export function montar({ container }) {
   descricao.className = 'pagina__descricao';
   descricao.textContent = 'Esta área receberá as páginas e ferramentas futuras do ANTEVÊ.';
 
+  if (!window.RegistroPaginas.obter('recursos/relatorios')) {
+    window.RegistroPaginas.registrar({
+      id: 'recursos/relatorios',
+      titulo: 'Relatórios',
+      descricao: 'Página de validação do registro independente.',
+      css: new URL('../relatorios/relatorios.css', import.meta.url).href,
+      carregar: () => import('../relatorios/relatorios.js')
+    });
+  }
+
   const lista = document.createElement('div');
   lista.className = 'pagina__lista-recursos';
 

@@ -1,0 +1,8 @@
+@import "./tema.css";
+@import "./componentes/resumo-relatorios.css";
+
+.pagina--relatorios {
+  background-image: url("./assets/relatorios.svg");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+}
