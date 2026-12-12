@@ -38,6 +38,13 @@
 | --- | --- | --- |
 | base/registro-paginas.js | paginas/<arquivo>/<arquivo>.js | módulo de página dinâmico por registro |
 
+## Recursos construídos dinamicamente por template literal
+
+| Origem | Padrão de caminho | Base da URL | Tipo |
+| --- | --- | --- | --- |
+| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.css?v=8 | raiz | stylesheet dinâmica |
+| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.js?v=8 | raiz | módulo dinâmico |
+
 ## Eventos
 
 | Evento | Emissores | Consumidores |
