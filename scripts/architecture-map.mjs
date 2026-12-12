@@ -12,8 +12,8 @@ import { pathToFileURL } from 'node:url';
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs', 'arquitetura');
 const IGNORE_DIRS = new Set(['.git', 'node_modules', 'dist', 'coverage']);
-const EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.md', '.svg', '.xml', '.txt', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm']);
-const TEXT_EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.md', '.svg', '.xml', '.txt']);
+const EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.svg', '.xml', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.pdf']);
+const TEXT_EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.yml', '.yaml', '.svg', '.xml']);
 const GENERATED = '<!-- Gerado automaticamente por scripts/architecture-map.mjs. -->';
 
 const rel = file => path.relative(ROOT, file).split(path.sep).join('/');
@@ -150,19 +150,24 @@ function readStringLiteral(expression) {
 
 function collectStringConstants(source) {
   const constants = new Map();
-  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*([\x60'"])((?:\\.|(?!\2)[\s\S])*)\2/g;
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:([\x60'"])((?:\\.|(?!\2)[\s\S])*)\2|([A-Za-z_$][\w$]*))\s*;?/g;
   for (const match of source.matchAll(pattern)) {
     if (match[2] === String.fromCharCode(96) && match[3].includes('$' + '{')) continue;
-    constants.set(match[1], match[2] + match[3] + match[2]);
+    constants.set(match[1], match[2] ? match[2] + match[3] + match[2] : match[4]);
   }
   return constants;
 }
 
 function resolveStringExpression(expression, constants) {
-  const literal = readStringLiteral(expression);
-  if (literal !== null) return literal;
-  const identifier = String(expression || '').trim();
-  return constants.has(identifier) ? readStringLiteral(constants.get(identifier)) : null;
+  let value = String(expression || '').trim();
+  const visited = new Set();
+  while (constants.has(value) && !visited.has(value)) {
+    visited.add(value);
+    const resolved = readStringLiteral(constants.get(value));
+    if (resolved !== null) return resolved;
+    value = String(constants.get(value) || '').trim();
+  }
+  return readStringLiteral(value);
 }
 
 function collectObjectConstants(source) {
@@ -178,9 +183,9 @@ function collectObjectConstants(source) {
 
 function extractImportSpecifiers(source) {
   const targets = [];
-  const pattern = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]|\bfrom\s*['"]([^'"]+)['"]/g;
+  const pattern = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]|\bfrom\s*['"]([^'"]+)['"]|\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
   for (const match of source.matchAll(pattern)) {
-    const target = match[1] || match[2] || match[3];
+    const target = match[1] || match[2] || match[3] || match[4];
     if (target) targets.push(target);
   }
   return [...new Set(targets)];
@@ -344,15 +349,21 @@ function extractLocalResourceReferences(sourceFile, source) {
   const add = (target, kind) => {
     const value = String(target || '').trim();
     if (!value || value.startsWith('#') || /^var\(/i.test(value)) return;
+    const existing = references.find(reference => reference.target === value);
+    if (existing) {
+      if (kind === 'CSS @import') existing.kind = kind;
+      return;
+    }
     references.push({ file: sourceFile, target: value, kind });
   };
 
   if (ext === '.html' || ext === '.svg' || ext === '.xml') {
-    const attributes = /\b(?:src|href|poster|data-src)\s*=\s*(["'])(.*?)\1/gi;
+    const attributes = /\b(?:src|href|xlink:href|poster|data-src)\s*=\s*(["'])(.*?)\1/gi;
     for (const match of source.matchAll(attributes)) add(match[2], 'HTML/XML resource');
     const srcset = /\bsrcset\s*=\s*(["'])(.*?)\1/gi;
     for (const match of source.matchAll(srcset)) {
-      for (const entry of match[2].split(',')) add(entry.trim().split(/\s+/)[0], 'srcset resource');
+      const value = match[2].replace(/data:[^,\s]+,[^\s]+/gi, '');
+      for (const entry of value.split(',')) add(entry.trim().split(/\s+/)[0], 'srcset resource');
     }
   }
 
