@@ -628,3 +628,17 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Commit confirmado pelo Pages:** `29295090760286e732cde890064416e6db95a08f`.
 - **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
 - **Pendências desta alteração:** nenhuma.
+
+
+### 2026-12-12 — Reprodução inicial do menu lateral da V2 (PR #33)
+
+- **Estado:** em validação na PR #33; ainda não integrado.
+- **Resumo:** reproduz a hierarquia do menu lateral da V2 dentro da peça compartilhada existente. Inclui os três grupos e dez opções na ordem de referência, cabeçalho com avatar/saudação/nome/data fictícios, ação de acesso ao perfil e rodapé Sair separado. A opção condicional “Diferenças entre aparelhos” é controlada apenas por um sinalizador de demonstração, sem sincronização real.
+- **Módulo(s):** peça compartilhada Menu Lateral e teste de navegador.
+- **Arquivos:** `pecas/menu-lateral/menu-lateral.js`, `pecas/menu-lateral/menu-lateral.css`, `scripts/browser-smoke.test.mjs`, `README.md`.
+- **PR:** [#33 — Reproduz a estrutura do menu lateral da V2](https://github.com/andre-afirmativo/anteve-lab-novo/pull/33).
+- **Commit da branch:** `1010a1ccb68281ec63440de684b5f71b591bb4b6` (contém a implementação e o teste; documentação em atualização).
+- **Testes:** 22/22 testes unitários do mapeador aprovados. Geração dos mapas aprovada; conferência da documentação apontou mapas desatualizados e está sendo corrigida. Teste de navegador da PR em execução na última verificação.
+- **Publicação Web:** pendente de integração e validação final.
+- **Limites:** nenhuma rota ou página foi criada ou conectada. Perfil e Sair permanecem ações de demonstração, sem autenticação. Dados continuam fictícios. Shell, cabeçalho global, menu inferior e motor financeiro não foram alterados.
+- **Próxima retomada:** atualizar os mapas automáticos, concluir os testes da PR #33, integrar somente após aprovação e confirmar a publicação Web correspondente.
