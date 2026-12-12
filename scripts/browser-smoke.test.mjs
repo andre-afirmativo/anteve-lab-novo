@@ -172,6 +172,78 @@ test('Controles principais das telas mantêm estados e cálculos locais',async()
  }finally{await page.close();}
 });
 
+test('Fluxos locais de objetivos, desafios, economia, cashback, lixeira e exportação',async()=>{
+ const {page,runtimeErrors}=await abrirAplicativo();
+ try{
+  await page.evaluate(()=>window.Navegacao.navegar('recursos/objetivos'));await aguardarRota(page,'recursos/objetivos');
+  await page.getByRole('button',{name:'Criar objetivo'}).click();
+  await page.locator('[data-form="objective"] input[name="name"]').fill('Objetivo teste');
+  await page.locator('[data-form="objective"] input[name="start"]').fill('2026-12-12');
+  await page.locator('[data-form="objective"] input[name="end"]').fill('2027-06-30');
+  await page.locator('[data-form="objective"] input[name="target"]').fill('1200');
+  await page.locator('[data-form="objective"] button[type="submit"]').click();
+  const objective=page.locator('.ui-entity').filter({hasText:'Objetivo teste'});
+  await objective.getByRole('button',{name:'Avançar no objetivo'}).click();
+  await page.locator('[data-form="advance"] input[name="amount"]').fill('100');
+  await page.locator('[data-form="advance"] button[type="submit"]').click();
+  await objective.getByText(/100,00/).waitFor();
+  await objective.getByRole('button',{name:'Adicionar etapa'}).click();
+  await page.locator('[data-form="step"] input[name="label"]').fill('Etapa de teste');
+  await page.locator('[data-form="step"] button[type="submit"]').click();
+  await objective.getByText('Etapa de teste',{exact:true}).waitFor();
+
+  await page.evaluate(()=>window.Navegacao.navegar('recursos/desafios'));await aguardarRota(page,'recursos/desafios');
+  await page.getByRole('button',{name:'Criar desafio'}).click();
+  await page.locator('[data-form="create"] input[name="name"]').fill('Desafio teste');
+  await page.locator('[data-form="create"] input[name="target"]').fill('1200');
+  await page.locator('[data-form="create"] input[name="start"]').fill('2026-12-12');
+  await page.locator('[data-form="create"] input[name="end"]').fill('2027-01-12');
+  await page.locator('[data-form="create"] input[name="count"]').fill('12');
+  await page.locator('[data-form="create"] button[type="submit"]').click();
+  const challenge=page.locator('.ui-entity').filter({hasText:'Desafio teste'});
+  await challenge.locator('button[data-action^="slot:"]').first().click();
+  await page.locator('[data-form="partial"] input[name="amount"]').fill('50');
+  await page.locator('[data-form="partial"] button[type="submit"]').click();
+  await challenge.getByText(/50,00/).waitFor();
+
+  await page.evaluate(()=>window.Navegacao.navegar('recursos/economia'));await aguardarRota(page,'recursos/economia');
+  await page.getByRole('button',{name:'Guardar'}).click();
+  await page.locator('[data-form="deposit"] input[name="label"]').fill('Depósito teste');
+  await page.locator('[data-form="deposit"] input[name="amount"]').fill('50');
+  await page.locator('[data-form="deposit"] input[name="date"]').fill('2026-12-12');
+  await page.locator('[data-form="deposit"] button[type="submit"]').click();
+  await page.getByText(/Valor guardado na demonstração/).waitFor();
+
+  await page.evaluate(()=>window.Navegacao.navegar('recursos/cashback'));await aguardarRota(page,'recursos/cashback');
+  await page.getByRole('button',{name:'Registrar'}).click();
+  await page.locator('[data-form="register"] input[name="origin"]').fill('Loja teste');
+  await page.locator('[data-form="register"] input[name="amount"]').fill('50');
+  await page.locator('[data-form="register"] input[name="date"]').fill('2026-12-12');
+  await page.locator('[data-form="register"] button[type="submit"]').click();
+  await page.getByText('Loja teste',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Converter'}).click();
+  await page.locator('[data-form="convert"] select[name="origin"]').selectOption({label:'Loja teste'});
+  await page.locator('[data-form="convert"] input[name="amount"]').fill('5');
+  await page.locator('[data-form="convert"] input[name="date"]').fill('2026-12-12');
+  await page.locator('[data-form="convert"] button[type="submit"]').click();
+  await page.getByRole('button',{name:'Confirmar conversão'}).click();
+  await page.getByText(/Conversão registrada/).waitFor();
+
+  await page.evaluate(()=>window.Navegacao.navegar('recursos/lixeira'));await aguardarRota(page,'recursos/lixeira');
+  await page.locator('[data-select="t1"]').check();
+  await page.getByRole('button',{name:'Restaurar (1)'}).click();
+  await page.getByRole('button',{name:'Restaurar',exact:true}).click();
+  await page.getByText('Compra antiga',{exact:true}).waitFor({state:'detached'});
+
+  await page.evaluate(()=>window.Navegacao.navegar('recursos/exportar'));await aguardarRota(page,'recursos/exportar');
+  const downloadPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Exportar agora'}).click();
+  const download=await downloadPromise;
+  assert.match(download.suggestedFilename(),/\.csv$/);
+  assert.deepEqual(runtimeErrors,[]);
+ }finally{await page.close();}
+});
+
 test('Telas permanecem responsivas e controles visíveis têm nome acessível',async()=>{
  const {page,runtimeErrors}=await abrirAplicativo({width:390,height:844});
  try{
