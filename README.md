@@ -46,7 +46,7 @@ A reutilização é feita somente quando estrutura e comportamento são equivale
 - Não há conexão com banco, API financeira, sincronização ou contas reais.
 - Cálculos e ações são executados localmente para validação visual e funcional.
 - A branch V2 de referência é somente leitura.
-- O trabalho deste conjunto fica isolado na branch feat/reconstrucao-recursos-v2.
+- O trabalho deste conjunto fica isolado na branch feat/reconstrucao-recursos-v2-final.
 - Não gerar nem publicar Web durante a reconstrução parcial.
 
 ## Entrega e publicação
