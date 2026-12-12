@@ -38,7 +38,7 @@ async function abrirAplicativo(viewport = { width: 1365, height: 900 }, hash = '
   );
   await page.waitForSelector('#app-header .cab');
   await page.waitForSelector('body > nav.mi');
-  await page.waitForSelector('body > .menu-raiz');
+  await page.locator('body > .menu-raiz').waitFor({ state: 'attached' });
   await page.waitForSelector('#app-footer .app-footer');
 
   return { page, runtimeErrors };
