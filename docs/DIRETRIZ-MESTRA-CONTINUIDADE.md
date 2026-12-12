@@ -241,3 +241,17 @@ Se o workflow estiver pendente, falhar ou não puder ser localizado, informar qu
 - **Publicação:** não solicitada; nenhuma publicação Web acionada.
 - **Pendências e riscos:** a publicação do commit mais recente precisa ser verificada separadamente quando solicitada.
 - **Próxima retomada:** conferir a `main` e iniciar a próxima funcionalidade real conforme prioridade do usuário.
+
+
+### 2026-12-12 — Ajuste de alinhamento do calendário no cabeçalho
+
+- **Estado:** em validação na PR #15.
+- **Resumo:** centralização geométrica do seletor de calendário no cabeçalho, mantendo menu à esquerda, ações à direita e a seta centralizada abaixo do texto/número selecionado nos modos dia, mês e ano.
+- **Módulo(s):** componente global de cabeçalho.
+- **Arquivos/documentos:** `pecas/cabecalho/cabecalho.css`; mapas arquiteturais gerados.
+- **PR:** [#15 — Ajusta alinhamento do calendário no cabeçalho](https://github.com/andre-afirmativo/anteve-lab-novo/pull/15).
+- **Commit proposto:** `0a08c19b70a9c5bd0649cbf070ac502aeb7150df`.
+- **Testes:** testes unitários do mapeador aprovados; validação de navegador em andamento na atualização deste registro.
+- **Publicação:** não solicitada; não iniciar publicação Web.
+- **Pendências e riscos:** aguardar conclusão dos workflows da PR e integração.
+- **Próxima retomada:** confirmar os resultados dos workflows e o estado da integração.

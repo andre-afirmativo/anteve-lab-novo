@@ -74,7 +74,7 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | docs/DIRETRIZ-MESTRA-CONTINUIDADE.md | Documentação: conferir referências e mapas. |
+| Modificado | — | pecas/cabecalho/cabecalho.css | Documentação: conferir referências e mapas. |
 
 ## Critérios de impacto
 
@@ -103,4 +103,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: 1d8e493b5621fba0d8b1.
