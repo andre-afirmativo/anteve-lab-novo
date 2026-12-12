@@ -5,6 +5,7 @@ import {
   cssError,
   extractBalanced,
   extractImportSpecifiers,
+  extractDynamicUrlTemplates,
   extractLocalResourceReferences,
   resolveLocalReference,
   collectObjectConstants,
@@ -184,6 +185,28 @@ test('resolveRelativeImport valida somente caminhos relativos e reconhece extens
   });
   assert.equal(resolveRelativeImport('base/app.js', 'https://cdn.example/app.js', available).local, false);
   assert.equal(resolveRelativeImport('base/app.js', './missing.js', available).resolved, false);
+});
+
+test('extractDynamicUrlTemplates documenta os caminhos JS e CSS de páginas independentes', () => {
+  const tick = String.fromCharCode(96);
+  const source = [
+    "css: new URL(" + tick + "paginas/${arquivo}/${arquivo}.css?v=8" + tick + ", raiz).href,",
+    "carregar: () => import(new URL(" + tick + "paginas/${arquivo}/${arquivo}.js?v=8" + tick + ", raiz).href)"
+  ].join('\\n');
+  assert.deepEqual(extractDynamicUrlTemplates(source, 'base/registro-paginas.js'), [
+    {
+      file: 'base/registro-paginas.js',
+      target: 'paginas/${arquivo}/${arquivo}.css?v=8',
+      base: 'raiz',
+      kind: 'stylesheet dinâmica'
+    },
+    {
+      file: 'base/registro-paginas.js',
+      target: 'paginas/${arquivo}/${arquivo}.js?v=8',
+      base: 'raiz',
+      kind: 'módulo dinâmico'
+    }
+  ]);
 });
 
 test('extractLocalResourceReferences mapeia HTML, srcset, CSS e URL de módulos', () => {
