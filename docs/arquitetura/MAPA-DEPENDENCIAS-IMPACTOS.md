@@ -74,7 +74,8 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | scripts/browser-smoke.test.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
+| Modificado | — | scripts/architecture-map.test.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto
 
