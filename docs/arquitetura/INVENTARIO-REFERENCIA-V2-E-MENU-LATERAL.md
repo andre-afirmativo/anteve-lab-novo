@@ -256,7 +256,6 @@ Este plano define a cadência da reprodução atual. Não autoriza copiar servi�
 - `app-v2/src/screens/month/SideMenu.tsx`
 - `app-v2/src/screens/month/FinanceShell.tsx`
 - `app-v2/src/screens/month/BottomNavigation.tsx`
-- `app-v2/src/screens/month/FinanceShell.tsx`
 - `app-v2/src/screens/MeuMes.tsx`
 - `app-v2/src/screens/AppearanceScreen.tsx`
 - `app-v2/src/screens/finance/ResourceDirectory.jsx`
