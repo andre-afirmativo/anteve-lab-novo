@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   cssError,
   extractBalanced,
+  extractImportSpecifiers,
   parseTopLevelProperties,
   readStringLiteral,
   collectStringConstants,
@@ -29,10 +30,13 @@ test('parseTopLevelProperties separa propriedades, shorthand e métodos', () => 
 });
 
 test('resolveStringExpression resolve literais e constantes locais', () => {
-  const constants = collectStringConstants("const EVENTO = 'evento-teste'; let TITULO = \"Título de teste\";");
+  const tick = String.fromCharCode(96);
+  const constants = collectStringConstants("const EVENTO = 'evento-teste'; let TITULO = \"Título de teste\"; const TEMPLATE = " + tick + "evento-template" + tick + ";");
   assert.equal(readStringLiteral("'texto'"), 'texto');
+  assert.equal(readStringLiteral(tick + "texto-template" + tick), 'texto-template');
   assert.equal(resolveStringExpression('EVENTO', constants), 'evento-teste');
   assert.equal(resolveStringExpression('TITULO', constants), 'Título de teste');
+  assert.equal(resolveStringExpression('TEMPLATE', constants), 'evento-template');
   assert.equal(resolveStringExpression("'literal'", constants), 'literal');
   assert.equal(resolveStringExpression('valorDinamico', constants), null);
 });
@@ -55,6 +59,12 @@ test('parseComponentApi reconhece APIs em objeto e função global', () => {
   const functionApi = parseComponentApi('window.renderCabecalho = function () { return true; };', 'cabecalho');
   assert.deepEqual({ exposed: functionApi.exposed, kind: functionApi.kind, members: functionApi.members },
     { exposed: 'renderCabecalho', kind: 'função', members: ['invocar()'] });
+});
+
+test('parseComponentApi reconhece função de seta', () => {
+  const arrowApi = parseComponentApi('window.acao = () => true;', 'acao');
+  assert.deepEqual({ exposed: arrowApi.exposed, kind: arrowApi.kind, members: arrowApi.members },
+    { exposed: 'acao', kind: 'função', members: ['invocar()'] });
 });
 
 test('extractDynamicRoutes encontra ID e título em constantes e propriedades shorthand', () => {
@@ -94,6 +104,21 @@ test('extractEventCommunication reconhece nome de evento por constante e contrat
   assert.deepEqual(result.unresolved, []);
 });
 
+test('extractEventCommunication resolve payload armazenado em objeto local', () => {
+  const source = [
+    "const NOME_EVENTO = 'payload-por-referencia';",
+    "const dados = { codigo: 71, titulo: 'Payload', ativo: false };",
+    "document.dispatchEvent(new CustomEvent(NOME_EVENTO, { detail: dados }));"
+  ].join('\\n');
+  const result = extractEventCommunication(source, 'pecas/payload.js');
+  assert.equal(result.contracts[0].detailState, 'codigo: number; titulo: string; ativo: boolean');
+  assert.deepEqual(result.contracts[0].fields, [
+    { name: 'codigo', type: 'number' },
+    { name: 'titulo', type: 'string' },
+    { name: 'ativo', type: 'boolean' }
+  ]);
+});
+
 test('filtro de comunicação exclui eventos nativos sem emissor CustomEvent', () => {
   const emitted = new Map([['evento-app', ['pecas/a.js']]]);
   const listened = new Map([
@@ -118,6 +143,18 @@ test('parseGitNameStatus classifica adição, modificação, remoção e renomea
   assert.equal(changes[3].oldPath, 'README.md');
   assert.equal(changes[3].path, 'docs/README.md');
   assert.match(changes[1].impact, /impacto global/i);
+});
+
+test('extractImportSpecifiers inclui imports de efeito colateral, estáticos, exportações e dinâmicos', () => {
+  const source = [
+    "import './setup.js';",
+    "import ferramenta from './ferramenta.js';",
+    "import('./modulo-lazy.js');",
+    "export { valor } from '../shared/valor.js';"
+  ].join('\\n');
+  assert.deepEqual(extractImportSpecifiers(source), [
+    './setup.js', './ferramenta.js', './modulo-lazy.js', '../shared/valor.js'
+  ]);
 });
 
 test('resolveRelativeImport valida somente caminhos relativos e reconhece extensão implícita', () => {

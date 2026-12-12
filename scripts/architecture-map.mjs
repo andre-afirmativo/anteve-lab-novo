@@ -217,6 +217,7 @@ function extractDynamicRoutes(source, file = '') {
 
 function extractEventCommunication(source, file = '') {
   const constants = collectStringConstants(source);
+  const objectConstants = collectObjectConstants(source);
   const emitted = [], listened = [], contracts = [], unresolved = [];
   for (const match of source.matchAll(/new\s+CustomEvent\s*\(\s*([^,)]+)/g)) {
     const event = resolveStringExpression(match[1], constants);
@@ -238,8 +239,19 @@ function extractEventCommunication(source, file = '') {
       detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
         : 'detail vazio ou não interpretado';
     } else {
-      const detailRef = callSource.match(/\bdetail\s*:\s*([^,}\s]+)/);
-      if (detailRef) detailState = 'referência/expressão: ' + detailRef[1];
+      const detailRef = callSource.match(/\bdetail\s*:\s*([A-Za-z_$][\w$]*)/);
+      if (detailRef && objectConstants.has(detailRef[1])) {
+        fields = parseTopLevelProperties(objectConstants.get(detailRef[1])).map(prop => ({
+          name: prop.name, type: inferExpressionType(prop.value)
+        }));
+        detailState = fields.length ? fields.map(field => field.name + ': ' + field.type).join('; ')
+          : 'payload em objeto, campos não interpretados';
+      } else if (detailRef) {
+        detailState = 'referência/expressão: ' + detailRef[1];
+      } else {
+        const complexDetail = callSource.match(/\bdetail\s*:\s*([^,}]+)/);
+        if (complexDetail) detailState = 'expressão dinâmica: ' + complexDetail[1].trim();
+      }
     }
     contracts.push({ event, file, detailState, fields });
   }
@@ -419,11 +431,10 @@ async function main() {
   const dynamicImports = [];
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    const pattern = /(?:\bfrom\s*|\bimport\s*\()\s*['"]([^'"]+)['"]/g;
-    for (const match of source.matchAll(pattern)) {
-      const result = resolveRelativeImport(file, match[1], availableFiles);
-      imports.push({ file, target: match[1], resolved: result.resolved, local: result.local, path: result.path || '' });
-      if (result.local && !result.resolved) missingImports.push({ file, target: match[1] });
+    for (const target of extractImportSpecifiers(source)) {
+      const result = resolveRelativeImport(file, target, availableFiles);
+      imports.push({ file, target, resolved: result.resolved, local: result.local, path: result.path || '' });
+      if (result.local && !result.resolved) missingImports.push({ file, target });
     }
     if (/import\s*\(\s*new\s+URL\s*\(\s*\x60paginas\/\$\{arquivo\}\/\$\{arquivo\}\.js/.test(source)) {
       dynamicImports.push({ file, target: 'paginas/<arquivo>/<arquivo>.js', type: 'módulo de página dinâmico por registro' });
@@ -847,6 +858,8 @@ export {
   collectStringConstants,
   resolveStringExpression,
   inferExpressionType,
+  collectObjectConstants,
+  extractImportSpecifiers,
   parseComponentApi,
   extractDynamicRoutes,
   extractEventCommunication,
