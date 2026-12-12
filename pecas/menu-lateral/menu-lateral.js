@@ -1,51 +1,106 @@
 /* ==========================================================================
    PEÇA: MENU LATERAL
-   Personalização • Segurança • Suporte (Sobre e versão) • Sair
-   Dados 100% fictícios.
+   Reprodução da estrutura de menu da V2.
+   Identidade, conta e estados permanecem 100% fictícios no LAB NOVO.
+   As opções ainda não navegam: cada clique mantém o aviso provisório "em breve".
    ========================================================================== */
 
 (function () {
   const IC = {
-    seta: '<svg class="menu__item-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-    voltar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-    aparencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>',
-    notificacoes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
-    privacidade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-    bloqueio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
-    aparelhos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
-    copias: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>',
-    sobre: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
-    ajuda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 014.5 1.5c0 1.5-2 2-2 3M12 17h.01"/></svg>',
-    sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
+    seta: '<svg class="menu__item-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    usuario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>',
+    aparencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>',
+    periodo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h7"/></svg>',
+    notificacoes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
+    privacidade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    bloqueio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+    aparelhos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
+    copias: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>',
+    versao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    ajuda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 014.5 1.5c0 1.5-2 2-2 3M12 17h.01"/></svg>',
+    sugestoes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 9 9 0 01-4-.9L3 21l1.5-4.2A8 8 0 013 11.5a8.4 8.4 0 018.5-8.5 8.4 8.4 0 019.5 8.5z"/><path d="M8 12h8M8 8.5h5"/></svg>',
+    diferencas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16h.01"/></svg>',
+    sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
   };
 
+  const grupos = [
+    {
+      titulo: 'Personalização',
+      itens: [
+        { id: 'aparencia', texto: 'Aparência', icone: IC.aparencia },
+        { id: 'periodo-resumo', texto: 'Período do resumo', icone: IC.periodo },
+        { id: 'notificacoes', texto: 'Notificações', icone: IC.notificacoes }
+      ]
+    },
+    {
+      titulo: 'Segurança',
+      itens: [
+        { id: 'privacidade', texto: 'Privacidade', icone: IC.privacidade },
+        { id: 'bloqueio', texto: 'Bloqueio', icone: IC.bloqueio },
+        { id: 'aparelhos', texto: 'Meus aparelhos', icone: IC.aparelhos },
+        { id: 'copias', texto: 'Cópias de segurança', icone: IC.copias }
+      ]
+    },
+    {
+      titulo: 'Suporte',
+      itens: [
+        { id: 'versao', texto: 'Versão', icone: IC.versao },
+        { id: 'ajuda', texto: 'Ajuda', icone: IC.ajuda },
+        { id: 'sugestoes', texto: 'Enviar sugestões', icone: IC.sugestoes }
+      ]
+    }
+  ];
+
   function saudacao() {
-    const h = new Date().getHours();
-    return h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
+    const hora = new Date().getHours();
+    if (hora >= 5 && hora < 12) return 'Bom dia,';
+    if (hora >= 12 && hora < 18) return 'Boa tarde,';
+    return 'Boa noite,';
+  }
+
+  function diaSemana() {
+    const dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long' });
+    return dia.charAt(0).toUpperCase() + dia.slice(1);
   }
 
   function dataHoje() {
-    const d = new Date();
-    const sem = d.toLocaleDateString('pt-BR', { weekday: 'long' });
-    const cap = sem.charAt(0).toUpperCase() + sem.slice(1);
-    return `${cap}, ${d.toLocaleDateString('pt-BR')}`;
+    return new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
   }
 
   let raiz;
 
-  function item(id, icone, texto, badge) {
-    return `
-      <button type="button" class="menu__item" data-menu-item="${id}">
-        <span class="menu__item-icone">${icone}</span>
-        <span class="menu__item-texto">${texto}</span>
-        ${badge ? `<span class="menu__item-badge">${badge}</span>` : ''}
-        ${IC.seta}
-      </button>`;
+  function item(definicao) {
+    return '<button type="button" class="menu__item" data-menu-item="' + definicao.id + '">' +
+      '<span class="menu__item-icone">' + definicao.icone + '</span>' +
+      '<span class="menu__item-texto">' + definicao.texto + '</span>' +
+      IC.seta +
+      '</button>';
+  }
+
+  function renderizarGrupos(exibirDiferencas) {
+    return grupos.map(function (grupo) {
+      const itens = grupo.itens.slice();
+      if (grupo.titulo === 'Segurança' && exibirDiferencas) {
+        itens.push({
+          id: 'diferencas',
+          texto: 'Diferenças entre aparelhos',
+          icone: IC.diferencas
+        });
+      }
+
+      return '<section class="menu__grupo">' +
+        '<h2 class="menu__grupo-titulo">' + grupo.titulo + '</h2>' +
+        itens.map(item).join('') +
+        '</section>';
+    }).join('');
   }
 
   function abrir() {
     if (!raiz) return;
-    mostrarSobre(false);
     raiz.classList.add('menu-raiz--aberto');
   }
 
@@ -54,110 +109,65 @@
     raiz.classList.remove('menu-raiz--aberto');
   }
 
-  function mostrarSobre(sim) {
-    raiz.querySelector('.menu__corpo').style.display = sim ? 'none' : '';
-    raiz.querySelector('.menu__rodape').style.display = sim ? 'none' : '';
-    raiz.querySelector('.menu__sobre').classList.toggle('menu__sobre--aberto', sim);
-  }
-
   function iniciar() {
     if (raiz) return;
+
     const lab = window.ANTEVE_LAB || {};
-    const versao = lab.version || 'v0.4';
-    const atualizada = lab.updatedAt || '11/12/2026';
+    const exibirDiferencas = lab.showDeviceDifferences === true;
 
     raiz = document.createElement('div');
     raiz.className = 'menu-raiz';
-    raiz.innerHTML = `
-      <div class="menu-fundo" data-menu-acao="fechar"></div>
-      <aside class="menu-drawer" aria-label="Menu principal">
-        <div class="menu__perfil">
-          <div class="menu__avatar">UL</div>
-          <button type="button" class="menu__perfil-info" data-menu-item="perfil">
-            <div class="menu__saudacao">${saudacao()}</div>
-            <div class="menu__nome">Usuário Lab</div>
-            <div class="menu__data">${dataHoje()}</div>
-          </button>
-          <button type="button" class="menu__fechar" data-menu-acao="fechar" aria-label="Fechar menu">✕</button>
-        </div>
-
-        <div class="menu__corpo">
-          <div class="menu__grupo">
-            <div class="menu__grupo-titulo">Personalização</div>
-            ${item('aparencia', IC.aparencia, 'Aparência')}
-            ${item('notificacoes', IC.notificacoes, 'Notificações')}
-          </div>
-
-          <div class="menu__grupo">
-            <div class="menu__grupo-titulo">Segurança</div>
-            ${item('privacidade', IC.privacidade, 'Privacidade')}
-            ${item('bloqueio', IC.bloqueio, 'Bloqueio')}
-            ${item('aparelhos', IC.aparelhos, 'Meus aparelhos')}
-            ${item('copias', IC.copias, 'Cópias de segurança')}
-          </div>
-
-          <div class="menu__grupo">
-            <div class="menu__grupo-titulo">Suporte</div>
-            ${item('sobre', IC.sobre, 'Sobre e versão')}
-            ${item('ajuda', IC.ajuda, 'Ajuda')}
-          </div>
-        </div>
-
-        <div class="menu__sobre">
-          <button type="button" class="menu__voltar" data-menu-acao="voltar">${IC.voltar} Voltar ao menu</button>
-          <div class="menu__sobre-card">
-            <div class="menu__sobre-linha"><span>App</span><span>${lab.appName || 'Antevê Lab'}</span></div>
-            <div class="menu__sobre-linha"><span>Versão atual</span><span>${versao}</span></div>
-            <div class="menu__sobre-linha"><span>Versão anterior</span><span>${lab.previousVersion || '—'}</span></div>
-            <div class="menu__sobre-linha"><span>Atualização</span><span>${atualizada}</span></div>
-            <div class="menu__sobre-linha"><span>Ambiente</span><span>Dados fictícios</span></div>
-          </div>
-          <button type="button" class="btn btn--secondary" data-menu-acao="recarregar">
-            Forçar atualização (limpar cache)
-          </button>
-        </div>
-
-        <div class="menu__rodape">
-          <button type="button" class="menu__sair" data-menu-item="sair">
-            <span class="menu__item-icone">${IC.sair}</span>
-            <span>
-              <div class="menu__sair-titulo">Sair</div>
-              <div class="menu__sair-email">usuario@anteve.lab</div>
-            </span>
-          </button>
-        </div>
-      </aside>
-    `;
+    raiz.innerHTML =
+      '<div class="menu-fundo" data-menu-acao="fechar"></div>' +
+      '<aside class="menu-drawer" aria-label="Menu principal">' +
+        '<header class="menu__perfil">' +
+          '<button type="button" class="menu__perfil-info" data-menu-item="perfil" aria-label="Abrir Meu perfil">' +
+            '<span class="menu__avatar">' + IC.usuario + '</span>' +
+            '<span class="menu__perfil-texto">' +
+              '<span class="menu__saudacao">' + saudacao() + ' <strong class="menu__nome">Usuário Lab!</strong></span>' +
+              '<span class="menu__dia">' + diaSemana() + '</span>' +
+              '<span class="menu__data">' + dataHoje() + '</span>' +
+            '</span>' +
+            '<span class="menu__perfil-seta">' + IC.seta + '</span>' +
+          '</button>' +
+          '<button type="button" class="menu__fechar" data-menu-acao="fechar" aria-label="Fechar menu">×</button>' +
+        '</header>' +
+        '<nav class="menu__corpo" aria-label="Atalhos do ANTEVÊ">' +
+          renderizarGrupos(exibirDiferencas) +
+        '</nav>' +
+        '<div class="menu__rodape">' +
+          '<button type="button" class="menu__sair" data-menu-item="sair">' +
+            '<span class="menu__item-icone">' + IC.sair + '</span>' +
+            '<span class="menu__sair-textos">' +
+              '<span class="menu__sair-titulo">Sair</span>' +
+              '<span class="menu__sair-email">usuario@anteve.lab</span>' +
+            '</span>' +
+          '</button>' +
+        '</div>' +
+      '</aside>';
 
     document.body.appendChild(raiz);
 
-    raiz.addEventListener('click', (e) => {
-      const acao = e.target.closest('[data-menu-acao]');
+    raiz.addEventListener('click', function (evento) {
+      const acao = evento.target.closest('[data-menu-acao]');
       if (acao) {
         if (acao.dataset.menuAcao === 'fechar') fechar();
-        if (acao.dataset.menuAcao === 'voltar') mostrarSobre(false);
-        if (acao.dataset.menuAcao === 'recarregar') {
-          const url = new URL(window.location.href);
-          url.searchParams.set('v', Date.now());
-          window.location.replace(url.toString());
-        }
         return;
       }
 
-      const it = e.target.closest('[data-menu-item]');
-      if (!it) return;
-      if (it.dataset.menuItem === 'sobre') {
-        mostrarSobre(true);
-        return;
-      }
-      document.dispatchEvent(new CustomEvent('menu-item-selecionado', { detail: { id: it.dataset.menuItem } }));
+      const selecionado = evento.target.closest('[data-menu-item]');
+      if (!selecionado) return;
+
+      document.dispatchEvent(new CustomEvent('menu-item-selecionado', {
+        detail: { id: selecionado.dataset.menuItem }
+      }));
       fechar();
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') fechar();
+    document.addEventListener('keydown', function (evento) {
+      if (evento.key === 'Escape') fechar();
     });
   }
 
-  window.MenuLateral = { iniciar, abrir, fechar };
+  window.MenuLateral = { iniciar: iniciar, abrir: abrir, fechar: fechar };
 })();
