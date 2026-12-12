@@ -707,25 +707,12 @@ async function main() {
   const independentComponents = discoverIndependentComponents(
     files.map(rel), imports, content
   );
-  const resourcesSource = content.get('paginas/recursos/recursos.js') || '';
-  const resourceSections = extractResourceSections(resourcesSource);
-  const resourceItemCount = resourceSections.reduce((total, section) => total + section.items.length, 0);
-  const resourceIds = resourceSections.flatMap(section => section.items.map(item => item.id));
-  const resourceTitles = resourceSections.map(section => section.title);
-  const expectedResourceSections = ['Financeiro', 'Ferramentas', 'Consultas', 'Organização'];
-  const resourcesPageIntentionallyEmpty = resourceSections.length === 0 &&
-    /A página Recursos permanece intencionalmente sem conteúdo interno\./.test(resourcesSource);
-  const resourceStructurePass = resourcesPageIntentionallyEmpty || (
-    resourceSections.length === 4 && resourceItemCount === 15 &&
-    JSON.stringify(resourceTitles) === JSON.stringify(expectedResourceSections) &&
-    resourceSections.every(section => section.title && section.items.every(item => item.id && item.title)) &&
-    new Set(resourceIds).size === resourceIds.length
-  );
+
 
   const errors = [];
   const warnings = [];
   const requiredRoutes = [
-    'meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia',
+    'meu-mes', 'perspectiva', 'dashboard', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia',
     'recursos/contas', 'recursos/cartoes', 'recursos/diarios', 'recursos/economia', 'recursos/objetivos', 'recursos/desafios', 'recursos/cashback',
     'recursos/calculadora', 'recursos/porcentagem', 'recursos/juros-compostos', 'recursos/parcelas', 'recursos/metas',
     'recursos/resumo-mes', 'recursos/atividades', 'recursos/exportar', 'recursos/notas', 'recursos/lista-compras', 'recursos/lixeira'
@@ -733,7 +720,6 @@ async function main() {
   const expectedBottomItems = [];
   const expectedPlusItems = [];
   const routeIds = new Set(routes.map(route => route.id));
-  if (!resourceStructurePass) errors.push('Estrutura de Recursos inválida: esperado página intencionalmente vazia ou a estrutura aprovada de quatro grupos e quinze itens.');
 
   if (!index) errors.push('index.html não encontrado.');
   errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
@@ -847,17 +833,9 @@ async function main() {
       return ['#/' + route.id, route.title, page ? (page.js || 'JS ausente') : 'módulo não localizado'];
     })),
     '',
-    '## Recursos',
+    '## Organização dos destinos',
     '',
-    resourcesPageIntentionallyEmpty
-      ? 'A página Recursos está intencionalmente sem conteúdo interno; apenas o título e a rota permanecem.'
-      : [
-        table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
-          [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
-        ))),
-        '',
-        'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.'
-      ].join('\\n'),
+    'Não existe página/catálogo Recursos. Os destinos independentes ficam agrupados diretamente no único menu lateral.',
     '',
     '## Ciclo de navegação',
     '',
@@ -892,7 +870,7 @@ async function main() {
     '- Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.',
     '- Menu inferior e folha de lançamentos não são carregados nesta arquitetura de navegação única.',
     '- Alertas e ANTEVÊ Inteligente utilizam TelaCheia.',
-    resourcesPageIntentionallyEmpty ? '- Recursos mantém apenas a página, o título e a rota; não há conteúdo interno.' : '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
+    '- Não existe catálogo Recursos; as 18 telas de destino são acessadas pelo menu lateral único.',
     footer
   ].join('\n');
 
