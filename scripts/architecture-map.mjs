@@ -139,15 +139,21 @@ function parseTopLevelProperties(objectSource) {
 
 function readStringLiteral(expression) {
   const value = String(expression || '').trim();
-  const match = value.match(/^(['"])((?:\\.|[\s\S])*?)\1$/);
-  if (!match) return null;
-  return match[2].replace(/\\(['"\\])/g, '$1');
+  const quote = value[0];
+  const backtick = String.fromCharCode(96);
+  if (!['"', "'", backtick].includes(quote) || value[value.length - 1] !== quote) return null;
+  const body = value.slice(1, -1);
+  if (quote === backtick && body.includes('$' + '{')) return null;
+  return body.replace(/\\(['"\\])/g, '$1');
 }
 
 function collectStringConstants(source) {
   const constants = new Map();
-  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/g;
-  for (const match of source.matchAll(pattern)) constants.set(match[1], match[2] + match[3] + match[2]);
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*([\x60'"])((?:\\.|(?!\2)[\s\S])*)\2/g;
+  for (const match of source.matchAll(pattern)) {
+    if (match[2] === String.fromCharCode(96) && match[3].includes('$' + '{')) continue;
+    constants.set(match[1], match[2] + match[3] + match[2]);
+  }
   return constants;
 }
 
@@ -160,7 +166,7 @@ function resolveStringExpression(expression, constants) {
 
 function inferExpressionType(expression) {
   const value = String(expression || '').trim();
-  if (/^(['"])/.test(value)) return 'string';
+  if (/^(['"\\x60])/.test(value)) return 'string';
   if (/^(true|false)\b/.test(value)) return 'boolean';
   if (/^null\b/.test(value)) return 'null';
   if (/^-?\d+(?:\.\d+)?\b/.test(value)) return 'number';
