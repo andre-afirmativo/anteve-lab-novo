@@ -1,0 +1,60 @@
+name: Sincronizar mapas arquiteturais
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/arquitetura/**'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/arquitetura/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mapa-arquitetural-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sincronizar:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Gerar mapas e inventários
+        run: node scripts/architecture-map.mjs
+
+      - name: Verificar documentação em Pull Request
+        if: github.event_name == 'pull_request'
+        run: |
+          git add docs/arquitetura
+          if ! git diff --cached --quiet; then
+            echo '::error::Os mapas estão desatualizados. Execute node scripts/architecture-map.mjs e inclua os documentos gerados.'
+            git diff --cached -- docs/arquitetura
+            exit 1
+          fi
+
+      - name: Gravar documentação atualizada na main
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/arquitetura
+          if git diff --cached --quiet; then
+            echo 'Os mapas já estão sincronizados.'
+          else
+            git commit -m 'docs(arquitetura): sincroniza mapas automaticamente [skip ci]'
+            git push
+          fi
