@@ -9,6 +9,7 @@
 | diarios | paginas/diarios/diarios.js | Estrutura inicial / em construção |
 | economia | paginas/economia/economia.js | Estrutura inicial / em construção |
 | entrada | paginas/entrada/entrada.js | Estrutura inicial / em construção |
+| fixture-nova | paginas/fixture-nova/fixture-nova.js | Módulo encontrado; validar no navegador |
 | meu-mes | paginas/meu-mes/meu-mes.js | Estrutura inicial / em construção |
 | perspectiva | paginas/perspectiva/perspectiva.js | Estrutura inicial / em construção |
 | recursos | paginas/recursos/recursos.js | Módulo encontrado; validar no navegador |
@@ -22,6 +23,7 @@
 | anteve-inteligente | AnteveInteligente | pecas/anteve-inteligente/anteve-inteligente.js |
 | cabecalho | renderCabecalho | pecas/cabecalho/cabecalho.js |
 | calendario | Calendario | pecas/calendario/calendario.js |
+| componente-contrato-fase71 | ultimoContratoFase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js |
 | folha-lancamentos | FolhaLancamentos | pecas/folha-lancamentos/folha-lancamentos.js |
 | menu-inferior | MenuInferior | pecas/menu-inferior/menu-inferior.js |
 | menu-lateral | MenuLateral | pecas/menu-lateral/menu-lateral.js |
@@ -37,4 +39,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: d7bda9692b29eae7aa31.

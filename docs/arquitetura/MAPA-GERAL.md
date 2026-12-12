@@ -1,9 +1,9 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
-- Fingerprint do código: bb50b1ebdefbbd14cdfd
-- Arquivos analisados: 43
-- Pastas de páginas detectadas: 9
-- Rotas detectadas: 9
+- Fingerprint do código: d7bda9692b29eae7aa31
+- Arquivos analisados: 47
+- Pastas de páginas detectadas: 10
+- Rotas detectadas: 10
 
 ## Arquitetura observada
 
@@ -24,6 +24,7 @@
 | diarios | paginas/diarios/diarios.js | paginas/diarios/diarios.css |
 | economia | paginas/economia/economia.js | paginas/economia/economia.css |
 | entrada | paginas/entrada/entrada.js | paginas/entrada/entrada.css |
+| fixture-nova | paginas/fixture-nova/fixture-nova.js | paginas/fixture-nova/fixture-nova.css |
 | meu-mes | paginas/meu-mes/meu-mes.js | paginas/meu-mes/meu-mes.css |
 | perspectiva | paginas/perspectiva/perspectiva.js | paginas/perspectiva/perspectiva.css |
 | recursos | paginas/recursos/recursos.js | paginas/recursos/recursos.css |
@@ -51,6 +52,8 @@
 - paginas/economia/economia.js
 - paginas/entrada/entrada.css
 - paginas/entrada/entrada.js
+- paginas/fixture-nova/fixture-nova.css
+- paginas/fixture-nova/fixture-nova.js
 - paginas/meu-mes/meu-mes.css
 - paginas/meu-mes/meu-mes.js
 - paginas/perspectiva/perspectiva.css
@@ -67,6 +70,8 @@
 - pecas/cabecalho/cabecalho.js
 - pecas/calendario/calendario.css
 - pecas/calendario/calendario.js
+- pecas/componente-contrato-fase71/componente-contrato-fase71.css
+- pecas/componente-contrato-fase71/componente-contrato-fase71.js
 - pecas/folha-lancamentos/folha-lancamentos.css
 - pecas/folha-lancamentos/folha-lancamentos.js
 - pecas/menu-inferior/menu-inferior.css
@@ -80,4 +85,4 @@ A estrutura global deverá continuar compartilhada e expansível. Páginas indep
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: d7bda9692b29eae7aa31.

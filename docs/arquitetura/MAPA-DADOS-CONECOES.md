@@ -15,6 +15,7 @@
 | Evento | Emissor(es) | Ouvinte(s) | Resultado |
 | --- | --- | --- | --- |
 | alertas-atualizados | pecas/alertas/alertas.js | base/tela-cheia.js | Emissão e consumo detectados |
+| contrato-fixture-fase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js | pecas/componente-contrato-fase71/componente-contrato-fase71.js | Emissão e consumo detectados |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | pecas/menu-inferior/menu-inferior.js | Emissão e consumo detectados |
 | lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | pecas/cabecalho/cabecalho.js | Emissão e consumo detectados |
 | menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | pecas/cabecalho/cabecalho.js | Emissão e consumo detectados |
@@ -30,6 +31,7 @@
 | registro-paginas-atualizado | base/registro-paginas.js | sem payload detail detectado |
 | alertas-atualizados | pecas/alertas/alertas.js | sem payload detail detectado |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | data: date; modo: expressão |
+| contrato-fixture-fase71 | pecas/componente-contrato-fase71/componente-contrato-fase71.js | codigo: number; nome: string; ativo: boolean; tags: array; contexto: object |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | aberta: expressão |
 | lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: expressão |
 | lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | tipo: string |
@@ -50,4 +52,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: d7bda9692b29eae7aa31.

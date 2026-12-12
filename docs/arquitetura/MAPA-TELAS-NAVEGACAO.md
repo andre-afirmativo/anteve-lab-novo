@@ -33,6 +33,7 @@
 | #/diarios | Diários | paginas/diarios/diarios.js |
 | #/cartao | Cartão | paginas/cartao/cartao.js |
 | #/economia | Economia | paginas/economia/economia.js |
+| #/recursos/fixture-nova | Página de Teste Fase 7.1 | paginas/fixture-nova/fixture-nova.js |
 
 ## Recursos
 
@@ -48,4 +49,4 @@ Recursos é o ponto de entrada destinado às páginas futuras. O registro permit
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: bb50b1ebdefbbd14cdfd.
+Fingerprint do código: d7bda9692b29eae7aa31.
