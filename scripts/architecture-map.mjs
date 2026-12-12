@@ -1001,17 +1001,18 @@ async function main() {
     '',
     list(files.map(rel).filter(file => file.startsWith('base/') || file.startsWith('scripts/') || file.startsWith('.github/') || file === 'index.html')),
     '',
-    'Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.',
+    'Novas telas devem ser registradas em base/registro-paginas.js e incluídas explicitamente no menu lateral. Não existe página ou catálogo intermediário Recursos.',
     footer
   ].join('\n');
 
   const catalog = [
     '# CATÁLOGO DE COMPONENTES GLOBAIS — ANTEVÊ LAB NOVO',
     '',
-    'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.* encontrada no arquivo.',
+    'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.*. A coluna Carregado pelo Shell distingue componentes ativos de módulos legados que permanecem no repositório, mas não são montados.',
     '',
-    table(['Componente', 'Exposição global', 'Tipo de API', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
+    table(['Componente', 'Exposição global', 'Tipo de API', 'Membros públicos detectados', 'Arquivo', 'Carregado pelo Shell', 'Descrição inicial'], components.map(item => [
       item.name, item.exposed, item.kind, item.apiMembers.join(', ') || 'API sem membros listáveis', item.file,
+      index.includes(item.file) ? 'Sim' : 'Não — legado/desativado',
       item.description || 'Descrição funcional deve ser conferida.'
     ])),
     '',
@@ -1050,7 +1051,7 @@ async function main() {
       ['27 rotas de tela com módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Menu inferior desativado', index.includes('pecas/menu-inferior/menu-inferior.js') ? 'Falhou' : 'Aprovado'],
-      ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Botão + desativado', index.includes('pecas/folha-lancamentos/folha-lancamentos.js') ? 'Falhou' : 'Aprovado'],
       ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
       ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
       ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
