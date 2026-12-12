@@ -50,4 +50,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: af5d7ad160b644ac95a6.
+Fingerprint do código: 9380bee9ca57a1ac7774.
