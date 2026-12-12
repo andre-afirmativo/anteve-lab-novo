@@ -1,9 +1,9 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
-- Fingerprint do código: ad4a346e0ee5bd77816a
-- Arquivos analisados: 48
-- Pastas de páginas detectadas: 9
-- Rotas detectadas: 9
+- Fingerprint do código: 66875f9b33ad32ffb26e
+- Arquivos analisados: 51
+- Pastas de páginas detectadas: 10
+- Rotas detectadas: 10
 
 ## Arquitetura observada
 
@@ -19,6 +19,7 @@
 
 | Slug | JavaScript | CSS |
 | --- | --- | --- |
+| aparencia | paginas/aparencia/aparencia.js | paginas/aparencia/aparencia.css |
 | cartao | paginas/cartao/cartao.js | paginas/cartao/cartao.css |
 | dashboard | paginas/dashboard/dashboard.js | paginas/dashboard/dashboard.css |
 | diarios | paginas/diarios/diarios.js | paginas/diarios/diarios.css |
@@ -38,11 +39,14 @@
 - base/layout.js
 - base/navegacao.js
 - base/pagina.css
+- base/preferencias-aparencia.js
 - base/registro-paginas.js
 - base/tela-cheia.css
 - base/tela-cheia.js
 - base/theme.css
 - index.html
+- paginas/aparencia/aparencia.css
+- paginas/aparencia/aparencia.js
 - paginas/cartao/cartao.css
 - paginas/cartao/cartao.js
 - paginas/dashboard/dashboard.css
@@ -85,4 +89,4 @@ A estrutura global deverá continuar compartilhada e expansível. Páginas indep
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: ad4a346e0ee5bd77816a.
+Fingerprint do código: 66875f9b33ad32ffb26e.

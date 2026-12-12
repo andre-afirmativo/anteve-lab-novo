@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 const BASE_URL = (process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173').replace(/\/+$/, '');
 const PAGE_ROUTES = [
   'meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada',
-  'saida', 'diarios', 'cartao', 'economia'
+  'saida', 'diarios', 'cartao', 'economia', 'aparencia'
 ];
 
 let browser;
@@ -60,7 +60,7 @@ async function verificarCssDaPagina(page, slug) {
   assert.ok(new URL(href).pathname.endsWith('/paginas/' + slug + '/' + slug + '.css'));
 }
 
-test('Shell permanece único e as nove páginas abrem com seus próprios módulos e CSS', async () => {
+test('Shell permanece único e as dez páginas abrem com seus próprios módulos e CSS', async () => {
   const { page, runtimeErrors } = await abrirAplicativo();
 
   try {
@@ -508,6 +508,72 @@ test('Recursos mantém somente a página e o título, sem conteúdo interno', as
   }
 });;
 
+
+
+test('Aparência abre pelo menu e aplica as preferências visuais localmente', async () => {
+  const { page, runtimeErrors } = await abrirAplicativo();
+
+  try {
+    await page.locator('.cab [data-acao="menu"]').click();
+    await page.locator('.menu-raiz--aberto').waitFor({ state: 'attached' });
+    await page.locator('.menu__item[data-menu-item="aparencia"]').click();
+    await aguardarRota(page, 'aparencia');
+
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Aparência');
+    assert.equal(await page.locator('[data-theme-option]').count(), 4);
+    await verificarCssDaPagina(page, 'aparencia');
+
+    await page.locator('[data-theme-option="dark"]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    assert.equal(await page.evaluate(() => localStorage.getItem('anteve-lab-theme')), 'dark');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await aguardarRota(page, 'aparencia');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark',
+      'A preferência de tema deve sobreviver ao recarregamento.');
+
+    await page.locator('[data-theme-option="system"]').click();
+    assert.equal(await page.evaluate(() => localStorage.getItem('anteve-lab-theme')), 'system');
+    assert.ok(['light', 'dark'].includes(await page.evaluate(() => document.documentElement.dataset.theme)));
+
+    await page.locator('[data-open-select="accent"]').click();
+    await page.locator('[data-select-dialog="accent"]').waitFor({ state: 'visible' });
+    await page.locator('[data-select-dialog="accent"] [data-select-option="purple"]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.accent), 'purple');
+
+    await page.locator('[data-open-select="icons"]').click();
+    await page.locator('[data-select-dialog="icons"] [data-select-option="bold"]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.v12Icons), 'bold');
+
+    await page.locator('[data-open-select="indicators"]').click();
+    await page.locator('[data-select-dialog="indicators"] [data-select-option="compact"]').click();
+    assert.equal(await page.locator('.anteve-visual-preview-grid').getAttribute('data-preview-indicators'), 'compact');
+
+    await page.locator('[data-open-select="customIcons"]').click();
+    await page.locator('[data-select-dialog="customIcons"] [data-select-option="hide"]').click();
+    assert.equal(await page.locator('[data-custom-symbol]').first().evaluate(el => getComputedStyle(el).display), 'none');
+
+    const motion = page.locator('[data-motion-toggle]');
+    assert.equal(await motion.isChecked(), true);
+    await motion.uncheck();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.motion), 'off');
+    assert.equal(await page.evaluate(() => localStorage.getItem('anteve-lab-motion')), 'off');
+
+    await page.locator('[data-restore-defaults]').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'original');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.accent || null), null);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.motion || null), null);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.v12Icons || null), null);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.v12Indicators || null), null);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.v12Symbols || null), null);
+    assert.equal(await motion.isChecked(), true);
+    assert.equal((await page.locator('.anteve-status-notice').textContent()).trim(), 'Padrão visual restaurado.');
+
+    assert.deepEqual(runtimeErrors, [], 'A tela Aparência não deve gerar exceções JavaScript.');
+  } finally {
+    await page.close();
+  }
+});
 
 test('Menu lateral reproduz a hierarquia da V2 sem conectar páginas ainda inexistentes', async () => {
   const { page, runtimeErrors } = await abrirAplicativo();

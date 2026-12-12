@@ -1,29 +1,10 @@
 /* ==========================================================================
-   BASE DE ESTILO (TOKENS / TEMA)
-   Qualquer alteração aqui reflete automaticamente em TODAS as páginas
-   e elementos do laboratório.
+   TOKENS DE TEMA — paletas da tela Aparência da V2.
+   O tema é aplicado no elemento raiz e afeta todo o Shell e as páginas.
    ========================================================================== */
 
 :root {
-  /* Cores principais (neutras no laboratório; no final recebem as cores do Antevê) */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-soft: #eff6ff;
-
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-border: #e2e8f0;
-
-  /* Feedback */
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
-
-  /* Tipografia */
+  /* Tokens estruturais compartilhados pelo Shell e pelas páginas. */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -31,16 +12,12 @@
   --font-size-lg: 1.125rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
-
-  /* Espaçamentos e formas */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 9999px;
-
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-
   --container-max: 960px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -48,11 +25,106 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+}
 
-  /* Cabeçalho — neutro por enquanto (cores definidas no final) */
+:root,
+:root[data-theme='original'] {
+  color-scheme: dark;
+  --color-bg: #222427;
+  --color-surface: #1b1d20;
+  --color-surface-muted: #26292e;
+  --color-text: #fff6d6;
+  --color-text-muted: #a0a4ab;
+  --color-border: #454545;
+  --color-primary: #ffd24a;
+  --color-primary-hover: #e6bd35;
+  --color-primary-soft: #ffd24a24;
+  --color-success: #34cb85;
+  --color-warning: #ffd24a;
+  --color-danger: #f06c74;
+  --color-info: #4d8dff;
+
   --cab-bg: var(--color-surface);
   --cab-text: var(--color-text);
   --cab-text-muted: var(--color-text-muted);
   --cab-hover: var(--color-surface-muted);
   --cab-ia: var(--color-text);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0e0f13;
+  --color-surface: #1c1e25;
+  --color-surface-muted: #252830;
+  --color-text: #f3f3f6;
+  --color-text-muted: #a4a7b2;
+  --color-border: #363a45;
+  --color-primary: #e9eaf0;
+  --color-primary-hover: #d7d9e0;
+  --color-primary-soft: #e9eaf020;
+  --color-success: #34cb85;
+  --color-warning: #ffd24a;
+  --color-danger: #f06c74;
+  --color-info: #4d8dff;
+
+  --cab-bg: var(--color-surface);
+  --cab-text: var(--color-text);
+  --cab-text-muted: var(--color-text-muted);
+  --cab-hover: var(--color-surface-muted);
+  --cab-ia: var(--color-text);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f4f4f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e9eaf0;
+  --color-text: #17181d;
+  --color-text-muted: #666b76;
+  --color-border: #d7d9e0;
+  --color-primary: #252832;
+  --color-primary-hover: #3b3f4a;
+  --color-primary-soft: #25283218;
+  --color-success: #19734f;
+  --color-warning: #735215;
+  --color-danger: #b43d49;
+  --color-info: #1e5fcf;
+
+  --cab-bg: var(--color-surface);
+  --cab-text: var(--color-text);
+  --cab-text-muted: var(--color-text-muted);
+  --cab-hover: var(--color-surface-muted);
+  --cab-ia: var(--color-text);
+}
+
+/* Cores de destaque escolhidas pelo usuário. */
+:root[data-accent='blue'] {
+  --color-primary: #78b5ff;
+  --color-primary-hover: #5b9ce8;
+  --color-primary-soft: #78b5ff24;
+}
+:root[data-accent='green'] {
+  --color-primary: #52c995;
+  --color-primary-hover: #36b47f;
+  --color-primary-soft: #52c99524;
+}
+:root[data-accent='purple'] {
+  --color-primary: #bc9cff;
+  --color-primary-hover: #a984f2;
+  --color-primary-soft: #bc9cff24;
+}
+:root[data-theme='light'][data-accent='blue'] {
+  --color-primary: #1757a5;
+  --color-primary-hover: #124783;
+  --color-primary-soft: #1757a51a;
+}
+:root[data-theme='light'][data-accent='green'] {
+  --color-primary: #14704b;
+  --color-primary-hover: #0d5b3c;
+  --color-primary-soft: #14704b1a;
+}
+:root[data-theme='light'][data-accent='purple'] {
+  --color-primary: #6740a3;
+  --color-primary-hover: #513080;
+  --color-primary-soft: #6740a31a;
 }

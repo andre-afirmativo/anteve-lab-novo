@@ -1,24 +1,24 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
-- Fingerprint do código: ad4a346e0ee5bd77816a
-- Arquivos analisados: 48
-- Mudanças de arquivos detectadas: 2
+- Fingerprint do código: 66875f9b33ad32ffb26e
+- Arquivos analisados: 51
+- Mudanças de arquivos detectadas: 11
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
-- Recursos locais validados: 22
+- Recursos locais validados: 23
 - Recursos dinâmicos identificados: 2
 - Componentes com análise de consumidores: 7
 - Componentes independentes por página: 0
 - Nomes de eventos não resolvidos estaticamente: 0
 - Erros encontrados: 0
-- Avisos: 1
+- Avisos: 0
 
 | Verificação | Resultado |
 | --- | --- |
 | index.html presente | Aprovado |
 | Pontos únicos do Shell | Aprovado |
-| Nove rotas-base e módulos JS/CSS | Aprovado |
+| Dez páginas-base e módulos JS/CSS | Aprovado |
 | Correspondência entre páginas e rotas dinâmicas | Aprovado |
 | Ordem exata do menu inferior | Aprovado |
 | Opções e rotas do botão + | Aprovado |
@@ -34,11 +34,11 @@
 
 ## Avisos e verificações manuais
 
-- Nenhuma persistência, API/rede ou conexão de banco foi detectada no código analisado.
+- Nenhum item detectado.
 
 A automação não substitui testes visuais, de responsividade, acessibilidade ou de interação real.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: ad4a346e0ee5bd77816a.
+Fingerprint do código: 66875f9b33ad32ffb26e.

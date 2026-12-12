@@ -41,7 +41,7 @@ O scanner identifica campos literais no objeto detail e classifica tipos aparent
 
 | Tipo | Arquivos |
 | --- | --- |
-| Armazenamento local / IndexedDB | Nenhum detectado |
+| Armazenamento local / IndexedDB | base/preferencias-aparencia.js |
 | Rede / APIs / WebSocket | Nenhum detectado |
 | Conexões de banco / SDK | Nenhum detectado |
 
@@ -50,4 +50,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: ad4a346e0ee5bd77816a.
+Fingerprint do código: 66875f9b33ad32ffb26e.

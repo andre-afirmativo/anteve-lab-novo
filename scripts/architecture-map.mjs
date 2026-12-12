@@ -693,7 +693,7 @@ async function main() {
 
   const errors = [];
   const warnings = [];
-  const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia'];
+  const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia', 'aparencia'];
   const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
   const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const routeIds = new Set(routes.map(route => route.id));
@@ -1029,7 +1029,7 @@ async function main() {
     table(['Verificação', 'Resultado'], [
       ['index.html presente', index ? 'Aprovado' : 'Falhou'],
       ['Pontos únicos do Shell', mountsPass ? 'Aprovado' : 'Falhou'],
-      ['Nove rotas-base e módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
+      ['Dez páginas-base e módulos JS/CSS', requiredPagesPass ? 'Aprovado' : 'Falhou'],
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
