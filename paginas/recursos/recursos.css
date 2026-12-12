@@ -1,1 +1,16 @@
 .pagina--recursos .pagina__lista-recursos:empty { display: none; }
+
+/* Mantém a área Recursos dentro da largura disponível em telas estreitas. */
+.pagina--recursos,
+.pagina--recursos .pagina__lista-recursos,
+.pagina--recursos .recursos__secao,
+.pagina--recursos .recursos__itens,
+.pagina--recursos .pagina__recurso-link {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pagina--recursos {
+  width: 100%;
+}
