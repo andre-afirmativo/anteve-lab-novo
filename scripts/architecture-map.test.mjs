@@ -321,7 +321,7 @@ test('validação estrutural exige apenas as páginas-base; módulos em constru�
     ['rascunho', { js: 'paginas/rascunho/rascunho.js', css: '' }],
     ['futura', { js: '', css: '' }]
   ]);
-  const routes = new Set(['meu-mes', 'dashboard']);
+  const routes = new Set(['meu-mes', 'dashboard', 'notas']);
   const content = new Map([
     ['paginas/meu-mes/meu-mes.js', 'export function montar() {}'],
     ['paginas/dashboard/dashboard.js', 'export function montar() {}'],
