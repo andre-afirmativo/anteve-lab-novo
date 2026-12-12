@@ -6,6 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'docs', 'arquitetura');
@@ -61,6 +62,136 @@ function cssError(source, filename) {
   return depth === 0 ? null : filename + ': chaves CSS desbalanceadas.';
 }
 
+
+function extractBalanced(source, openIndex, openChar = '{', closeChar = '}') {
+  if (openIndex < 0 || source[openIndex] !== openChar) return '';
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = openIndex; i < source.length; i++) {
+    const ch = source[i], next = source[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === '"' || ch === "'" || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === openChar) depth++;
+    if (ch === closeChar && --depth === 0) return source.slice(openIndex, i + 1);
+  }
+  return '';
+}
+
+function parseTopLevelProperties(objectSource) {
+  const properties = [];
+  if (!objectSource || objectSource[0] !== '{') return properties;
+  let start = 1, curly = 0, round = 0, square = 0;
+  let quote = null, escaped = false, lineComment = false, blockComment = false;
+  const add = end => {
+    const segment = objectSource.slice(start, end).trim();
+    const match = segment.match(/^([A-Za-z_$][\w$]*|['"][^'"]+['"])\s*:\s*([\s\S]*)$/);
+    if (match) properties.push({ name: match[1].replace(/^['"]|['"]$/g, ''), value: match[2].trim() });
+    else {
+      const shorthand = segment.match(/^([A-Za-z_$][\w$]*)$/);
+      if (shorthand) properties.push({ name: shorthand[1], value: shorthand[1] });
+    }
+  };
+  for (let i = 1; i < objectSource.length - 1; i++) {
+    const ch = objectSource[i], next = objectSource[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === '"' || ch === "'" || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === '{') curly++;
+    else if (ch === '}') curly--;
+    else if (ch === '(') round++;
+    else if (ch === ')') round--;
+    else if (ch === '[') square++;
+    else if (ch === ']') square--;
+    else if (ch === ',' && curly === 0 && round === 0 && square === 0) { add(i); start = i + 1; }
+  }
+  add(objectSource.length - 1);
+  return properties;
+}
+
+function readStringLiteral(expression) {
+  const value = String(expression || '').trim();
+  const match = value.match(/^(['"])((?:\\.|[\s\S])*?)\1$/);
+  if (!match) return null;
+  return match[2].replace(/\\(['"\\])/g, '$1');
+}
+
+function collectStringConstants(source) {
+  const constants = new Map();
+  const pattern = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/g;
+  for (const match of source.matchAll(pattern)) constants.set(match[1], match[2] + match[3] + match[2]);
+  return constants;
+}
+
+function resolveStringExpression(expression, constants) {
+  const literal = readStringLiteral(expression);
+  if (literal !== null) return literal;
+  const identifier = String(expression || '').trim();
+  return constants.has(identifier) ? readStringLiteral(constants.get(identifier)) : null;
+}
+
+function inferExpressionType(expression) {
+  const value = String(expression || '').trim();
+  if (/^(['"])/.test(value)) return 'string';
+  if (/^(true|false)\b/.test(value)) return 'boolean';
+  if (/^null\b/.test(value)) return 'null';
+  if (/^-?\d+(?:\.\d+)?\b/.test(value)) return 'number';
+  if (/^new\s+Date\b/.test(value)) return 'date';
+  if (/^\[/.test(value)) return 'array';
+  if (/^\{/.test(value)) return 'object';
+  if (/^new\s+/.test(value)) return 'instância';
+  return 'expressão';
+}
+
+function classifyFileImpact(file) {
+  if (file.startsWith('base/')) return 'Base / Shell / navegação: possível impacto global.';
+  if (file.startsWith('pecas/')) return 'Componente compartilhado: verificar todas as páginas consumidoras.';
+  if (file.startsWith('paginas/')) return 'Página independente: impacto primário no próprio módulo e seus contratos.';
+  if (file === 'index.html') return 'Entrada do aplicativo: conferir montagem do Shell e recursos globais.';
+  if (file.startsWith('docs/')) return 'Documentação: conferir referências e mapas.';
+  if (file.startsWith('scripts/') || file.startsWith('.github/')) return 'Automação: conferir geração e validação documental.';
+  return 'Arquivo de suporte: avaliar consumidores e referências.';
+}
+
+function detectFileChanges() {
+  let base = process.env.MAP_BASE_SHA || process.env.GITHUB_EVENT_BEFORE || '';
+  if (!base || /^0+$/.test(base)) {
+    try { base = execFileSync('git', ['rev-parse', 'HEAD^'], { encoding: 'utf8' }).trim(); }
+    catch { return []; }
+  }
+  try {
+    const output = execFileSync('git', ['diff', '--find-renames', '--name-status', base, 'HEAD', '--'], { encoding: 'utf8' });
+    return output.split(/\r?\n/).filter(Boolean).flatMap(line => {
+      const [status, first, second] = line.split('\t');
+      if (!first || first.startsWith('docs/arquitetura/')) return [];
+      if (status.startsWith('R') || status.startsWith('C')) {
+        return [{ status: status.startsWith('R') ? 'Renomeado (' + status.slice(1) + '%)' : 'Copiado',
+          oldPath: first, path: second || first, impact: classifyFileImpact(second || first) }];
+      }
+      const action = status === 'A' ? 'Adicionado' : status === 'D' ? 'Removido' : 'Modificado';
+      return [{ status: action, oldPath: '', path: first, impact: classifyFileImpact(first) }];
+    });
+  } catch {
+    return [{ status: 'Indisponível', oldPath: '', path: 'Não foi possível comparar com ' + base,
+      impact: 'Conferir histórico Git e permissões de checkout.' }];
+  }
+}
+
 async function main() {
   const files = await walk(ROOT);
   const content = new Map();
@@ -70,7 +201,7 @@ async function main() {
   if (sha === 'não disponível') {
     try { sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
   }
-  const branch = process.env.GITHUB_REF_NAME || 'execução local';
+  const branch = process.env.MAP_BRANCH_NAME || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || 'execução local';
   const index = content.get('index.html') || '';
   const registry = content.get('base/registro-paginas.js') || '';
   const menu = content.get('pecas/menu-inferior/menu-inferior.js') || '';
@@ -91,10 +222,15 @@ async function main() {
   }
   for (const [file, source] of content) {
     if (!/\.(js|mjs)$/.test(file) || file.startsWith('scripts/')) continue;
-    const pattern = /RegistroPaginas\.registrar\s*\(\s*\{[\s\S]{0,1000}?\bid:\s*['"]([^'"]+)['"]/g;
-    for (const match of source.matchAll(pattern)) {
-      if (!routes.some(route => route.id === match[1])) {
-        routes.push({ id: match[1], title: match[1], source: 'registro-dinâmico-estático' });
+    for (const match of source.matchAll(/RegistroPaginas\.registrar\s*\(/g)) {
+      const objectStart = source.indexOf('{', match.index + match[0].length);
+      const objectSource = extractBalanced(source, objectStart, '{', '}');
+      const props = parseTopLevelProperties(objectSource);
+      const constants = collectStringConstants(source);
+      const id = resolveStringExpression(props.find(prop => prop.name === 'id')?.value, constants);
+      const title = resolveStringExpression(props.find(prop => prop.name === 'titulo')?.value, constants);
+      if (id && !routes.some(route => route.id === id)) {
+        routes.push({ id, title: title || id, source: 'registro-dinâmico-estático' });
       }
     }
   }
