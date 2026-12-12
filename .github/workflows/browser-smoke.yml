@@ -48,6 +48,7 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/anteve-lab-server.log 2>&1 &
           echo $! > /tmp/anteve-lab-server.pid
 
+      # O versionamento pós-merge pode substituir o SHA do push antes do Pages concluir.
       - name: Aguardar publicação do Pages para a versão mais recente da main
         if: github.event_name == 'push'
         env:
