@@ -35,16 +35,12 @@
 | Evento | Emissores | Consumidores |
 | --- | --- | --- |
 | alertas-atualizados | pecas/alertas/alertas.js | base/tela-cheia.js |
-| click | — | base/navegacao.js, base/tela-cheia.js, paginas/meu-mes/meu-mes.js, pecas/alertas/alertas.js, pecas/anteve-inteligente/anteve-inteligente.js, pecas/cabecalho/cabecalho.js, pecas/calendario/calendario.js, pecas/folha-lancamentos/folha-lancamentos.js, pecas/menu-inferior/menu-inferior.js, pecas/menu-lateral/menu-lateral.js |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | pecas/menu-inferior/menu-inferior.js |
-| hashchange | — | base/navegacao.js |
-| keydown | — | base/tela-cheia.js, pecas/cabecalho/cabecalho.js, pecas/folha-lancamentos/folha-lancamentos.js, pecas/menu-lateral/menu-lateral.js |
-| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js, pecas/folha-lancamentos/folha-lancamentos.js | pecas/cabecalho/cabecalho.js |
+| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | pecas/cabecalho/cabecalho.js |
 | menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | pecas/cabecalho/cabecalho.js |
 | pagina-carregada | base/navegacao.js | — |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | — |
 | registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js |
-| submit | — | pecas/anteve-inteligente/anteve-inteligente.js |
 
 ## Critérios de impacto
 
@@ -56,4 +52,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58.
+Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.

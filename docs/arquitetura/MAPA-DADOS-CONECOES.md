@@ -15,16 +15,12 @@
 | Evento | Emissor(es) | Ouvinte(s) | Resultado |
 | --- | --- | --- | --- |
 | alertas-atualizados | pecas/alertas/alertas.js | base/tela-cheia.js | Emissão e consumo detectados |
-| click | Não detectado | base/navegacao.js, base/tela-cheia.js, paginas/meu-mes/meu-mes.js, pecas/alertas/alertas.js, pecas/anteve-inteligente/anteve-inteligente.js, pecas/cabecalho/cabecalho.js, pecas/calendario/calendario.js, pecas/folha-lancamentos/folha-lancamentos.js, pecas/menu-inferior/menu-inferior.js, pecas/menu-lateral/menu-lateral.js | Sem emissor detectado |
 | folha-lancamentos | pecas/folha-lancamentos/folha-lancamentos.js | pecas/menu-inferior/menu-inferior.js | Emissão e consumo detectados |
-| hashchange | Não detectado | base/navegacao.js | Sem emissor detectado |
-| keydown | Não detectado | base/tela-cheia.js, pecas/cabecalho/cabecalho.js, pecas/folha-lancamentos/folha-lancamentos.js, pecas/menu-lateral/menu-lateral.js | Sem emissor detectado |
-| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js, pecas/folha-lancamentos/folha-lancamentos.js | pecas/cabecalho/cabecalho.js | Emissão e consumo detectados |
+| lancamento-escolhido | pecas/folha-lancamentos/folha-lancamentos.js | pecas/cabecalho/cabecalho.js | Emissão e consumo detectados |
 | menu-item-selecionado | pecas/menu-lateral/menu-lateral.js | pecas/cabecalho/cabecalho.js | Emissão e consumo detectados |
 | pagina-carregada | base/navegacao.js | Não detectado | Sem consumidor detectado |
 | periodo-alterado | pecas/cabecalho/cabecalho.js | Não detectado | Sem consumidor detectado |
 | registro-paginas-atualizado | base/registro-paginas.js | paginas/recursos/recursos.js | Emissão e consumo detectados |
-| submit | Não detectado | pecas/anteve-inteligente/anteve-inteligente.js | Sem emissor detectado |
 
 ## Persistência, rede e banco
 
@@ -39,4 +35,4 @@ A detecção é estática. Bibliotecas, chamadas indiretas ou serviços externos
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58.
+Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.

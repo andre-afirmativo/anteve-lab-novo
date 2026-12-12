@@ -1,7 +1,7 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
 - Branch: main
-- Commit: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58
+- Commit: 8ac875df324b73305944ce987af4d1f7a56c4a30
 - Arquivos analisados: 43
 - Pastas de páginas detectadas: 9
 - Rotas detectadas: 9
@@ -81,4 +81,4 @@ A estrutura global deverá continuar compartilhada e expansível. Páginas indep
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58.
+Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.

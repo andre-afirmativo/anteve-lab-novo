@@ -45,4 +45,4 @@ Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58.
+Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.

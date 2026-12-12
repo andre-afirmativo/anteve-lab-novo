@@ -6,8 +6,9 @@
 | --- | --- | --- |
 | 1 | meu-mes | Meu Mês |
 | 2 | perspectiva | Perspectiva |
-| 3 | dashboard | Dashboard |
-| 4 | recursos | Recursos |
+| 3 | mais | + |
+| 4 | dashboard | Dashboard |
+| 5 | recursos | Recursos |
 
 ## Botão + — opções detectadas
 
@@ -47,4 +48,4 @@ Recursos é o ponto de entrada destinado às páginas futuras. O registro permit
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58.
+Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.

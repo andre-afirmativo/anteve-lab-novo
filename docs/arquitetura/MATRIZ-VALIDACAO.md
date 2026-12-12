@@ -1,7 +1,7 @@
 # MATRIZ DE VALIDAÇÃO — MAPEAMENTO AUTOMÁTICO
 
 - Branch: main
-- Commit: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58
+- Commit: 8ac875df324b73305944ce987af4d1f7a56c4a30
 - Arquivos analisados: 43
 - Erros encontrados: 0
 - Avisos: 2
@@ -29,4 +29,4 @@ A automação não substitui testes visuais, de responsividade, acessibilidade o
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Commit analisado: d8c6fbeffae182d4c2f0a9e263cc3fac5bc9ac58.
+Commit analisado: 8ac875df324b73305944ce987af4d1f7a56c4a30.
