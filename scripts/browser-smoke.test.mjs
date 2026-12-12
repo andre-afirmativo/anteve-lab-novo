@@ -22,7 +22,7 @@ before(async()=>{browser=await chromium.launch({headless:true});});
 after(async()=>{if(browser)await browser.close();});
 
 async function abrirAplicativo(viewport={width:1365,height:900},hash='#/meu-mes'){
- const page=await browser.newPage({viewport}),runtimeErrors=[],expectedRoute=hash.replace(/^#\\/?/,'')||'meu-mes';
+ const page=await browser.newPage({viewport}),runtimeErrors=[],expectedRoute=hash.replace(/^#\/?/,'')||'meu-mes';
  page.on('pageerror',error=>runtimeErrors.push(error.message));
  page.on('console',message=>{if(message.type()==='error')runtimeErrors.push('console: '+message.text());});
  await page.goto(BASE_URL+'/'+hash,{waitUntil:'domcontentloaded'});
