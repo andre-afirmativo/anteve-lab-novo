@@ -5,7 +5,7 @@ Registro das alterações identificadas pelo histórico Git no intervalo analisa
 | Status | Caminho anterior | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
 | Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
-| Renomeado (100%) | README.md | README-fase71.md | Arquivo de suporte: avaliar consumidores e referências. |
+| Removido | — | README.md | Arquivo de suporte: avaliar consumidores e referências. |
 | Adicionado | — | paginas/fixture-nova/fixture-nova.css | Página independente: impacto primário no próprio módulo e seus contratos. |
 | Adicionado | — | paginas/fixture-nova/fixture-nova.js | Página independente: impacto primário no próprio módulo e seus contratos. |
 | Modificado | — | paginas/recursos/recursos.js | Página independente: impacto primário no próprio módulo e seus contratos. |
