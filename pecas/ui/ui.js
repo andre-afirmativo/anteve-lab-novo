@@ -56,7 +56,7 @@
     return '<div class="ui-progress" data-tone="' + escape(tone) + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><span style="width:' + pct.toFixed(2) + '%"></span></div>';
   }
   function attributes(options = {}) {
-    return Object.entries(options).filter(([,value]) => value !== undefined && value !== null && value !== false && !['value','label','options'].includes(value)).map(([key,value]) => value === true ? ' ' + escape(key) : ' ' + escape(key) + '="' + escape(value) + '"').join('');
+    return Object.entries(options).filter(([key,value]) => value !== undefined && value !== null && value !== false && !['value','label','options'].includes(key)).map(([key,value]) => { const attr = key === 'ariaLabel' ? 'aria-label' : key; return value === true ? ' ' + escape(attr) : ' ' + escape(attr) + '="' + escape(value) + '"'; }).join('');
   }
   function select(label, name, options = [], selectedValue = '', attrs = {}) {
     const list = options.map(option => {
