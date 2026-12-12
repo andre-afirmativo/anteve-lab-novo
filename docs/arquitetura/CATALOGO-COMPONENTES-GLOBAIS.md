@@ -11,10 +11,11 @@ Relação inferida dos módulos em pecas/. A API é identificada pela exposiçã
 | folha-lancamentos | FolhaLancamentos | objeto | abrir, fechar, alternar | pecas/folha-lancamentos/folha-lancamentos.js | Descrição funcional deve ser conferida. |
 | menu-inferior | MenuInferior | objeto | iniciar, ativar | pecas/menu-inferior/menu-inferior.js | Descrição funcional deve ser conferida. |
 | menu-lateral | MenuLateral | objeto | iniciar, abrir, fechar | pecas/menu-lateral/menu-lateral.js | Descrição funcional deve ser conferida. |
+| ui | AnteveUI | objeto | icon, button, money, progress, field, select, textarea, checkbox, range, escape | pecas/ui/ui.js | Descrição funcional deve ser conferida. |
 
 A classificação definitiva e os contratos completos devem ser mantidos no registro de decisões e revisados quando novos consumidores forem adicionados.
 
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 91eed6171d6403e9d1a1.
+Fingerprint do código: 6cc8d141d2f7b307eb6b.
