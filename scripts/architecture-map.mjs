@@ -138,6 +138,64 @@ function parseTopLevelProperties(objectSource) {
   return properties;
 }
 
+function splitTopLevelArray(arraySource) {
+  if (!arraySource || arraySource[0] !== '[' || arraySource[arraySource.length - 1] !== ']') return [];
+  const items = [];
+  let start = 1, curly = 0, square = 0, round = 0;
+  let quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = 1; i < arraySource.length - 1; i++) {
+    const ch = arraySource[i], next = arraySource[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === "'" || ch === '"' || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === '{') curly++;
+    else if (ch === '}') curly--;
+    else if (ch === '[') square++;
+    else if (ch === ']') square--;
+    else if (ch === '(') round++;
+    else if (ch === ')') round--;
+    else if (ch === ',' && curly === 0 && square === 0 && round === 0) {
+      const value = arraySource.slice(start, i).trim();
+      if (value) items.push(value);
+      start = i + 1;
+    }
+  }
+  const last = arraySource.slice(start, -1).trim();
+  if (last) items.push(last);
+  return items;
+}
+
+function extractResourceSections(source) {
+  const match = String(source || '').match(/\\bconst\\s+secoes\\s*=\\s*\\[/);
+  if (!match) return [];
+  const openIndex = match.index + match[0].lastIndexOf('[');
+  const arraySource = extractBalanced(source, openIndex, '[', ']');
+  if (!arraySource) return [];
+  return splitTopLevelArray(arraySource).map(sectionSource => {
+    const properties = parseTopLevelProperties(sectionSource);
+    const titleExpression = properties.find(item => item.name === 'titulo')?.value;
+    const itemsExpression = properties.find(item => item.name === 'itens')?.value || '';
+    const itemsStart = itemsExpression.indexOf('[');
+    const itemsSource = itemsStart >= 0 ? extractBalanced(itemsExpression, itemsStart, '[', ']') : '';
+    const items = splitTopLevelArray(itemsSource).map(itemSource => {
+      const fields = parseTopLevelProperties(itemSource);
+      return {
+        id: readStringLiteral(fields.find(item => item.name === 'id')?.value),
+        title: readStringLiteral(fields.find(item => item.name === 'titulo')?.value)
+      };
+    });
+    return { title: readStringLiteral(titleExpression), items };
+  });
+}
+
 function readStringLiteral(expression) {
   const value = String(expression || '').trim();
   const quote = value[0];
@@ -624,7 +682,7 @@ async function main() {
   const requiredRoutes = ['meu-mes', 'perspectiva', 'dashboard', 'recursos', 'entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
   const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
-  const routeIds = new Set(routes.map(route => route.id));
+  const routeIds = new Set(routes.map(route => route.id));\n  if (!resourceStructurePass) errors.push('Estrutura fixa de Recursos inválida: esperado 4 grupos e 15 itens estáticos, com títulos e IDs únicos.');
 
   if (!index) errors.push('index.html não encontrado.');
   errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
@@ -767,7 +825,7 @@ async function main() {
     '- Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.',
     '- Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.',
     '- Alertas e ANTEVÊ Inteligente utilizam TelaCheia.',
-    '- Recursos lista páginas registradas como pertencentes à área Recursos.',
+    '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
     footer
   ].join('\n');
 
