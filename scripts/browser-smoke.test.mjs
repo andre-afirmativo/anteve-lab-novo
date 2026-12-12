@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const BASE_URL = (process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173').replace(/\/+$/, '');
 const PAGE_ROUTES = [
-  ['meu-mes', 'Laboratório da Nova Ideia'],
+  ['meu-mes', 'Meu Mês'],
   ['perspectiva', 'Perspectiva'],
   ['dashboard', 'Dashboard'],
   ['recursos', 'Recursos'],
@@ -162,7 +162,7 @@ test('Histórico voltar/avançar e rota inexistente têm comportamento controlad
 
     await page.goBack();
     await aguardarRota(page, 'meu-mes');
-    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Laboratório da Nova Ideia');
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Meu Mês');
 
     await page.goForward();
     await aguardarRota(page, 'perspectiva');
@@ -175,7 +175,7 @@ test('Histórico voltar/avançar e rota inexistente têm comportamento controlad
 
     await page.locator('[data-navegacao-voltar]').click();
     await aguardarRota(page, 'meu-mes');
-    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Laboratório da Nova Ideia');
+    assert.equal((await page.locator('#app-page h1').textContent()).trim(), 'Meu Mês');
   } finally {
     await page.close();
   }
