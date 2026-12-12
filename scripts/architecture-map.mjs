@@ -807,11 +807,15 @@ async function main() {
     '',
     '## Recursos',
     '',
-    table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
-      [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
-    ))),
-    '',
-    resourcesPageIntentionallyEmpty ? 'A página Recursos está intencionalmente sem conteúdo interno; apenas o título e a rota permanecem.' : 'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.',
+    resourcesPageIntentionallyEmpty
+      ? 'A página Recursos está intencionalmente sem conteúdo interno; apenas o título e a rota permanecem.'
+      : [
+        table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
+          [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
+        ))),
+        '',
+        'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.'
+      ].join('\\n'),
     '',
     '## Ciclo de navegação',
     '',
