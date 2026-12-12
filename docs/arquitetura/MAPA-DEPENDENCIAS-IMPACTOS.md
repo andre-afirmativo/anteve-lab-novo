@@ -4,28 +4,28 @@
 
 | Arquivo de origem | Referência | Tipo | Resolução |
 | --- | --- | --- | --- |
-| index.html | base/theme.css?v=8 | HTML/XML resource | base/theme.css |
-| index.html | base/components.css?v=8 | HTML/XML resource | base/components.css |
-| index.html | base/pagina.css?v=8 | HTML/XML resource | base/pagina.css |
-| index.html | base/tela-cheia.css?v=8 | HTML/XML resource | base/tela-cheia.css |
-| index.html | pecas/anteve-inteligente/anteve-inteligente.css?v=8 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.css |
-| index.html | pecas/alertas/alertas.css?v=8 | HTML/XML resource | pecas/alertas/alertas.css |
-| index.html | pecas/calendario/calendario.css?v=8 | HTML/XML resource | pecas/calendario/calendario.css |
-| index.html | pecas/menu-lateral/menu-lateral.css?v=8 | HTML/XML resource | pecas/menu-lateral/menu-lateral.css |
-| index.html | pecas/menu-inferior/menu-inferior.css?v=8 | HTML/XML resource | pecas/menu-inferior/menu-inferior.css |
-| index.html | pecas/folha-lancamentos/folha-lancamentos.css?v=8 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.css |
-| index.html | pecas/cabecalho/cabecalho.css?v=8 | HTML/XML resource | pecas/cabecalho/cabecalho.css |
-| index.html | base/layout.js?v=8 | HTML/XML resource | base/layout.js |
-| index.html | base/tela-cheia.js?v=8 | HTML/XML resource | base/tela-cheia.js |
-| index.html | pecas/anteve-inteligente/anteve-inteligente.js?v=8 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.js |
-| index.html | pecas/alertas/alertas.js?v=8 | HTML/XML resource | pecas/alertas/alertas.js |
-| index.html | pecas/calendario/calendario.js?v=8 | HTML/XML resource | pecas/calendario/calendario.js |
-| index.html | pecas/menu-lateral/menu-lateral.js?v=8 | HTML/XML resource | pecas/menu-lateral/menu-lateral.js |
-| index.html | pecas/menu-inferior/menu-inferior.js?v=8 | HTML/XML resource | pecas/menu-inferior/menu-inferior.js |
-| index.html | pecas/folha-lancamentos/folha-lancamentos.js?v=8 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.js |
-| index.html | pecas/cabecalho/cabecalho.js?v=8 | HTML/XML resource | pecas/cabecalho/cabecalho.js |
-| index.html | base/registro-paginas.js?v=8 | HTML/XML resource | base/registro-paginas.js |
-| index.html | base/navegacao.js?v=8 | HTML/XML resource | base/navegacao.js |
+| index.html | base/theme.css?v=9 | HTML/XML resource | base/theme.css |
+| index.html | base/components.css?v=9 | HTML/XML resource | base/components.css |
+| index.html | base/pagina.css?v=9 | HTML/XML resource | base/pagina.css |
+| index.html | base/tela-cheia.css?v=9 | HTML/XML resource | base/tela-cheia.css |
+| index.html | pecas/anteve-inteligente/anteve-inteligente.css?v=9 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.css |
+| index.html | pecas/alertas/alertas.css?v=9 | HTML/XML resource | pecas/alertas/alertas.css |
+| index.html | pecas/calendario/calendario.css?v=9 | HTML/XML resource | pecas/calendario/calendario.css |
+| index.html | pecas/menu-lateral/menu-lateral.css?v=9 | HTML/XML resource | pecas/menu-lateral/menu-lateral.css |
+| index.html | pecas/menu-inferior/menu-inferior.css?v=9 | HTML/XML resource | pecas/menu-inferior/menu-inferior.css |
+| index.html | pecas/folha-lancamentos/folha-lancamentos.css?v=9 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.css |
+| index.html | pecas/cabecalho/cabecalho.css?v=9 | HTML/XML resource | pecas/cabecalho/cabecalho.css |
+| index.html | base/layout.js?v=9 | HTML/XML resource | base/layout.js |
+| index.html | base/tela-cheia.js?v=9 | HTML/XML resource | base/tela-cheia.js |
+| index.html | pecas/anteve-inteligente/anteve-inteligente.js?v=9 | HTML/XML resource | pecas/anteve-inteligente/anteve-inteligente.js |
+| index.html | pecas/alertas/alertas.js?v=9 | HTML/XML resource | pecas/alertas/alertas.js |
+| index.html | pecas/calendario/calendario.js?v=9 | HTML/XML resource | pecas/calendario/calendario.js |
+| index.html | pecas/menu-lateral/menu-lateral.js?v=9 | HTML/XML resource | pecas/menu-lateral/menu-lateral.js |
+| index.html | pecas/menu-inferior/menu-inferior.js?v=9 | HTML/XML resource | pecas/menu-inferior/menu-inferior.js |
+| index.html | pecas/folha-lancamentos/folha-lancamentos.js?v=9 | HTML/XML resource | pecas/folha-lancamentos/folha-lancamentos.js |
+| index.html | pecas/cabecalho/cabecalho.js?v=9 | HTML/XML resource | pecas/cabecalho/cabecalho.js |
+| index.html | base/registro-paginas.js?v=9 | HTML/XML resource | base/registro-paginas.js |
+| index.html | base/navegacao.js?v=9 | HTML/XML resource | base/navegacao.js |
 
 ## Importações estáticas identificadas
 
@@ -42,8 +42,8 @@
 
 | Origem | Padrão de caminho | Base da URL | Tipo |
 | --- | --- | --- | --- |
-| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.css?v=8 | raiz | stylesheet dinâmica |
-| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.js?v=8 | raiz | módulo dinâmico |
+| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.css?v=9 | raiz | stylesheet dinâmica |
+| base/registro-paginas.js | paginas/${arquivo}/${arquivo}.js?v=9 | raiz | módulo dinâmico |
 
 ## Eventos
 
@@ -106,4 +106,4 @@
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: fa36c078fc394687ade3.
+Fingerprint do código: 6d181057a3474de8af96.
