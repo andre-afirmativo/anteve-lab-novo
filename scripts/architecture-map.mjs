@@ -383,13 +383,18 @@ async function main() {
   }
 
   await fs.mkdir(DOCS, { recursive: true });
-  const footer = '\n\n' + GENERATED + '\n\nCommit analisado: ' + sha + '.\n';
+  const sourceSnapshot = [...content.entries()]
+    .filter(([name]) => !name.startsWith('docs/arquitetura/'))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, source]) => name + '\n' + source)
+    .join('\n--FILE--\n');
+  const sourceFingerprint = createHash('sha256').update(sourceSnapshot).digest('hex').slice(0, 20);
+  const footer = '\n\n' + GENERATED + '\n\nFingerprint do código: ' + sourceFingerprint + '.\n';
 
   const general = [
     '# MAPA GERAL — ANTEVÊ LAB NOVO',
     '',
-    '- Branch: ' + branch,
-    '- Commit: ' + sha,
+    '- Fingerprint do código: ' + sourceFingerprint,
     '- Arquivos analisados: ' + files.length,
     '- Pastas de páginas detectadas: ' + pages.size,
     '- Rotas detectadas: ' + routes.length,
@@ -497,6 +502,14 @@ async function main() {
       emitted.has(event) && listened.has(event) ? 'Emissão e consumo detectados' : emitted.has(event) ? 'Sem consumidor detectado' : 'Sem emissor detectado'
     ])),
     '',
+    '## Contratos de dados dos eventos personalizados',
+    '',
+    table(['Evento', 'Emissor', 'Payload detail detectado'], [...eventContracts.entries()].flatMap(([event, contracts]) =>
+      contracts.map(contract => [event, contract.file, contract.detailState])
+    )),
+    '',
+    'O scanner identifica campos literais no objeto detail e classifica tipos aparentes. Expressões, variáveis e estruturas dinâmicas permanecem sinalizadas como inferência estática, não como contrato validado em execução.',
+    '',
     '## Persistência, rede e banco',
     '',
     table(['Tipo', 'Arquivos'], [
@@ -526,6 +539,18 @@ async function main() {
       event, (emitted.get(event) || []).join(', ') || '—', (listened.get(event) || []).join(', ') || '—'
     ])),
     '',
+    '## Contratos de eventos',
+    '',
+    table(['Evento', 'Emissor', 'Campos detail'], [...eventContracts.entries()].flatMap(([event, contracts]) =>
+      contracts.map(contract => [event, contract.file, contract.detailState])
+    )),
+    '',
+    '## Mudanças recentes de arquivos',
+    '',
+    table(['Status', 'Origem', 'Caminho atual', 'Impacto provável'], fileChanges.map(change =>
+      [change.status, change.oldPath || '—', change.path, change.impact]
+    )),
+    '',
     '## Critérios de impacto',
     '',
     '- base/layout.js, base/navegacao.js e base/registro-paginas.js: impacto potencial em todas as páginas.',
@@ -544,8 +569,8 @@ async function main() {
     '',
     '## Componentes em pecas/',
     '',
-    table(['Módulo', 'API global', 'JavaScript', 'CSS esperado'], components.map(item => [
-      item.name, item.exposed, item.file, item.file.replace(/\.js$/, '.css')
+    table(['Módulo', 'API global', 'Membros públicos detectados', 'JavaScript', 'CSS esperado'], components.map(item => [
+      item.name, item.exposed, item.apiMembers.join(', ') || 'não identificado', item.file, item.file.replace(/\.js$/, '.css')
     ])),
     '',
     '## Base, automação e entrada',
@@ -561,8 +586,9 @@ async function main() {
     '',
     'Relação inferida dos módulos em pecas/. A API é identificada pela exposição window.* encontrada no arquivo.',
     '',
-    table(['Componente', 'Exposição global', 'Arquivo', 'Descrição inicial'], components.map(item => [
-      item.name, item.exposed, item.file, item.description || 'Descrição funcional deve ser conferida.'
+    table(['Componente', 'Exposição global', 'Membros públicos detectados', 'Arquivo', 'Descrição inicial'], components.map(item => [
+      item.name, item.exposed, item.apiMembers.join(', ') || 'API não identificada como objeto', item.file,
+      item.description || 'Descrição funcional deve ser conferida.'
     ])),
     '',
     'A classificação definitiva e os contratos completos devem ser mantidos no registro de decisões e revisados quando novos consumidores forem adicionados.',
@@ -583,6 +609,9 @@ async function main() {
     '- Branch: ' + branch,
     '- Commit: ' + sha,
     '- Arquivos analisados: ' + files.length,
+    '- Mudanças de arquivos detectadas: ' + fileChanges.length,
+    '- Eventos personalizados detectados: ' + emitted.size,
+    '- Contratos de eventos documentados: ' + eventContracts.size,
     '- Erros encontrados: ' + errors.length,
     '- Avisos: ' + warnings.length,
     '',
@@ -615,7 +644,19 @@ async function main() {
     ['MAPA-DEPENDENCIAS-IMPACTOS.md', dependencies],
     ['INVENTARIO-MODULOS-COMPONENTES.md', inventory],
     ['CATALOGO-COMPONENTES-GLOBAIS.md', catalog],
-    ['MATRIZ-VALIDACAO.md', matrix]
+    ['MATRIZ-VALIDACAO.md', matrix],
+    ['MAPA-ALTERACOES-ARQUIVOS.md', [
+      '# MAPA DE ALTERAÇÕES DE ARQUIVOS — ANTEVÊ LAB NOVO',
+      '',
+      'Registro das alterações identificadas pelo histórico Git no intervalo analisado. Renomeações são detectadas com similaridade pelo Git; remoções são mantidas mesmo quando o arquivo já não existe na árvore atual.',
+      '',
+      table(['Status', 'Caminho anterior', 'Caminho atual', 'Impacto provável'], fileChanges.map(change =>
+        [change.status, change.oldPath || '—', change.path, change.impact]
+      )),
+      '',
+      'A identificação depende do histórico Git disponível no checkout e do commit-base fornecido ao scanner. Quando não houver base comparável, confira a matriz e os logs.',
+      footer
+    ].join('\n')]
   ]);
 
   for (const [filename, markdown] of generated) {
@@ -623,7 +664,10 @@ async function main() {
   }
 
   console.log(JSON.stringify({
-    branch, sha, files: files.length, pages: pages.size, routes: routes.length,
+    branch, sha, sourceFingerprint, files: files.length, pages: pages.size, routes: routes.length,
+    dynamicRoutes: routes.filter(route => route.source === 'registro-dinâmico-estático'),
+    events: [...emitted.keys()], contracts: [...eventContracts.entries()].map(([event, values]) => ({ event, contracts: values })),
+    fileChanges, components: components.map(item => ({ name: item.name, api: item.apiMembers })),
     generated: [...generated.keys()], errors, warnings
   }, null, 2));
 
