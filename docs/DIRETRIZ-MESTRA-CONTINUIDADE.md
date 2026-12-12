@@ -642,3 +642,20 @@ Textos internos, títulos, descrições, rótulos, dados demonstrativos e botõe
 - **Publicação Web:** pendente de integração e validação final.
 - **Limites:** nenhuma rota ou página foi criada ou conectada. Perfil e Sair permanecem ações de demonstração, sem autenticação. Dados continuam fictícios. Shell, cabeçalho global, menu inferior e motor financeiro não foram alterados.
 - **Próxima retomada:** atualizar os mapas automáticos, concluir os testes da PR #33, integrar somente após aprovação e confirmar a publicação Web correspondente.
+
+
+### 2026-12-12 — Fechamento da reprodução inicial do menu lateral da V2 (PR #33)
+
+- **Estado:** EXECUTADA, INTEGRADA, VALIDADA e PUBLICADA.
+- **Resumo:** o menu lateral existente agora reproduz os três grupos e os dez itens da V2 na ordem correta. O cabeçalho apresenta avatar genérico, saudação dinâmica, nome fictício, dia e data; o acesso ao perfil permanece uma ação separada. “Sair” permanece no rodapé como segunda ação independente. “Diferenças entre aparelhos” continua condicional e usa somente um sinalizador de demonstração.
+- **Módulo(s):** peça compartilhada Menu Lateral e testes de navegador.
+- **Arquivos:** `pecas/menu-lateral/menu-lateral.js`, `pecas/menu-lateral/menu-lateral.css`, `scripts/browser-smoke.test.mjs`, `README.md` e mapas arquiteturais.
+- **PR:** [#33 — Reproduz a estrutura do menu lateral da V2](https://github.com/andre-afirmativo/anteve-lab-novo/pull/33), integrada por squash.
+- **Commit integrado:** `5d3bdf4e4d9f9d4ccc7979bb46a4faad2bcdcd93`.
+- **Testes da PR:** mapeador arquitetural aprovado (22/22 testes); smoke test de navegador aprovado.
+- **Pós-merge:** sincronização dos mapas aprovada (workflow [48982018106](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48982018106)); versionamento/cache aprovado (workflow [48982018244](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48982018244)); smoke test público aprovado (workflow [48982018174](https://github.com/andre-afirmativo/anteve-lab-novo/actions/runs/48982018174), 11/11 testes).
+- **Versão publicada:** `v0.8.13`, anterior `v0.8.12`.
+- **Commit confirmado pelo Pages:** `c0bda1e61f045da25d930fa33d0267ea5e9c1e14`, confirmado pelo smoke test pós-merge antes da execução dos testes contra a Web.
+- **Endereço permanente:** https://andre-afirmativo.github.io/anteve-lab-novo/
+- **Limites preservados:** nenhuma rota foi criada ou conectada; as opções do menu continuam com aviso provisório enquanto as páginas não forem reproduzidas. Perfil e Sair usam identidade fictícia e não acionam autenticação. Nenhum dado real, motor financeiro, sincronização ou serviço foi integrado.
+- **Próxima retomada:** continuar a reprodução isolada das telas da V2, começando por Aparência. Manter páginas e funcionalidades independentes, usando dados fictícios; somente conectar navegação e funcionalidades quando todas as peças necessárias estiverem reproduzidas.
