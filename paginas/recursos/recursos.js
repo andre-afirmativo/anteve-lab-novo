@@ -11,7 +11,7 @@ const secoes = [
       { id: 'recursos/objetivos', titulo: 'Objetivos', icone: '◎' },
       { id: 'recursos/desafios', titulo: 'Desafios', icone: '♜' },
       { id: 'recursos/cashback', titulo: 'Cashback', icone: '◉' },
-      { id: 'recursos/anteve-inteligente', titulo: 'ANTE VÊ Inteligente', icone: '✧' }
+      { id: 'recursos/anteve-inteligente', titulo: 'ANTEVÊ Inteligente', icone: '✧' }
     ]
   },
   {
