@@ -187,6 +187,7 @@ test('Fluxos locais de objetivos, desafios, economia, cashback, lixeira e export
   await page.locator('[data-form="advance"] input[name="amount"]').fill('100');
   await page.locator('[data-form="advance"] button[type="submit"]').click();
   await objective.getByText(/100,00/).waitFor();
+  await objective.locator('details').filter({hasText:'Minha jornada'}).locator('summary').click();
   await objective.getByRole('button',{name:'Adicionar etapa'}).click();
   await page.locator('[data-form="step"] input[name="label"]').fill('Etapa de teste');
   await page.locator('[data-form="step"] button[type="submit"]').click();
