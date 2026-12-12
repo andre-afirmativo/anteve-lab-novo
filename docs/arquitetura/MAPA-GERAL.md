@@ -1,6 +1,6 @@
 # MAPA GERAL — ANTEVÊ LAB NOVO
 
-- Fingerprint do código: 046816aa13b1dd3608ee
+- Fingerprint do código: 563e176cdc2137f918e9
 - Arquivos analisados: 48
 - Pastas de páginas detectadas: 9
 - Rotas detectadas: 9
@@ -85,4 +85,4 @@ A estrutura global deverá continuar compartilhada e expansível. Páginas indep
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 046816aa13b1dd3608ee.
+Fingerprint do código: 563e176cdc2137f918e9.

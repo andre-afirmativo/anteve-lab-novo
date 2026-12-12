@@ -55,4 +55,4 @@ Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recurso
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: 046816aa13b1dd3608ee.
+Fingerprint do código: 563e176cdc2137f918e9.
