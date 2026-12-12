@@ -55,4 +55,4 @@ Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página
 
 <!-- Gerado automaticamente por scripts/architecture-map.mjs. -->
 
-Fingerprint do código: f69ad45a4b675b709343.
+Fingerprint do código: 2bbacc60aceb219c985f.
