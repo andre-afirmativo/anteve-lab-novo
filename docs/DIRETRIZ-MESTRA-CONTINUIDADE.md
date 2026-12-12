@@ -527,3 +527,17 @@ Este registro atualiza o estado da entrada anterior da PR #22 sem apagar seu his
 - **Publicação Web:** pendente; obrigatória após integração.
 - **Pendências e riscos:** os itens que ainda não possuem módulo/rota real serão apresentados sem navegação, para evitar links quebrados. Esta entrega organiza a entrada visual; não implementa as funcionalidades dessas páginas.
 - **Próxima retomada:** concluir checks, corrigir falhas, integrar, acompanhar versionamento e Pages, validar a tela publicada e completar este registro com evidências.
+
+
+### 2026-12-12 — Etapa 1: reconciliação do mapa com Recursos fixo
+
+- **Estado:** em validação na PR #27.
+- **Resumo:** mapeador passa a extrair os quatro grupos e 15 itens estáticos de Recursos, conferir IDs/títulos únicos e registrar quais itens possuem rota real. README e mapas deixam de afirmar que novos registros aparecem automaticamente na lista; o evento permanece descrito como atualização de disponibilidade dos destinos previstos.
+- **Módulo(s):** Recursos, RegistroPaginas e mapeador arquitetural.
+- **Arquivos/documentos:** `scripts/architecture-map.mjs`, `scripts/architecture-map.test.mjs`, `README.md`, nove documentos em `docs/arquitetura/`.
+- **PR:** [#27 — Corrige o mapeamento da estrutura fixa de Recursos](https://github.com/andre-afirmativo/anteve-lab-novo/pull/27).
+- **Commit integrado:** pendente.
+- **Testes:** 22/22 testes unitários do mapeador aprovados; geração dos mapas aprovada; teste de navegador em andamento na atualização deste registro.
+- **Publicação Web:** não aplicável a esta etapa, pois não altera código funcional do aplicativo.
+- **Pendências e riscos:** concluir validação de navegador e sincronização final dos mapas antes de integrar.
+- **Próxima retomada:** concluir PR #27; em seguida iniciar a etapa 2, auditando consumidores antes de remover qualquer código antigo.

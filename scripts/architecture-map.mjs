@@ -138,6 +138,64 @@ function parseTopLevelProperties(objectSource) {
   return properties;
 }
 
+function splitTopLevelArray(arraySource) {
+  if (!arraySource || arraySource[0] !== '[' || arraySource[arraySource.length - 1] !== ']') return [];
+  const items = [];
+  let start = 1, curly = 0, square = 0, round = 0;
+  let quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = 1; i < arraySource.length - 1; i++) {
+    const ch = arraySource[i], next = arraySource[i + 1];
+    if (lineComment) { if (ch === '\n') lineComment = false; continue; }
+    if (blockComment) { if (ch === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (ch === "'" || ch === '"' || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === '{') curly++;
+    else if (ch === '}') curly--;
+    else if (ch === '[') square++;
+    else if (ch === ']') square--;
+    else if (ch === '(') round++;
+    else if (ch === ')') round--;
+    else if (ch === ',' && curly === 0 && square === 0 && round === 0) {
+      const value = arraySource.slice(start, i).trim();
+      if (value) items.push(value);
+      start = i + 1;
+    }
+  }
+  const last = arraySource.slice(start, -1).trim();
+  if (last) items.push(last);
+  return items;
+}
+
+function extractResourceSections(source) {
+  const match = String(source || '').match(/\bconst\s+secoes\s*=\s*\[/);
+  if (!match) return [];
+  const openIndex = match.index + match[0].lastIndexOf('[');
+  const arraySource = extractBalanced(source, openIndex, '[', ']');
+  if (!arraySource) return [];
+  return splitTopLevelArray(arraySource).map(sectionSource => {
+    const properties = parseTopLevelProperties(sectionSource);
+    const titleExpression = properties.find(item => item.name === 'titulo')?.value;
+    const itemsExpression = properties.find(item => item.name === 'itens')?.value || '';
+    const itemsStart = itemsExpression.indexOf('[');
+    const itemsSource = itemsStart >= 0 ? extractBalanced(itemsExpression, itemsStart, '[', ']') : '';
+    const items = splitTopLevelArray(itemsSource).map(itemSource => {
+      const fields = parseTopLevelProperties(itemSource);
+      return {
+        id: readStringLiteral(fields.find(item => item.name === 'id')?.value),
+        title: readStringLiteral(fields.find(item => item.name === 'titulo')?.value)
+      };
+    });
+    return { title: readStringLiteral(titleExpression), items };
+  });
+}
+
 function readStringLiteral(expression) {
   const value = String(expression || '').trim();
   const quote = value[0];
@@ -618,6 +676,15 @@ async function main() {
   const independentComponents = discoverIndependentComponents(
     files.map(rel), imports, content
   );
+  const resourceSections = extractResourceSections(content.get('paginas/recursos/recursos.js') || '');
+  const resourceItemCount = resourceSections.reduce((total, section) => total + section.items.length, 0);
+  const resourceIds = resourceSections.flatMap(section => section.items.map(item => item.id));
+  const resourceTitles = resourceSections.map(section => section.title);
+  const expectedResourceSections = ['Financeiro', 'Ferramentas', 'Consultas', 'Organização'];
+  const resourceStructurePass = resourceSections.length === 4 && resourceItemCount === 15 &&
+    JSON.stringify(resourceTitles) === JSON.stringify(expectedResourceSections) &&
+    resourceSections.every(section => section.title && section.items.every(item => item.id && item.title)) &&
+    new Set(resourceIds).size === resourceIds.length;
 
   const errors = [];
   const warnings = [];
@@ -625,6 +692,7 @@ async function main() {
   const expectedBottomItems = ['meu-mes', 'perspectiva', 'mais', 'dashboard', 'recursos'];
   const expectedPlusItems = ['entrada', 'saida', 'diarios', 'cartao', 'economia'];
   const routeIds = new Set(routes.map(route => route.id));
+  if (!resourceStructurePass) errors.push('Estrutura fixa de Recursos inválida: esperado 4 grupos e 15 itens estáticos, com títulos e IDs únicos.');
 
   if (!index) errors.push('index.html não encontrado.');
   errors.push(...validateRequiredPageModules(requiredRoutes, pages, routeIds, content));
@@ -734,7 +802,11 @@ async function main() {
     '',
     '## Recursos',
     '',
-    'Recursos é o ponto de entrada destinado às páginas futuras. O registro permite adicionar novos módulos com IDs iniciados por recursos/. A tela consulta o registro e atualiza sua lista quando ocorre registro-paginas-atualizado.',
+    table(['Grupo', 'Item', 'ID', 'Destino'], resourceSections.flatMap(section => section.items.map(item =>
+      [section.title, item.title, item.id, routeIds.has(item.id) ? '#/' + item.id : 'Sem rota registrada']
+    ))),
+    '',
+    'A lista de Recursos é fixa e segue a ordem aprovada. O evento registro-paginas-atualizado atualiza a disponibilidade de destinos já previstos; não adiciona itens automaticamente.',
     '',
     '## Ciclo de navegação',
     '',
@@ -752,8 +824,10 @@ async function main() {
     '',
     table(['Página', 'Módulo', 'Estado pelo conteúdo encontrado'], [...pages.entries()].map(([slug, page]) => {
       const source = page.js ? (content.get(page.js) || '') : '';
-      const state = /em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
-        ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado');
+      const state = slug === 'recursos'
+        ? (resourceStructurePass ? 'Estrutura fixa: 4 grupos e 15 itens; 3 destinos registrados' : 'Estrutura de Recursos inválida')
+        : (/em construção|estrutura inicial|não.*registrad|não.*registra/i.test(source)
+          ? 'Estrutura inicial / em construção' : (page.js ? 'Módulo encontrado; validar no navegador' : 'Não implementado'));
       return [slug, page.js || 'ausente', state];
     })),
     '',
@@ -767,7 +841,7 @@ async function main() {
     '- Folha de Lançamentos → lancamento-escolhido → cabeçalho → roteador.',
     '- Cabeçalho → Calendário, Menu Lateral, Alertas e ANTEVÊ Inteligente.',
     '- Alertas e ANTEVÊ Inteligente utilizam TelaCheia.',
-    '- Recursos lista páginas registradas como pertencentes à área Recursos.',
+    '- Recursos apresenta quatro grupos fixos e 15 itens definidos em paginas/recursos/recursos.js; somente itens com rota registrada são navegáveis.',
     footer
   ].join('\n');
 
@@ -900,7 +974,7 @@ async function main() {
     '',
     list(files.map(rel).filter(file => file.startsWith('base/') || file.startsWith('scripts/') || file.startsWith('.github/') || file === 'index.html')),
     '',
-    'Páginas futuras devem ser criadas em paginas/<slug>/. Para integrar uma página futura em Recursos, registrá-la com ID recursos/<slug>.',
+    'Páginas futuras devem ser criadas em paginas/<slug>/. Para exibi-las em Recursos, registrar a rota com ID recursos/<slug> e incluir explicitamente o item na lista fixa de paginas/recursos/recursos.js.',
     footer
   ].join('\n');
 
@@ -950,6 +1024,7 @@ async function main() {
       ['Correspondência entre páginas e rotas dinâmicas', errors.some(error => /Módulo paginas\//.test(error) || /Rota dinâmica/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Ordem exata do menu inferior', errors.some(error => /Menu inferior fora da ordem/.test(error)) ? 'Falhou' : 'Aprovado'],
       ['Opções e rotas do botão +', errors.some(error => /Opções do botão \+ fora|Opção do botão \+ sem rota/.test(error)) ? 'Falhou' : 'Aprovado'],
+      ['Estrutura fixa de Recursos (4 grupos e 15 itens)', resourceStructurePass ? 'Aprovado' : 'Falhou'],
       ['Referências locais HTML/CSS/JavaScript', missingRefs.length ? 'Falhou' : 'Aprovado'],
       ['Importações relativas', missingImports.length ? 'Falhou' : 'Aprovado'],
       ['Sintaxe JavaScript (inclui scripts de automação e testes)', errors.some(error => /\.(js|mjs):/.test(error)) ? 'Falhou' : 'Aprovado'],
@@ -1011,6 +1086,8 @@ async function main() {
 export {
   cssError,
   extractBalanced,
+  splitTopLevelArray,
+  extractResourceSections,
   parseTopLevelProperties,
   readStringLiteral,
   collectStringConstants,
