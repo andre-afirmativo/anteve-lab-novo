@@ -47,8 +47,6 @@
 - base/tela-cheia.js
 - base/theme.css
 - index.html
-- paginas/aparencia/aparencia.css
-- paginas/aparencia/aparencia.js
 - scripts/architecture-map.mjs
 - scripts/architecture-map.test.mjs
 - scripts/browser-smoke.test.mjs
