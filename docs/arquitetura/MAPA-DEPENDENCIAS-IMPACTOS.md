@@ -59,7 +59,6 @@
 
 | Status | Origem | Caminho atual | Impacto provável |
 | --- | --- | --- | --- |
-| Modificado | — | .github/workflows/architecture-maps.yml | Automação: conferir geração e validação documental. |
 | Modificado | — | scripts/architecture-map.mjs | Automação: conferir geração e validação documental. |
 
 ## Critérios de impacto

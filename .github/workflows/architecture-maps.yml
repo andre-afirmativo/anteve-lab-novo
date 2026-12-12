@@ -2,9 +2,7 @@ name: Sincronizar mapas arquiteturais
 
 on:
   push:
-    branches:
-      - main
-      - fix/architecture-mapper-phase-7-1
+    branches: [main]
     paths-ignore:
       - 'docs/arquitetura/**'
   pull_request:
