@@ -26,6 +26,7 @@
 | index.html | pecas/cabecalho/cabecalho.js?v=8 | HTML/XML resource | pecas/cabecalho/cabecalho.js |
 | index.html | base/registro-paginas.js?v=8 | HTML/XML resource | base/registro-paginas.js |
 | index.html | base/navegacao.js?v=8 | HTML/XML resource | base/navegacao.js |
+
 ## Importações estáticas identificadas
 
 | Origem | Destino | Resolução |

@@ -6,6 +6,7 @@
 - Eventos personalizados detectados: 7
 - Contratos de eventos documentados: 7
 - Importações locais validadas: 0
+- Recursos locais validados: 22
 - Componentes com análise de consumidores: 7
 - Nomes de eventos não resolvidos estaticamente: 0
 - Erros encontrados: 0
