@@ -92,7 +92,7 @@
   }
   function click(e){
     const f=e.target.closest('[data-desafio-filter]');if(f){filter=f.dataset.desafioFilter;selected=null;render();return;}
-    if(e.target.closest('[data-desafio-novo]')){formMode='create';editingId=null;unit='date';render();return;}
+    if(e.target.closest('[data-desafio-novo]')){e.preventDefault();formMode='create';editingId=null;unit='date';render();return;}
     const edit=e.target.closest('[data-desafio-edit]');if(edit){formMode='edit';editingId=edit.dataset.desafioEdit;unit='date';render();return;}
     const close=e.target.closest('[data-desafio-close]');if(close){const g=dados().find(function(x){return x.id===close.dataset.desafioClose;});if(g){g.closedAt=g.closedAt?null:new Date().toISOString();filter=g.closedAt?'closed':status(g);}render();return;}
     const del=e.target.closest('[data-desafio-delete]');if(del){confirmId=del.dataset.desafioDelete;render();return;}
@@ -159,6 +159,6 @@
       formMode='';render();
     }
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-desafios','Desafios');tela.corpo.addEventListener('click',click);tela.corpo.addEventListener('change',mudar);tela.corpo.addEventListener('submit',submit);}formMode='';render();tela.abrir();}
+  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-desafios','Desafios');tela.el.addEventListener('click',click);tela.corpo.addEventListener('change',mudar);tela.corpo.addEventListener('submit',submit);}formMode='';editingId=null;render();tela.abrir();}
   window.SubtelaDesafios={abrir:abrir};
 })();

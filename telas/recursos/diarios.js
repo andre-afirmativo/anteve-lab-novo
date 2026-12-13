@@ -2,7 +2,7 @@
 (function(){
   let tela=null,formulario=false;
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-  function hoje(){return window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date());}
+  function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function raiz(){const d=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});d.recursos=d.recursos||{};if(!d.recursos.diarios)d.recursos.diarios={limite:180};return d;}
   function mensal(data){
@@ -44,6 +44,7 @@
     const m=e.target.closest('[data-lm-movimento]');if(m&&window.DetalhesLancamento)window.DetalhesLancamento.abrir(m.getAttribute('data-lm-movimento'));
   }
   function mudar(e){if(e.target&&e.target.name==='diaSelecionado')render(e.target.value);}
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-diarios','Diários');tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('submit',submit);tela.corpo.addEventListener('change',mudar);}formulario=false;render();tela.abrir();}
+  function abrir(){tela=window.TelaInterna.abrir('Diários','diarios');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);tela.el.addEventListener('change',mudar);formulario=false;render(hoje());}
+  document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('diarios'))render(hoje());});
   window.SubtelaDiarios={abrir:abrir};
 })();

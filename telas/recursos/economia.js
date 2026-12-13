@@ -1,9 +1,9 @@
 /* SUBTELA: ECONOMIA — orçamento pessoal, depósitos, retiradas e extrato. */
 (function(){
-  let tela=null,formulario='',reverter=null,percentualEditavel=false;
+  let tela=null,formulario='',reverter=null,percentualRascunho=null,temporizadorBloqueio=null;
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function hoje(){return window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date());}
+  function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function centavos(v){return Math.round((Number(v)||0)*100);}
   function dados(){
     const r=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});r.recursos=r.recursos||{};
@@ -23,12 +23,15 @@
     const p=hoje().split('-').map(Number),r=window.DADOS_FICTICIOS||{},m=(r.meses||[]).find(function(x){return x.ano===p[0]&&x.mes===p[1];});
     return (m&&m.movimentacoes||[]).filter(function(x){return x.valor>0&&window.LinhaMovimentacao.tipo(x)==='entrada';}).reduce(function(s,x){return s+centavos(x.valor);},0);
   }
-  function resumo(){
+  function resumo(percentual){
     const d=dados(),r=mesRegistros(),depositos=r.filter(function(x){return x.tipo==='deposito';}).reduce(function(s,x){return s+x.valorCents;},0);
     const retiradas=r.filter(function(x){return x.tipo==='retirada'&&!x.revertida;}).reduce(function(s,x){return s+x.valorCents;},0);
-    const net=depositos-retiradas,entrada=entradasDoMes(),meta=Math.round(entrada*d.goalPercent/100),faltam=meta-net;
-    return{d:d,registros:r,depositos:depositos,retiradas:retiradas,net:net,entrada:entrada,meta:meta,faltam:faltam,pct:meta>0?Math.max(0,Math.min(100,net/meta*100)):0};
+    const net=depositos-retiradas,entrada=entradasDoMes(),percentualAtivo=percentual===undefined?d.goalPercent:Number(percentual),meta=Math.round(entrada*percentualAtivo/100),faltam=meta-net;
+    return{d:d,registros:r,depositos:depositos,retiradas:retiradas,net:net,entrada:entrada,meta:meta,faltam:faltam,percentual:percentualAtivo,pct:meta>0?Math.max(0,Math.min(100,net/meta*100)):0};
   }
+  function iconeCadeado(aberto){return aberto?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';}
+  function limparTemporizador(){if(temporizadorBloqueio!==null){window.clearTimeout(temporizadorBloqueio);temporizadorBloqueio=null;}}
+  function agendarBloqueio(){limparTemporizador();if(percentualRascunho===null)return;temporizadorBloqueio=window.setTimeout(function(){percentualRascunho=null;temporizadorBloqueio=null;if(window.TelaInterna&&window.TelaInterna.estaAtiva('economia'))render();},5000);}
   function formularioHTML(r){
     const titulo=r==='deposito'?'Guardar':'Retirar';
     return '<form class="rf__form" data-economia-form><label>Descrição<input type="text" name="descricao" maxlength="80" placeholder="Ex.: '+(r==='deposito'?'Aporte mensal':'Retirada')+'" required></label>'
@@ -42,13 +45,13 @@
   }
   function render(){
     if(!tela)return;
-    const r=resumo(),d=r.d,locked=!percentualEditavel;
+    const d=dados(),locked=percentualRascunho===null,r=resumo(locked?d.goalPercent:percentualRascunho);
     const valorDisponivel=Math.max(0,centavos(d.totalGuardado)+Math.round(d.rendimentoLiquido*100));
     const historyDeposit=r.registros.filter(function(x){return x.tipo==='deposito';});
     const historyWithdraw=r.registros.filter(function(x){return x.tipo==='retirada';});
     tela.corpo.innerHTML='<section class="rf">'
-      +'<section class="rf__meta-economia"><div class="rf__meta-percent"><strong>'+d.goalPercent+'%</strong><button class="rf__texto-botao" type="button" data-economia-meta>'+(locked?'Desbloquear meta':'Salvar e bloquear meta')+'</button></div>'
-      +'<p class="rf__apoio">Percentual aplicado às entradas do mês.</p><input class="rf__slider" type="range" min="10" max="100" step="1" value="'+d.goalPercent+'" '+(locked?'disabled':'')+' data-economia-slider>'
+      +'<section class="rf__meta-economia"><div class="rf__meta-percent"><strong>'+r.percentual+'%</strong><button class="rf__meta-lock" type="button" data-economia-meta aria-label="'+(locked?'Desbloquear meta':'Salvar e bloquear meta')+'">'+iconeCadeado(!locked)+'<span>'+(locked?'Desbloquear meta':'Salvar e bloquear meta')+'</span></button></div>'
+      +'<p class="rf__apoio">Percentual aplicado às entradas do mês.</p><input class="rf__slider" type="range" min="10" max="100" step="1" value="'+r.percentual+'" '+(locked?'disabled':'')+' data-economia-slider>'
       +'<p class="rf__nota">Progresso da meta: <strong>'+r.pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</strong></p><small class="rf__nota">A meta ideal é guardar 25% ou mais do seu orçamento</small></section>'
       +'<div class="rf__resumo rf__resumo--consultas"><div><span>Entradas do mês</span><strong>'+moeda.format(r.entrada/100)+'</strong></div><div><span>Meta estimada</span><strong>'+moeda.format(r.meta/100)+'</strong></div><div><span>Líquido do mês</span><strong>'+moeda.format(r.net/100)+'</strong></div><div><span>Falta para a meta</span><strong>'+moeda.format(Math.max(0,r.faltam)/100)+'</strong></div></div>'
       +'<section class="rf__destaque"><span>Saldo disponível</span><strong>'+moeda.format(valorDisponivel/100)+'</strong>'
@@ -75,24 +78,24 @@
     formulario='';render();
   }
   function alterar(e){
-    const slider=e.target.closest('[data-economia-slider]');
-    if(!slider)return;
-    dados().goalPercent=Number(slider.value);
-    const strong=tela.corpo.querySelector('.rf__meta-percent strong');
-    if(strong)strong.textContent=slider.value+'%';
-    const r=resumo(),goal=tela.corpo.querySelector('.rf__resumo--consultas');
+    const slider=e.target.closest('[data-economia-slider]');if(!slider||percentualRascunho===null)return;
+    percentualRascunho=Number(slider.value);agendarBloqueio();
+    const strong=tela.corpo.querySelector('.rf__meta-percent strong');if(strong)strong.textContent=percentualRascunho+'%';
+    const r=resumo(percentualRascunho),goal=tela.corpo.querySelector('.rf__resumo--consultas');
     if(goal)goal.innerHTML='<div><span>Entradas do mês</span><strong>'+moeda.format(r.entrada/100)+'</strong></div><div><span>Meta estimada</span><strong>'+moeda.format(r.meta/100)+'</strong></div><div><span>Líquido do mês</span><strong>'+moeda.format(r.net/100)+'</strong></div><div><span>Falta para a meta</span><strong>'+moeda.format(Math.max(0,r.faltam)/100)+'</strong></div>';
   }
   function clicar(e){
     const a=e.target.closest('[data-economia-acao]');if(a){formulario=a.dataset.economiaAcao;render();return;}
     if(e.target.closest('[data-economia-cancelar]')){formulario='';render();return;}
-    if(e.target.closest('[data-economia-meta]')){percentualEditavel=!percentualEditavel;render();return;}
+    if(e.target.closest('[data-economia-meta]')){if(percentualRascunho===null){percentualRascunho=Number(dados().goalPercent)||10;agendarBloqueio();}else{dados().goalPercent=percentualRascunho;percentualRascunho=null;limparTemporizador();}render();return;}
     const slider=e.target.closest('[data-economia-slider]');
     if(slider)alterar({target:slider,closest:function(){return slider;}});
     const rev=e.target.closest('[data-economia-reverter]');if(rev){reverter=dados().registros.find(function(x){return x.id===rev.dataset.economiaReverter;});render();return;}
     if(e.target.closest('[data-economia-cancelar-reversao]')){reverter=null;render();return;}
     if(e.target.closest('[data-economia-confirmar-reversao]')&&reverter){dados().totalGuardado+=reverter.valorCents/100;reverter.revertida=true;reverter=null;render();}
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-economia','Economia');tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('submit',submit);tela.corpo.addEventListener('input',alterar);}formulario='';render();tela.abrir();}
+  function abrir(){limparTemporizador();percentualRascunho=null;tela=window.TelaInterna.abrir('Economia','economia');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);tela.el.addEventListener('input',alterar);formulario='';reverter=null;render();}
+  document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('economia'))render();});
+  document.addEventListener('tela-interna-saiu',function(evento){if(evento.detail&&evento.detail.id==='economia'){limparTemporizador();percentualRascunho=null;}});
   window.SubtelaEconomia={abrir:abrir};
 })();

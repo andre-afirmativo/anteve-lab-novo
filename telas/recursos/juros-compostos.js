@@ -26,11 +26,7 @@
     saidas[1].textContent = moeda.format(investido);
     saidas[2].textContent = moeda.format(juros);
   }
-  function abrir() {
-    if (!tela) {
-      tela = window.TelaCheia.criar('recurso-juros-compostos', 'Juros compostos');
-      tela.corpo.addEventListener('input', atualizar);
-    }
+  function preencher(){
     tela.corpo.innerHTML = '<section class="rf"><p class="rf__apoio">Simule o crescimento do valor inicial com aportes mensais e juros compostos.</p>'
       + '<div class="rf__form"><div class="rf__campos">'
       + '<label>Valor inicial (R$)<input name="inicial" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>'
@@ -46,7 +42,12 @@
     tela.corpo.querySelector('[data-juros-limpar]').addEventListener('click', function () {
       tela.corpo.querySelectorAll('input').forEach(function (input) { input.value = ''; }); atualizar();
     });
-    tela.abrir();
   }
-  window.SubtelaJurosCompostos = { abrir: abrir };
+  function ligar(root){if(root._toolHandlersSubtelaJurosCompostos)return;
+    root.addEventListener('input',atualizar);
+    root.addEventListener('click',function(event){if(event.target.closest('[data-juros-limpar]')){root.querySelectorAll('input').forEach(function(input){input.value='';});atualizar();}});
+    root._toolHandlersSubtelaJurosCompostos=true;}
+  function montar(container){if(!container)return;tela={el:container,corpo:container};ligar(container);preencher();}
+  function abrir(){if(!tela||!tela.el||!tela.el.classList.contains('tc')){tela=window.TelaCheia.criar('SubtelaJurosCompostos','SubtelaJurosCompostos');ligar(tela.corpo);}preencher();tela.abrir();}
+  window.SubtelaJurosCompostos = { abrir: abrir, montar: montar };
 })();

@@ -137,19 +137,11 @@
         return '<button type="button" class="rf__calc-tecla' + (special ? ' rf__calc-tecla--acao' : operator ? ' rf__calc-tecla--operador' : '') + '" data-calc="' + escapeHtml(key) + '" aria-label="' + escapeHtml(descriptions[key] || key) + '" aria-pressed="' + (key === '2nd' ? state.second : key === 'deg' ? !state.degrees : key === 'ƒx' ? state.scientificMode : false) + '">' + escapeHtml(label) + '</button>';
       }).join('') + '</div></div></section>';
   }
-  function getTela() {
-    if (!tela) {
-      tela = window.TelaCheia.criar('recurso-calculadora', 'Calculadora');
-      tela.corpo.addEventListener('click', function (event) {
-        const button = event.target.closest('[data-calc]');
-        if (!button) return;
-        press(button.getAttribute('data-calc')); render();
-      });
-    }
-    return tela;
-  }
+  function ligar(container){if(container._calculadoraDelegada)return;container.addEventListener('click',function(event){const button=event.target.closest('[data-calc]');if(!button)return;press(button.getAttribute('data-calc'));render();});container._calculadoraDelegada=true;}
+  function montar(container){if(!container)return;state={tokens:[],entry:'',answer:null,error:'',scientificMode:false,second:false,degrees:true};tela={el:container,corpo:container};ligar(container);render();}
+  function getTela(){if(!tela||!tela.el||!tela.el.classList.contains('tc')){tela=window.TelaCheia.criar('recurso-calculadora','Calculadora');ligar(tela.corpo);}return tela;}
   function onKeyboard(event) {
-    if (!tela || !tela.el.classList.contains('tc--aberta') || event.ctrlKey || event.altKey || event.metaKey) return;
+    const visivel=!!(tela&&tela.corpo&&document.contains(tela.corpo)&&!tela.corpo.closest('[hidden]')&&(tela.el===tela.corpo||tela.el.classList.contains('tc--aberta')));if(!visivel||event.ctrlKey||event.altKey||event.metaKey)return;
     if (event.target && event.target.closest && event.target.closest('input,textarea,select,[contenteditable]')) return;
     const key = ({ '.': ',', '*': '×', '/': '÷', '-': '−', Enter: '=', Escape: 'AC', Backspace: '⌫' })[event.key] || event.key;
     if (!(basic.includes(key) || scientific.includes(key) || /^\d$/.test(key))) return;
@@ -160,5 +152,5 @@
     getTela(); render(); tela.abrir();
   }
   document.addEventListener('keydown', onKeyboard);
-  window.SubtelaCalculadora = { abrir: abrir };
+  window.SubtelaCalculadora = { abrir: abrir, montar: montar };
 })();

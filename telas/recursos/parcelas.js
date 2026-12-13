@@ -31,11 +31,7 @@
     totalEl.textContent = moeda.format(total / 100);
     jurosEl.textContent = moeda.format(Math.max(0, total - amount) / 100);
   }
-  function abrir() {
-    if (!tela) {
-      tela = window.TelaCheia.criar('recurso-parcelas', 'Parcelas');
-      tela.corpo.addEventListener('input', atualizar);
-    }
+  function preencher(){
     tela.corpo.innerHTML = '<section class="rf"><p class="rf__apoio">Calcule o valor das parcelas considerando a taxa de juros ao mês.</p>'
       + '<div class="rf__form"><div class="rf__campos">'
       + '<label>Valor da compra (R$)<input name="compra" type="text" inputmode="decimal" placeholder="Ex.: 1.200,00" autocomplete="off"></label>'
@@ -47,7 +43,12 @@
     tela.corpo.querySelector('[data-parcelas-limpar]').addEventListener('click', function () {
       tela.corpo.querySelectorAll('input').forEach(function (input) { input.value = input.name === 'taxa' ? '0' : ''; }); atualizar();
     });
-    tela.abrir();
   }
-  window.SubtelaParcelas = { abrir: abrir };
+  function ligar(root){if(root._toolHandlersSubtelaParcelas)return;
+    root.addEventListener('input',atualizar);
+    root.addEventListener('click',function(event){if(event.target.closest('[data-parcelas-limpar]')){root.querySelectorAll('input').forEach(function(input){input.value=input.name==='taxa'?'0':'';});atualizar();}});
+    root._toolHandlersSubtelaParcelas=true;}
+  function montar(container){if(!container)return;tela={el:container,corpo:container};ligar(container);preencher();}
+  function abrir(){if(!tela||!tela.el||!tela.el.classList.contains('tc')){tela=window.TelaCheia.criar('SubtelaParcelas','SubtelaParcelas');ligar(tela.corpo);}preencher();tela.abrir();}
+  window.SubtelaParcelas = { abrir: abrir, montar: montar };
 })();

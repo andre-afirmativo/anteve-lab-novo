@@ -5,8 +5,8 @@
 
 .mi {
   --mi-altura: 68px;
-  --mi-botao: 64px;
-  --mi-recorte: 40px; /* raio do recorte (botão + folga) */
+  --mi-botao: 52px;
+  --mi-recorte: 33px; /* raio do recorte (botão + folga) */
   position: fixed;
   left: 0;
   right: 0;

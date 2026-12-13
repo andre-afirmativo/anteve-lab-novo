@@ -7,7 +7,7 @@
   const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   const cores = ['grafite','cinza','prata','claro'];
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function hoje(){return window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date());}
+  function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function mesRef(){return String(hoje()).slice(0,7);}
   function centavos(v){return Math.round((Number(v)||0)*100);}
   function dataBR(iso){return window.CampoData.dataBR(iso);}
@@ -139,13 +139,14 @@
     }
   }
   function click(e){
-    const t=e.target.closest('[data-cartao-novo]');if(t){formulario='novo';cartaoAtual=null;render();return;}
+    const t=e.target.closest('[data-cartao-novo]');if(t){e.preventDefault();formulario='novo';cartaoAtual=null;render();return;}
     const ed=e.target.closest('[data-cartao-editar]');if(ed){formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
     const pu=e.target.closest('[data-cartao-compra]');if(pu){formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
     const de=e.target.closest('[data-cartao-excluir]');if(de){excluirId=de.dataset.cartaoExcluir;render();return;}
     if(e.target.closest('[data-cartao-cancelar]')){formulario='';excluirId=null;render();return;}
     if(e.target.closest('[data-cartao-confirmar]')){const a=dados(),i=a.findIndex(function(x){return x.id===excluirId;});if(i>=0)a.splice(i,1);formulario='';excluirId=null;render();}
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-cartoes','Cartões');tela.corpo.addEventListener('click',click);tela.corpo.addEventListener('submit',submit);}formulario='';excluirId=null;render();tela.abrir();}
+  function abrir(){tela=window.TelaInterna.abrir('Cartões','cartoes');if(!tela)return;tela.el.addEventListener('click',click);tela.el.addEventListener('submit',submit);formulario='';cartaoAtual=null;excluirId=null;render();}
+  document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();});
   window.SubtelaCartoes={abrir:abrir};
 })();

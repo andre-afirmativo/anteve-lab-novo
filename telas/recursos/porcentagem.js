@@ -21,18 +21,18 @@
     resultado.textContent = moeda.format(calculado);
     detalhe.textContent = taxa.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + '% de ' + moeda.format(valor);
   }
-  function abrir() {
-    if (!tela) {
-      tela = window.TelaCheia.criar('recurso-porcentagem', 'Porcentagem');
-      tela.corpo.addEventListener('input', atualizar);
-    }
+  function preencher(){
     tela.corpo.innerHTML = '<section class="rf"><p class="rf__apoio">Calcule a porcentagem de um valor, com atualização automática enquanto digita.</p>'
       + '<div class="rf__form"><div class="rf__campos">'
       + '<label>Valor (R$)<input name="valor" type="text" inputmode="decimal" placeholder="Ex.: 250,00" autocomplete="off"></label>'
       + '<label>Porcentagem (%)<input name="taxa" type="text" inputmode="decimal" placeholder="Ex.: 15" autocomplete="off"></label>'
       + '</div><p class="rf__nota">Informe o valor e a taxa percentual.</p></div>'
       + '<section class="rf__calc-resultado" aria-live="polite"><span>Resultado</span><strong data-percentual-resultado>—</strong><small class="rf__nota" data-percentual-detalhe>Preencha os dois campos.</small></section></section>';
-    tela.abrir();
   }
-  window.SubtelaPorcentagem = { abrir: abrir };
+  function ligar(root){if(root._toolHandlersSubtelaPorcentagem)return;
+    root.addEventListener('input',atualizar);
+    root._toolHandlersSubtelaPorcentagem=true;}
+  function montar(container){if(!container)return;tela={el:container,corpo:container};ligar(container);preencher();}
+  function abrir(){if(!tela||!tela.el||!tela.el.classList.contains('tc')){tela=window.TelaCheia.criar('SubtelaPorcentagem','SubtelaPorcentagem');ligar(tela.corpo);}preencher();tela.abrir();}
+  window.SubtelaPorcentagem = { abrir: abrir, montar: montar };
 })();

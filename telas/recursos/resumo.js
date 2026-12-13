@@ -6,7 +6,7 @@
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function cent(value){return Math.round((Number(value)||0)*100);}
   function periodo(){
-    const iso=window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():new Date().toISOString().slice(0,10);
+    const iso=window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():new Date().toISOString().slice(0,10));
     const p=String(iso).split('-').map(Number),months=window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.meses||[];
     return{iso:iso,ano:p[0],mes:p[1],registro:months.find(function(m){return m.ano===p[0]&&m.mes===p[1];})||null,
       label:new Date(p[0],p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
@@ -118,7 +118,8 @@
     if(evento.target.matches('[data-ranking-busca]')){busca=evento.target.value;const pos=busca.length;render();const input=tela.corpo.querySelector('[data-ranking-busca]');if(input){input.focus();input.setSelectionRange(pos,pos);}}
     if(evento.target.matches('[data-ranking-ordem]')){ordem=evento.target.value;render();}
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-resumo','Resumo');tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('input',alterar);tela.corpo.addEventListener('change',alterar);}busca='';ordem='maior';tipo='Todos';render();tela.abrir();}
-  document.addEventListener('movimentacoes-atualizadas',function(){if(tela)render();});
+  function abrir(){tela=window.TelaInterna.abrir('Resumo','resumo');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('input',alterar);tela.el.addEventListener('change',alterar);busca='';ordem='maior';tipo='Todos';render();}
+  document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('resumo'))render();});
+  document.addEventListener('movimentacoes-atualizadas',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('resumo'))render();});
   window.SubtelaResumo={abrir:abrir};
 })();

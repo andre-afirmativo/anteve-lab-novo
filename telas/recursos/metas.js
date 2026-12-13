@@ -27,11 +27,7 @@
     mensal.textContent = moeda.format(Math.ceil(falta * 100 / meses) / 100);
     detalhe.textContent = 'Guardando esse valor por mês, você alcança a meta em ' + meses + (meses === 1 ? ' mês.' : ' meses.');
   }
-  function abrir() {
-    if (!tela) {
-      tela = window.TelaCheia.criar('recurso-metas', 'Metas');
-      tela.corpo.addEventListener('input', atualizar);
-    }
+  function preencher(){
     tela.corpo.innerHTML = '<section class="rf"><p class="rf__apoio">Planeje quanto guardar por mês para alcançar uma meta no prazo escolhido.</p>'
       + '<div class="rf__form"><div class="rf__campos">'
       + '<label>Meta desejada (R$)<input name="meta" type="text" inputmode="decimal" placeholder="Ex.: 10.000,00" autocomplete="off"></label>'
@@ -43,7 +39,12 @@
     tela.corpo.querySelector('[data-meta-limpar]').addEventListener('click', function () {
       tela.corpo.querySelectorAll('input').forEach(function (input) { input.value = ''; }); atualizar();
     });
-    tela.abrir();
   }
-  window.SubtelaMetas = { abrir: abrir };
+  function ligar(root){if(root._toolHandlersSubtelaMetas)return;
+    root.addEventListener('input',atualizar);
+    root.addEventListener('click',function(event){if(event.target.closest('[data-meta-limpar]')){root.querySelectorAll('input').forEach(function(input){input.value='';});atualizar();}});
+    root._toolHandlersSubtelaMetas=true;}
+  function montar(container){if(!container)return;tela={el:container,corpo:container};ligar(container);preencher();}
+  function abrir(){if(!tela||!tela.el||!tela.el.classList.contains('tc')){tela=window.TelaCheia.criar('SubtelaMetas','SubtelaMetas');ligar(tela.corpo);}preencher();tela.abrir();}
+  window.SubtelaMetas = { abrir: abrir, montar: montar };
 })();

@@ -198,8 +198,9 @@
 .rf__historico small{font-size:var(--font-size-xs);color:var(--color-text-muted)}
 .rf__check-list{display:flex;flex-direction:column;gap:9px;margin:0;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-md)}
 .rf__check-list legend{padding:0 5px;font-size:var(--font-size-sm);font-weight:650}
-.rf__check-list label{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);font-size:var(--font-size-sm)}
-.rf__check-list input{width:18px;height:18px;accent-color:var(--color-text)}
+.rf__check-list label{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-2);text-align:left;font-size:var(--font-size-sm)}
+.rf__check-list label span{flex:1;min-width:0;text-align:left}
+.rf__check-list input{flex:0 0 18px;width:18px;height:18px;margin-left:auto;accent-color:var(--color-text)}
 .rf__busca-lixeira{display:flex;align-items:flex-end;gap:var(--space-3)}
 .rf__busca-lixeira .rf__busca{flex:1;min-width:0}
 .rf__busca-lixeira>.rf__texto-botao{padding:12px 2px;white-space:nowrap}
@@ -236,3 +237,18 @@
 /* Lista de compras: edição ocupa a largura completa do item. */
 .rf__compra-item{flex-wrap:wrap}
 .rf__edit-wrap{flex:0 0 100%;width:100%}
+
+/* Navegação interna de Recursos, sem substituir o cabeçalho ou o menu inferior. */
+.tela-interna{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+.tela-interna__topo{display:flex;align-items:center;gap:var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--color-border)}
+.tela-interna__voltar{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--color-text-muted);font:inherit;font-size:var(--font-size-sm);cursor:pointer;padding:6px 0}
+.tela-interna__voltar span{font-size:24px;line-height:1}
+.tela-interna__titulo{min-width:0;font-size:var(--font-size-xl);font-weight:700;line-height:1.2}
+.tela-interna__corpo{min-width:0}
+.rf__meta-lock{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:var(--color-text-muted);font:inherit;font-size:var(--font-size-xs);cursor:pointer;padding:6px 0}
+.rf__meta-lock svg{width:18px;height:18px;flex:0 0 18px}
+.rf__tool-tabs{display:flex;align-items:center;gap:14px;max-width:100%;overflow-x:auto;border-bottom:1px solid var(--color-border);scrollbar-width:thin}
+.rf__tool-tab{flex:0 0 auto;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--color-text-muted);font:inherit;font-size:var(--font-size-sm);padding:11px 2px 9px;white-space:nowrap;cursor:pointer}
+.rf__tool-tab--ativo{border-bottom-color:var(--color-text);color:var(--color-text);font-weight:700}
+.rf__tool-panel{min-width:0;padding-top:var(--space-3)}
+.rf__tool-panel[hidden]{display:none}

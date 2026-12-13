@@ -1,18 +1,18 @@
 #app-header{position:sticky;top:0;z-index:30}
 .cab{position:relative;background:var(--cab-bg);color:var(--cab-text);box-shadow:0 1px 0 rgba(255,255,255,.06)}
-.cab__inner{position:relative;max-width:var(--container-max);margin:0 auto;padding:var(--space-2) var(--space-3);display:flex;align-items:center;justify-content:space-between;min-height:60px}
+.cab__inner{position:relative;max-width:var(--container-max);margin:0 auto;padding:var(--space-2) 8px;display:flex;align-items:center;justify-content:space-between;min-height:60px}
 .cab__icon-btn{position:relative;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:var(--radius-full);background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .15s ease}
 .cab__icon-btn:hover,.cab__icon-btn:focus-visible{background:var(--cab-hover);outline:none}
 .cab__icon-btn svg{width:24px;height:24px}
 .cab__inner>:first-child{flex:0 0 44px;margin-right:auto}
-.cab__acoes{flex:0 0 auto;margin-left:auto;display:flex;align-items:center}
+.cab__acoes{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:2px}.cab__acoes .cab__icon-btn{flex:0 0 36px;width:36px;height:36px}
 .cab__icon-btn--ia{color:var(--cab-ia)}
 .cab__badge:empty{display:none}
 .cab__badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-full);background:var(--color-danger);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--cab-bg)}
 .cab__mes{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,calc(100% - 176px));display:flex;align-items:center;justify-content:center;gap:0;min-width:0;padding:0}
-.cab__mes .cab__icon-btn{flex:0 0 32px;width:32px;height:32px}
-.cab__mes .cab__icon-btn svg{width:19px;height:19px}
-.cab__mes-btn{position:relative;flex:1 1 auto;min-width:0;max-width:100%;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 3px;border-radius:var(--radius-md);font-family:inherit;overflow:visible}
+.cab__mes .cab__icon-btn{flex:0 0 28px;width:28px;height:28px}
+.cab__mes .cab__icon-btn svg{width:17px;height:17px}
+.cab__mes-btn{position:relative;flex:1 1 auto;min-width:0;max-width:100%;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 0;border-radius:var(--radius-md);font-family:inherit;overflow:visible}
 .cab__mes-btn:hover,.cab__mes-btn:focus-visible{background:var(--cab-hover);outline:none}
 .cab__mes-nome{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(1rem,4.5vw,1.35rem);font-weight:700;line-height:1.1;white-space:nowrap}
 .cab__mes-nome--dia{font-size:clamp(.82rem,3.4vw,1rem)}

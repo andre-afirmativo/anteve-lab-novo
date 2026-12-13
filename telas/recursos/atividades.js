@@ -7,7 +7,7 @@
   function tipo(item){return window.LinhaMovimentacao?window.LinhaMovimentacao.tipo(item):(item.tipo==='entrada'?'entrada':'saida');}
   function labelTipo(key){const found=filtros.find(function(x){return x[1]===key;});return found?found[0]:'Saída';}
   function periodo(){
-    const iso=window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():new Date().toISOString().slice(0,10);
+    const iso=window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():new Date().toISOString().slice(0,10));
     const p=String(iso).split('-').map(Number),meses=window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.meses||[];
     const mes=meses.find(function(m){return m.ano===p[0]&&m.mes===p[1];});
     return {mes:mes||null,rotulo:new Date(p[0],p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
@@ -61,11 +61,9 @@
     const cursor=busca.length;render();
     const campo=tela.corpo.querySelector('[data-atividade-busca]');if(campo){campo.focus();campo.setSelectionRange(cursor,cursor);}
   }
-  function abrir(){
-    if(!tela){tela=window.TelaCheia.criar('recurso-atividades','Atividades');tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('input',alterar);}
-    filtro='Todos';busca='';aba='movimentacoes';limite=10;limiteHistorico=10;render();tela.abrir();
-  }
-  document.addEventListener('movimentacoes-atualizadas',function(){if(tela)render();});
-  document.addEventListener('lixeira-atualizada',function(){if(tela)render();});
+  function abrir(){tela=window.TelaInterna.abrir('Atividades','atividades');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('input',alterar);filtro='Todos';busca='';aba='movimentacoes';limite=10;limiteHistorico=10;render();}
+  document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('atividades'))render();});
+  document.addEventListener('movimentacoes-atualizadas',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('atividades'))render();});
+  document.addEventListener('lixeira-atualizada',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('atividades'))render();});
   window.SubtelaAtividades={abrir:abrir};
 })();

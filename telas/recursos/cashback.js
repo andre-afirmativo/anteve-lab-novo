@@ -3,7 +3,7 @@
   let tela=null,formMode='',editingId=null,deleteId=null,originFilter='',reversalId=null;
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function hoje(){return window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date());}
+  function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function iso(data){const m=String(data||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:data;}
   function cent(v){return Math.round((Number(v)||0)*100);}
   function dados(){
@@ -99,6 +99,7 @@
       dados().conversoes.push(row);addEntradaConversion(row);formMode='';render();
     }
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-cashback','Cashback');tela.corpo.addEventListener('click',click);tela.corpo.addEventListener('change',change);tela.corpo.addEventListener('submit',submit);}formMode='';editingId=null;deleteId=null;reversalId=null;originFilter='';render();tela.abrir();}
+  function abrir(){tela=window.TelaInterna.abrir('Cashback','cashback');if(!tela)return;tela.el.addEventListener('click',click);tela.el.addEventListener('change',change);tela.el.addEventListener('submit',submit);formMode='';editingId=null;deleteId=null;reversalId=null;originFilter='';render();}
+  document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('cashback'))render();});
   window.SubtelaCashback={abrir:abrir};
 })();
