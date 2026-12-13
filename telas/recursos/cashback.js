@@ -1,23 +1,104 @@
-/* SUBTELA: CASHBACK — saldo e créditos fictícios. */
+/* SUBTELA: CASHBACK — saldo, registros e conversões fictícias. */
 (function(){
-  let tela=null;
+  let tela=null,formMode='',editingId=null,deleteId=null,originFilter='',reversalId=null;
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-  const escapar=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function hoje(){return window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date());}
+  function iso(data){const m=String(data||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:data;}
+  function cent(v){return Math.round((Number(v)||0)*100);}
   function dados(){
-    const raiz=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});raiz.recursos=raiz.recursos||{};
-    if(!raiz.recursos.cashback)raiz.recursos.cashback={saldo:184.90,entradas:[
-      {id:'cash-01',nome:'Compra no mercado',data:'10/12/2026',valor:12.50},
-      {id:'cash-02',nome:'Compra em loja parceira',data:'06/12/2026',valor:28.40},
-      {id:'cash-03',nome:'Compra de combustível',data:'02/12/2026',valor:8.00}
-    ]};
-    return raiz.recursos.cashback;
+    const r=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});r.recursos=r.recursos||{};
+    if(!r.recursos.cashback)r.recursos.cashback={saldo:184.90,entradas:[{id:'cash-01',nome:'Compra no mercado',data:'10/12/2026',valor:12.50},{id:'cash-02',nome:'Compra em loja parceira',data:'06/12/2026',valor:28.40},{id:'cash-03',nome:'Compra de combustível',data:'02/12/2026',valor:8.00}]};
+    const d=r.recursos.cashback;
+    if(!Array.isArray(d.registros))d.registros=(d.entradas||[]).map(function(x){return{id:x.id,origin:x.nome,date:iso(x.data),amountCents:cent(x.valor)};});
+    if(!Array.isArray(d.conversoes))d.conversoes=[];
+    if(!d.migrado){const total=d.registros.reduce(function(s,x){return s+x.amountCents;},0);if(total<cent(d.saldo))d.registros.push({id:'cash-saldo-anterior',origin:'Saldo anterior',date:'2026-11-30',amountCents:cent(d.saldo)-total});d.migrado=true;}
+    return d;
   }
-  function abrir(){
-    if(!tela)tela=window.TelaCheia.criar('recurso-cashback','Cashback');
+  function total(rows){return rows.reduce(function(s,x){return s+x.amountCents;},0);}
+  function podeEditar(row){
     const d=dados();
-    tela.corpo.innerHTML='<section class="rf"><div class="rf__destaque"><span>Cashback acumulado</span><strong>'+moeda.format(d.saldo)+'</strong></div>'
-      +'<h3 class="rf__titulo-secao">Entradas recentes</h3><ul class="rf__lista">'+d.entradas.map(i=>'<li><span><strong>'+escapar(i.nome)+'</strong><small>'+escapar(i.data)+'</small></span><b>+'+moeda.format(i.valor)+'</b></li>').join('')+'</ul></section>';
-    tela.abrir();
+    return !d.conversoes.some(function(x){return !x.reversedAt&&x.origin===row.origin;});
   }
+  function disponivel(origin){
+    const d=dados(),entradas=total(d.registros.filter(function(x){return !origin||x.origin===origin;})),convertido=total(d.conversoes.filter(function(x){return !x.reversedAt&&(!origin||x.origin===origin);}));
+    return Math.max(0,entradas-convertido);
+  }
+  function mes(){return hoje().slice(0,7);}
+  function form(){
+    const d=dados(),row=d.registros.find(function(x){return x.id===editingId;});
+    if(formMode==='register'||formMode==='edit')return '<form class="rf__form" data-cashback-form><label>Origem<input type="text" name="origin" maxlength="100" required value="'+esc(row&&row.origin||'')+'" placeholder="Ex.: Cartão, Banco, Loja"></label>'
+      +window.CampoData.html('date','Data',row&&row.date||hoje())+'<label>Valor (R$)<input type="number" inputmode="decimal" name="amount" min="0.01" step="0.01" required value="'+(row?(row.amountCents/100).toFixed(2):'')+'"></label>'
+      +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-cashback-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+(row?'Salvar':'Registrar')+'</button></div></form>';
+    if(formMode==='convert')return '<form class="rf__form" data-cashback-convert><label>Origem<select name="origin"><option value="">Todas as origens</option>'+d.registros.map(function(x){return x.origin;}).filter(function(x,i,a){return a.indexOf(x)===i;}).map(function(x){return'<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></label>'
+      +'<label>Valor a converter (R$)<input type="number" inputmode="decimal" name="amount" min="0.01" step="0.01" required></label><small class="rf__nota" data-cashback-available>Disponível: '+moeda.format(disponivel('')/100)+'</small>'
+      +window.CampoData.html('date','Data da conversão',hoje())+'<p class="rf__nota">Disponível: '+moeda.format(disponivel('')/100)+'</p>'
+      +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-cashback-cancelar>Cancelar</button><button type="submit" class="rf__botao">Converter</button></div></form>';
+    return '';
+  }
+  function addEntradaConversion(row){
+    const p=row.date.split('-').map(Number),r=window.DADOS_FICTICIOS;r.meses=r.meses||[];
+    let m=r.meses.find(function(x){return x.ano===p[0]&&x.mes===p[1];});
+    if(!m){m={ano:p[0],mes:p[1],resumo:{inicial:0,saldo:0,previsto:0},serieSaldo:[],movimentacoes:[]};r.meses.push(m);}
+    m.movimentacoes.push({id:'cash-conv-'+row.id,data:row.date,nome:'Cashback convertido · '+row.origin,categoria:'Cashback',tipo:'entrada',tipoLancamento:'entrada',valor:row.amountCents/100,cashbackConversionId:row.id});
+  }
+  function removeEntradaConversion(id){
+    (window.DADOS_FICTICIOS.meses||[]).forEach(function(m){m.movimentacoes=(m.movimentacoes||[]).filter(function(x){return x.cashbackConversionId!==id;});});
+  }
+  function render(){
+    if(!tela)return;
+    const d=dados(),entries=d.registros.filter(function(x){return x.date.slice(0,7)===mes();});
+    const conversions=d.conversoes.filter(function(x){return x.date.slice(0,7)===mes();});
+    const balance=disponivel(''),origins=d.registros.map(function(x){return x.origin;}).filter(function(x,i,a){return a.indexOf(x)===i;});
+    const registros=entries.filter(function(x){return !originFilter||x.origin===originFilter;}).sort(function(a,b){return b.date.localeCompare(a.date);});
+    const history=registros.map(function(x){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:x.origin,data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+'<div class="rf__item-actions"><span class="rf__nota">'+(disponivel(x.origin)===x.amountCents?'Disponível':'Já convertido')+'</span>'+(podeEditar(x)?'<button type="button" class="rf__texto-botao" data-cashback-edit="'+x.id+'">Editar</button><button type="button" class="rf__texto-botao" data-cashback-delete="'+x.id+'">Excluir</button>':'')+'</div></li>';}).join('');
+    const conversionRows=conversions.map(function(x){return'<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:'Conversão · '+(x.origin||'Todas as origens'),data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+(x.reversedAt?'<small class="rf__nota">Estornada</small>':'<button type="button" class="rf__texto-botao" data-cashback-reverter="'+x.id+'">Reverter</button>')+'</li>';}).join('');
+    tela.corpo.innerHTML='<section class="rf"><div class="rf__destaque"><span>Saldo acumulado</span><strong>'+moeda.format(balance/100)+'</strong></div>'
+      +'<div class="rf__resumo rf__resumo--duplo"><div><span>Registrado no mês</span><strong>'+moeda.format(total(entries)/100)+'</strong></div><div><span>Convertido no mês</span><strong>'+moeda.format(total(conversions.filter(function(x){return !x.reversedAt;}))/100)+'</strong></div></div>'
+      +'<div class="rf__acoes-duplas"><button type="button" class="rf__botao" data-cashback-acao="register">+ Registrar</button><button type="button" class="rf__botao rf__botao--secundario" data-cashback-acao="convert" '+(balance<=0?'disabled':'')+'>↗ Converter</button></div>'
+      +'<details class="rf__manage"><summary>Registros de cashback · '+entries.length+'</summary><div class="rf__manage-body">'
+      +(origins.length>1?'<label class="rf__filtro-origem">Filtrar origem<select data-cashback-filter><option value="">Todas as origens</option>'+origins.map(function(x){return'<option value="'+esc(x)+'" '+(originFilter===x?'selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>':'')
+      +'<ul class="lm__lista">'+(history||'<li class="rf__vazio">Nenhum registro de cashback neste mês.</li>')+'</ul></div></details>'
+      +'<details class="rf__manage"><summary>Conversões em entrada · '+conversions.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(conversionRows||'<li class="rf__vazio">Nenhuma conversão neste mês.</li>')+'</ul></div></details>'
+      +'<details class="rf__manage"><summary>Saldo por origem · '+origins.length+'</summary><div class="rf__manage-body"><ul class="rf__lista">'+origins.map(function(o){return'<li><span>'+esc(o)+'</span><b>'+moeda.format(disponivel(o)/100)+'</b></li>';}).join('')+'</ul></div></details>'
+      +(form()?form():'')
+      +(deleteId?'<div class="rf__confirmar"><p>Excluir este registro de cashback?</p><button type="button" class="rf__texto-botao" data-cashback-cancelar-delete>Cancelar</button><button type="button" class="rf__texto-botao" data-cashback-confirm-delete>Confirmar exclusão</button></div>':'')
+      +(reversalId?'<div class="rf__confirmar"><p>Reverter esta conversão?</p><button type="button" class="rf__texto-botao" data-cashback-cancelar-reversao>Cancelar</button><button type="button" class="rf__texto-botao" data-cashback-confirm-reversao>Reverter</button></div>':'')
+      +'</section>';
+    window.CampoData.iniciar(tela.corpo);
+  }
+  function click(e){
+    const a=e.target.closest('[data-cashback-acao]');if(a){formMode=a.dataset.cashbackAcao;editingId=null;render();return;}
+    const edit=e.target.closest('[data-cashback-edit]');if(edit){const row=dados().registros.find(function(x){return x.id===edit.dataset.cashbackEdit;});if(podeEditar(row)){editingId=row.id;formMode='edit';render();}return;}
+    const del=e.target.closest('[data-cashback-delete]');if(del){deleteId=del.dataset.cashbackDelete;render();return;}
+    if(e.target.closest('[data-cashback-cancelar]')){formMode='';editingId=null;render();return;}
+    if(e.target.closest('[data-cashback-cancelar-delete]')){deleteId=null;render();return;}
+    if(e.target.closest('[data-cashback-confirm-delete]')){const d=dados();d.registros=d.registros.filter(function(x){return x.id!==deleteId;});deleteId=null;render();return;}
+    if(e.target.closest('[data-cashback-cancelar-reversao]')){reversalId=null;render();return;}
+    if(e.target.closest('[data-cashback-confirm-reversao]')){const row=dados().conversoes.find(function(x){return x.id===reversalId;});if(row){row.reversedAt=new Date().toISOString();removeEntradaConversion(row.id);}reversalId=null;render();return;}
+    const rev=e.target.closest('[data-cashback-reverter]');if(rev){reversalId=rev.dataset.cashbackReverter;render();}
+  }
+  function change(e){
+    if(e.target&&e.target.name==='origin'&&formMode==='convert'){
+      const v=tela.corpo.querySelector('[data-cashback-available]');
+      if(v)v.textContent='Disponível: '+moeda.format(disponivel(e.target.value)/100);
+    }
+  }
+  function submit(e){
+    const f=e.target.closest('[data-cashback-form]');if(f){
+      e.preventDefault();const origin=f.elements.origin.value.trim(),date=f.elements.date.value,amount=cent(f.elements.amount.value);
+      if(!origin||!date||amount<=0)return;
+      const d=dados(),row=d.registros.find(function(x){return x.id===editingId;});
+      if(row){row.origin=origin;row.date=date;row.amountCents=amount;}else d.registros.push({id:'cash-'+Date.now(),origin:origin,date:date,amountCents:amount});
+      formMode='';editingId=null;render();return;
+    }
+    const c=e.target.closest('[data-cashback-convert]');if(c){
+      e.preventDefault();const origin=c.elements.origin.value,amount=cent(c.elements.amount.value),date=c.elements.date.value,available=disponivel(origin);
+      if(amount<=0||amount>available||!date)return;
+      const row={id:'conversion-'+Date.now(),origin:origin||'Todas as origens',date:date,amountCents:amount,reversedAt:null};
+      dados().conversoes.push(row);addEntradaConversion(row);formMode='';render();
+    }
+  }
+  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-cashback','Cashback');tela.corpo.addEventListener('click',click);tela.corpo.addEventListener('change',change);tela.corpo.addEventListener('submit',submit);}formMode='';editingId=null;deleteId=null;reversalId=null;originFilter='';render();tela.abrir();}
   window.SubtelaCashback={abrir:abrir};
 })();

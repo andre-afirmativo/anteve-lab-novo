@@ -40,3 +40,11 @@ Em qualquer tela que liste movimentações (Meu Mês, Atividades, Lixeira, Diár
 - No centro, o nome da movimentação na primeira linha e `Tipo · DD/MM` na segunda linha.
 - À direita, o valor formatado em moeda, com o sinal correspondente.
 - A estrutura da linha deve ser gerada pelo auxiliar reutilizável `window.LinhaMovimentacao`, definido junto aos ícones em `base/icones.js`; a aparência deve permanecer neutra e consistente entre as telas.
+
+### Regra 2 — Calendário único
+
+Em qualquer tela ou formulário que precise selecionar uma data, usar sempre a peça própria `pecas/calendario/`. Nunca utilizar `<input type="date">` nativo do Android ou do navegador. A seleção deve abrir o calendário compartilhado.
+
+### Regra 3 — Teclado adequado
+
+Campos de texto devem usar `type="text"` e abrir o teclado de texto. Campos de valores e números devem abrir o teclado numérico do aparelho, usando `inputmode="decimal"` para valores monetários ou decimais e `inputmode="numeric"` para números inteiros.

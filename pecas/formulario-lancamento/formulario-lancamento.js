@@ -20,10 +20,11 @@
     view.corpo.innerHTML='<form class="flf__form" novalidate>'
       +'<label class="flf__campo"><span>Descrição</span><input name="descricao" type="text" maxlength="90" required value="'+escapar(atual.nome||'')+'" autocomplete="off"></label>'
       +'<label class="flf__campo"><span>Valor</span><input name="valor" type="number" inputmode="decimal" min="0.01" step="0.01" required value="'+escapar(valor)+'"></label>'
-      +'<label class="flf__campo"><span>Data</span><input name="data" type="date" required value="'+escapar(data)+'"></label>'
+      +'<div class="flf__campo"><span>Data</span>'+window.CampoData.html('data','Data',data)+'</div>'
       +'<label class="flf__campo"><span>Categoria</span><input name="categoria" type="text" maxlength="50" required value="'+escapar(atual.categoria||TIPOS[tipoAtual].categoria)+'" autocomplete="off"></label>'
-      +(tipoAtual==='cartao'?'<label class="flf__campo"><span>Parcelas</span><input name="parcelas" type="number" min="1" max="36" step="1" required value="'+escapar(atual.parcelas||1)+'"></label>':'')
+      +(tipoAtual==='cartao'?'<label class="flf__campo"><span>Parcelas</span><input name="parcelas" type="number" inputmode="numeric" min="1" max="36" step="1" required value="'+escapar(atual.parcelas||1)+'"></label>':'')
       +'<p class="flf__erro" data-flf-erro role="alert"></p><button class="flf__salvar" type="submit">Salvar</button></form>';
+    window.CampoData.iniciar(view.corpo);
     view.corpo.querySelector('form').addEventListener('submit',salvar);view.abrir();
   }
   function localizarMes(dados,iso,criar){
