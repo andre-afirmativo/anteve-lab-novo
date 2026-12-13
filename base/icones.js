@@ -43,7 +43,7 @@
     if(cat.indexOf('economia')>=0||cat.indexOf('reserva')>=0)return'economia';
     return item&&item.tipo==='entrada'?'entrada':'saida';
   }
-  function dataCurta(iso){const p=String(iso||'').split('-');return p.length===3&&p[0].length===4?p[2]+'/'+p[1]:String(iso||'—');}
+  function dataCurta(valor){const texto=String(valor||'').trim(),iso=texto.match(/^(\d{4})-(\d{2})-(\d{2})/),br=texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(iso)return iso[3]+'/'+iso[2]+'/'+iso[1];if(br)return br[1]+'/'+br[2]+'/'+br[3];return texto||'—';}
   function valor(item){const n=Number(item&&item.valor)||0;return(n<0?'− ':n>0?'+ ':'')+moeda.format(Math.abs(n));}
   function render(item,opcoes){
     const c=opcoes||{},k=tipo(item),nome=escapar(item&&item.nome||'Movimentação'),id=escapar(item&&item.id||'');

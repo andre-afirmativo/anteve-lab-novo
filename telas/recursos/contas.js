@@ -172,9 +172,9 @@
       + '<label class="ct__campo">Instituição / emissor<input type="text" name="emissor" placeholder="Ex.: Banco emissor" value="' + esc(edit ? edit.emissor : '') + '"></label>'
       + '<label class="ct__campo">Modalidade<select name="modalidade">' + opts + '</select></label>'
       + '<label class="ct__campo">Valor aplicado (R$)<input type="text" inputmode="decimal" name="valor" required placeholder="Ex.: 5.000,00" value="' + esc(edit ? String(edit.valor.toFixed(2)).replace('.', ',') : '') + '"></label>'
-      + '<div class="ct__campo"><span>Data da aplicação</span>' + (campoData ? window.CampoData.render({ nome: 'data', valor: dataAp, label: 'Data da aplicação' }) : '<input type="text" name="data" value="' + esc(dataAp) + '">') + '</div>'
+      + '<div class="ct__campo">' + (campoData ? window.CampoData.render({ nome: 'data', valor: dataAp, label: 'Data da aplicação' }) : '<input type="text" name="data" value="' + esc(dataAp) + '">') + '</div>'
       + '<label class="ct__campo">Taxa contratada (% da referência ou ao ano)<input type="text" inputmode="decimal" name="taxa" value="' + esc(edit ? edit.taxa : '100') + '"></label>'
-      + '<div class="ct__campo"><span>Vencimento (opcional)</span>' + (campoData ? window.CampoData.render({ nome: 'vencimento', valor: venc, label: 'Vencimento', placeholder: 'Selecionar data' }) : '<input type="text" name="vencimento" placeholder="Selecionar data" value="' + esc(venc) + '">') + '</div>'
+      + '<div class="ct__campo">' + (campoData ? window.CampoData.render({ nome: 'vencimento', valor: venc, label: 'Vencimento', placeholder: 'Selecionar data' }) : '<input type="text" name="vencimento" placeholder="Selecionar data" value="' + esc(venc) + '">') + '</div>'
       + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rf-cancelar>Cancelar</button><button type="submit" class="rf__botao">' + (edit ? 'Salvar alterações' : 'Salvar aplicação') + '</button></div>'
       + '</form>';
   }

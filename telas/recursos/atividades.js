@@ -4,6 +4,15 @@
   const filtros=[['Todos','Todos'],['Entrada','entrada'],['Saída','saida'],['Diários','diarios'],['Economias','economia'],['Cartão','cartao']];
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   function escapar(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function dataVisivel(valor){
+    const texto=String(valor==null?'':valor).trim();
+    let partes=texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(partes)return partes[3]+'/'+partes[2]+'/'+partes[1];
+    partes=texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if(partes)return partes[1]+'/'+partes[2]+'/'+partes[3];
+    const data=new Date(texto);
+    return texto&&Number.isFinite(data.getTime())?data.toLocaleDateString('pt-BR'):texto;
+  }
   function tipo(item){return window.LinhaMovimentacao?window.LinhaMovimentacao.tipo(item):(item.tipo==='entrada'?'entrada':'saida');}
   function labelTipo(key){const found=filtros.find(function(x){return x[1]===key;});return found?found[0]:'Saída';}
   function periodo(){
@@ -35,7 +44,7 @@
     const countLabel=rows.length+' '+(rows.length===1?'movimentação':'movimentações');
     const agrupados=agrupar(body);
     const historyHTML=history.length?'<ul class="rf__historico">'+history.slice(0,limiteHistorico).map(function(row){
-      return '<li><strong>'+escapar(row.acao||row.action||'Alteração registrada')+'</strong><small>'+escapar(row.descricao||row.subject||'Registro fictício')+' · '+escapar(row.data||row.at||'')+'</small></li>';
+      return '<li><strong>'+escapar(row.acao||row.action||'Alteração registrada')+'</strong><small>'+escapar(row.descricao||row.subject||'Registro fictício')+' · '+escapar(dataVisivel(row.data||row.at||''))+'</small></li>';
     }).join('')+'</ul>':'<p class="rf__vazio">Nenhuma alteração registrada até o momento.</p>';
     tela.corpo.innerHTML='<section class="rf"><p class="rf__apoio">Movimentações de '+escapar(d.rotulo)+'.</p>'
       +'<nav class="rf__filtros" role="tablist" aria-label="Central de atividades"><button type="button" data-atividade-aba="movimentacoes" aria-pressed="'+(aba==='movimentacoes')+'" class="'+(aba==='movimentacoes'?'rf__filtro--ativo':'')+'">Movimentações</button><button type="button" data-atividade-aba="historico" aria-pressed="'+(aba==='historico')+'" class="'+(aba==='historico'?'rf__filtro--ativo':'')+'">Histórico</button></nav>'
@@ -44,7 +53,7 @@
         +'<nav class="rf__filtros" aria-label="Filtrar tipo">'+filtros.map(function(f){return '<button type="button" data-atividade-filtro="'+f[0]+'" aria-pressed="'+(filtro===f[1])+'" class="'+(filtro===f[1]?'rf__filtro--ativo':'')+'">'+f[0]+'</button>';}).join('')+'</nav>'
         +(rows.length?'<div class="rf__resumo rf__resumo--consultas"><div><span>Entradas</span><strong>'+moeda.format(entradas)+'</strong></div><div><span>Saídas</span><strong>'+moeda.format(saidas)+'</strong></div><div><span>Resultado</span><strong>'+moeda.format(total)+'</strong></div></div>':'')
         +'<div class="rf__contador"><span>'+countLabel+'</span>'+(rows.length>limite?'<small>Exibindo '+limite+' de '+rows.length+'</small>':'')+'</div>'
-        +(rows.length?agrupados.map(function(group){return '<section class="rf__dia"><h3>'+escapar(group[0]==='sem-data'?'Sem data':new Date(group[0]+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</h3><ul class="lm__lista">'+group[1].map(function(item){return '<li class="lm__item">'+window.LinhaMovimentacao.render(item,{clicavel:true})+'</li>';}).join('')+'</ul></section>';}).join(''):'<p class="rf__vazio">Nenhum lançamento encontrado neste período.</p>')
+        +(rows.length?agrupados.map(function(group){const dia=group[0]==='sem-data'?'Sem data':dataVisivel(group[0]);return '<section class="rf__dia"><h3>'+escapar(dia)+'</h3><ul class="lm__lista">'+group[1].map(function(item){return '<li class="lm__item">'+window.LinhaMovimentacao.render(item,{clicavel:true})+'</li>';}).join('')+'</ul></section>';}).join(''):'<p class="rf__vazio">Nenhum lançamento encontrado neste período.</p>')
         +(rows.length>limite||limite>10?'<div class="rf__paginacao">'+(rows.length>limite?'<button type="button" class="rf__botao rf__botao--secundario" data-atividade-mais>Exibir mais '+Math.min(10,rows.length-limite)+'</button>':'')+(limite>10?'<button type="button" class="rf__texto-botao" data-atividade-recolher>Recolher</button>':'')+'</div>':'')
       )+'</section>';
   }

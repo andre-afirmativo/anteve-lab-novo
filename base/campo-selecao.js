@@ -203,23 +203,29 @@
     const raiz = container || document.body;
     if (!raiz) return;
     vincular(raiz);
-    if (observer) observer.disconnect();
-    if (window.MutationObserver) {
-      observer = new MutationObserver(function (registros) {
-        registros.forEach(function (registro) {
-          if (registro.type === 'childList') {
-            registro.addedNodes.forEach(function (no) {
-              if (no.nodeType === 1) vincular(no);
-            });
-          } else if (registro.type === 'attributes') {
-            const alvo = registro.target;
-            if (alvo.tagName === 'SELECT') atualizar(alvo);
-            else if (alvo.tagName === 'OPTION' && alvo.parentElement && alvo.parentElement.tagName === 'SELECT') atualizar(alvo.parentElement);
-          }
-        });
+
+    // A observação é sempre global: chamadas feitas por telas não podem
+    // desconectar o observer do body nem limitar a conversão ao formulário.
+    if (observer || !document.body || !window.MutationObserver) return;
+    observer = new MutationObserver(function (registros) {
+      registros.forEach(function (registro) {
+        if (registro.type === 'childList') {
+          registro.addedNodes.forEach(function (no) {
+            if (no.nodeType === 1) vincular(no);
+          });
+        } else if (registro.type === 'attributes') {
+          const alvo = registro.target;
+          if (alvo.tagName === 'SELECT') atualizar(alvo);
+          else if (alvo.tagName === 'OPTION' && alvo.parentElement && alvo.parentElement.tagName === 'SELECT') atualizar(alvo.parentElement);
+        }
       });
-      observer.observe(raiz, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected', 'label', 'value'] });
-    }
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'selected', 'label', 'value']
+    });
   }
 
   window.CampoSelecao = { iniciar: iniciar, vincular: vincular, atualizar: atualizar, fechar: function () { fecharFolha(false); } };
