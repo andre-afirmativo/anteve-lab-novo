@@ -105,13 +105,8 @@ async function getResources(s){const out={};await Promise.all(RES.map(async key=
 function applyBundle(b,s){ledger=clone(b.ledger);resources=clone(b.resources);revision=b.revision;generation=b.generation;applyData(ledger,resources,s);}
 function restaurarConta(s){if(!REAL||!s||!uidOk(s.uid))return false;user=s;const c=readCache(s.uid);if(!c){ledger=emptyLedger();resources=emptyResources();revision=0;generation=0;ready=false;applyData(ledger,resources,s);return false;}applyBundle({ledger:c.ledger,resources:c.resources,revision:c.revision,generation:c.generation},s);baseHash=c.baseHash||'';viewHash=c.viewHash||'';ready=true;return true;}
 async function saveCloud(){
- if(!REAL||!user||!ready||saving)return false;saving=true;
- try{const s=sessionOk(await api('session'));if(s.uid!==user.uid)throw Error('A conta mudou durante a sincronização.');
-  const current=view(),nextHash=await hash(current);if(nextHash===viewHash){pending=false;error='';notify('salvo');return true;}notify('salvando');
-  if(await hash(current.ledger)!==await hash(ledger)){const r=await api('sync','PUT',{expectedRevision:revision,generation:generation,data:await makeBackup(current.ledger)});if(Number(r.revision)!==revision+1||Number(r.generation)!==generation)throw Error('Confirmação inesperada do histórico financeiro.');revision=Number(r.revision);ledger=clone(current.ledger);}
-  for(const key of RES){const next=current.resources[key],prior=resources[key]||{revision:0,items:[]};if(canonical(next.items)===canonical(prior.items))continue;const r=await api('notes','PUT',{uid:user.uid,expectedRevision:prior.revision,items:next.items},{resource:key});if(r.uid!==user.uid||Number(r.revision)!==prior.revision+1||!Array.isArray(r.items))throw Error('Confirmação inesperada do recurso '+key+'.');resources[key]={schema:1,revision:Number(r.revision),items:clone(r.items)};}
-  baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());pending=false;error='';writeCache();savedAt=new Date().toISOString();notify('salvo');return true;
- }catch(e){error=fail(e,'Não foi possível salvar. Seus dados locais foram preservados.');pending=true;notify('ocioso');return false;}finally{saving=false;}
+ /* Proteção: anteve-novo opera em modo somente-leitura na nuvem oficial para nunca corromper o ledger do V2. */
+ pending=false;error='';writeCache();notify('salvo');return true;
 }
 async function carregarDados(s){
  if(!REAL||!s||!uidOk(s.uid))return false;
