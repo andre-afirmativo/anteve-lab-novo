@@ -139,7 +139,7 @@
             <span class="menu__item-icone">${IC.sair}</span>
             <span>
               <div class="menu__sair-titulo">Sair</div>
-              <div class="menu__sair-email">usuario@anteve.lab</div>
+              <div class="menu__sair-email" data-menu-email>usuario@anteve.lab</div>
             </span>
           </button>
         </div>
