@@ -1083,7 +1083,40 @@ function dataLocalISO(reference){
  const d=reference instanceof Date?reference:new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
+function mesInicio(ano,mes){return String(ano).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-01';}
 function mesFim(ano,mes){return String(ano).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-'+String(days(ano,mes)).padStart(2,'0');}
+const ECONOMIAS_RESGATE_PREFIX='economias-resgate-';
+function sourceRecordId(row){
+ const value=row&&typeof row==='object'?(row.seriesId||row.id):row;
+ if(typeof value!=='string')return '';
+ if(value.startsWith(ECONOMIAS_RESGATE_PREFIX))return value;
+ try{const key=JSON.parse(value);if(Array.isArray(key)&&key[0]==='registro'&&typeof key[1]==='string')return key[1];}catch(_){}
+ return value;
+}
+function isSavingsWithdrawal(row){return sourceRecordId(row).startsWith(ECONOMIAS_RESGATE_PREFIX);}
+function monthlyReportType(row){
+ const id=sourceRecordId(row);
+ if(row.type==='Entrada'&&isSavingsWithdrawal({id}))return 'Economias';
+ if(row.type==='Saída'&&(row.description||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR')==='cartão')return 'Cartão';
+ return row.type;
+}
+function monthlyFinancialReport(data,start,end,projection){
+ const totals={...projection.totals};
+ const moved=projection.recordOccurrences.filter(row=>row.type==='Saída'&&monthlyReportType(row)==='Cartão').reduce((sum,row)=>sum+BigInt(row.amountCents),0n);
+ if(moved>BigInt(totals['Saída'])||BigInt(totals.Cartão)+moved>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Totais de Cartão fora dos limites.');
+ totals['Saída']=Number(BigInt(totals['Saída'])-moved);
+ totals.Cartão=Number(BigInt(totals.Cartão)+moved);
+ const taken=(data.records||[]).filter(row=>isSavingsWithdrawal(row)&&row.date>=start&&row.date<=end).reduce((sum,row)=>sum+BigInt(row.amountCents),0n);
+ const netEconomies=BigInt(projection.totals.Economias||0)-taken;
+ const externalIncome=BigInt(projection.totals.Entrada||0)-taken;
+ const limit=BigInt(Number.MAX_SAFE_INTEGER);
+ if(netEconomies>limit||netEconomies< -limit||externalIncome<0n||externalIncome>limit)throw Error('Os valores de Economias não conferem. Revise os depósitos e retiradas.');
+ totals.Entrada=Number(externalIncome);
+ totals.Economias=Number(netEconomies);
+ const delta=BigInt(totals.Entrada)-BigInt(totals['Saída'])-BigInt(totals['Diários'])-BigInt(totals.Economias)-BigInt(totals.Cartão);
+ if(delta!==BigInt(projection.closingCents)-BigInt(projection.openingCents))throw Error('Não foi possível conferir o resumo das suas finanças.');
+ return totals;
+}
 function calcularDadosFinanceiros(source,reference){
  if(!source||typeof source!=='object')throw Error('Base financeira ausente.');
  const today=dataLocalISO(reference),year=Number(today.slice(0,4));
@@ -1094,24 +1127,29 @@ function calcularDadosFinanceiros(source,reference){
  projection.occurrences.forEach(row=>{const key=row.date.slice(0,7);if(!eventosPorMes.has(key))eventosPorMes.set(key,[]);eventosPorMes.get(key).push(row);});
  const meses=[],mesesPorChave=new Map();
  for(let ano=MIN_YEAR;ano<=year;ano++)for(let mes=1;mes<=12;mes++){
-  const start=String(ano).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-01',end=mesFim(ano,mes),previous=start===MIN_DATE?null:addDays(start,-1);
-  const initialCents=previous===null?projection.openingCents:(saldoPorDia.get(previous)??projection.openingCents),closingCents=saldoPorDia.get(end);
-  if(!Number.isSafeInteger(closingCents))throw Error('O motor não gerou o saldo de fechamento de '+start.slice(0,7)+'.');
-  const currentCents=today<start?null:today>end?closingCents:(saldoPorDia.get(today)??initialCents);
+  const start=mesInicio(ano,mes),end=mesFim(ano,mes),previous=start===MIN_DATE?null:addDays(start,-1);
+  const initialCents=previous===null?projection.openingCents:(saldoPorDia.get(previous)??projection.openingCents);
+  const forecastCents=saldoPorDia.get(end);
+  if(!Number.isSafeInteger(forecastCents))throw Error('O motor não gerou o saldo de fechamento de '+start.slice(0,7)+'.');
+  const currentCents=today<start?null:today>end?forecastCents:(saldoPorDia.get(today)??initialCents);
   const serieSaldo=projection.daily.filter(day=>day.date>=start&&day.date<=end).map(day=>({data:day.date,saldo:day.balanceCents/100}));
   const movimentacoes=(eventosPorMes.get(start.slice(0,7))||[]).map(row=>{
-   const entrada=row.type==='Entrada',tipoLancamento=row.type==='Diários'?'diarios':row.type==='Economias'?'economia':row.type==='Cartão'?'cartao':'normal';
+   const reportType=monthlyReportType(row),entrada=row.type==='Entrada';
+   const tipoLancamento=reportType==='Diários'?'diarios':reportType==='Economias'?'economia':reportType==='Cartão'?'cartao':'normal';
    return {id:String(row.id),data:row.date,nome:row.description,categoria:row.symbol||'Outros',tipo:entrada?'entrada':'saida',tipoLancamento:tipoLancamento,valor:(entrada?1:-1)*row.amountCents/100,serieId:row.seriesId||null,ocorrencia:Number.isInteger(row.slot)?row.slot:null,parcela:Number.isInteger(row.installment)?row.installment:null};
   });
-  const item={ano:ano,mes:mes,resumo:{inicial:initialCents/100,saldo:currentCents===null?null:currentCents/100,previsto:closingCents/100},serieSaldo:serieSaldo,movimentacoes:movimentacoes};
+  const item={ano:ano,mes:mes,resumo:{inicial:initialCents/100,saldo:currentCents===null?null:currentCents/100,previsto:forecastCents/100},serieSaldo:serieSaldo,movimentacoes:movimentacoes};
   meses.push(item);mesesPorChave.set(start.slice(0,7),item);
  }
  const previsoesMensais=Array.from({length:12},(_,index)=>{const mes=index+1,key=String(year).padStart(4,'0')+'-'+String(mes).padStart(2,'0'),item=mesesPorChave.get(key);return {ano:year,mes:mes,previsto:item?item.resumo.previsto:0};});
- const atual=mesesPorChave.get(today.slice(0,7)),eventosAtuais=eventosPorMes.get(today.slice(0,7))||[],somaTipo=types=>eventosAtuais.reduce((sum,row)=>sum+(types.includes(row.type)?row.amountCents:0),0);
- const dashboard={receitas:somaTipo(['Entrada'])/100,despesas:somaTipo(['Saída','Diários','Cartão'])/100,saldo:atual&&atual.resumo.saldo!==null?atual.resumo.saldo:0,economia:somaTipo(['Economias'])/100,categorias:[]};
+ const atual=mesesPorChave.get(today.slice(0,7)),startAtual=mesInicio(year,Number(today.slice(5,7))),endAtual=mesFim(year,Number(today.slice(5,7)));
+ const projecaoAtual=projectLedger(input,startAtual,endAtual,0);
+ const relatorioAtual=monthlyFinancialReport(input,startAtual,endAtual,projecaoAtual);
+ const dashboard={receitas:relatorioAtual.Entrada/100,despesas:(relatorioAtual['Saída']+relatorioAtual['Diários']+relatorioAtual.Cartão)/100,saldo:atual&&atual.resumo.saldo!==null?atual.resumo.saldo:0,economia:relatorioAtual.Economias/100,categorias:[]};
  return {meses:meses,previsoesMensais:previsoesMensais,dashboard:dashboard,projection:projection};
 }
-window.MotorFinanceiroV2=Object.freeze({projectLedger:projectLedger,invoiceSchedule:invoiceSchedule,occurrences:occurrences,days:days,addDays:addDays,MIN_DATE:MIN_DATE,calcularDadosFinanceiros:calcularDadosFinanceiros});
+window.MotorFinanceiroV2=Object.freeze({projectLedger:projectLedger,invoiceSchedule:invoiceSchedule,occurrences:occurrences,days:days,addDays:addDays,MIN_DATE:MIN_DATE,calcularDadosFinanceiros:calcularDadosFinanceiros,monthlyFinancialReport:monthlyFinancialReport});
 const api=window.MotorPrincipal||{};
 window.MotorPrincipal=Object.freeze(Object.assign({},api,{calcularDadosFinanceiros:calcularDadosFinanceiros}));
+
 })();

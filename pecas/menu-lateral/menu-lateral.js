@@ -24,9 +24,13 @@
       return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
     });
   }
+  function obterSessaoAtual() {
+    try { return window.MotorSync && typeof window.MotorSync.obterSessao === 'function' ? window.MotorSync.obterSessao() : null; }
+    catch (_) { return null; }
+  }
   function emailSessaoAtual() {
-    const sessao = window.MotorSync && window.MotorSync.obterSessao ? window.MotorSync.obterSessao() : null;
-    return sessao && typeof sessao.email === 'string' && sessao.email.trim() ? sessao.email.trim() : 'usuario@anteve.lab';
+    const sessao = obterSessaoAtual();
+    return sessao && typeof sessao.email === 'string' && sessao.email.trim() ? sessao.email.trim() : 'Demonstração local';
   }
   function saudacao() {
     const h = new Date().getHours();
@@ -68,7 +72,6 @@
 
   function mostrarSobre(sim) {
     raiz.querySelector('.menu__corpo').style.display = sim ? 'none' : '';
-    raiz.querySelector('.menu__rodape').style.display = sim ? 'none' : '';
     raiz.querySelector('.menu__sobre').classList.toggle('menu__sobre--aberto', sim);
   }
 
@@ -76,9 +79,10 @@
     if (!raiz) return;
     let perfil = null;
     try { perfil = JSON.parse(localStorage.getItem('anteve-lab-demo-profile-v1') || 'null'); } catch (_) {}
-    const sessao = window.MotorSync && window.MotorSync.obterSessao ? window.MotorSync.obterSessao() : null;
-    const nome = sessao && sessao.firstName ? sessao.firstName : perfil && typeof perfil.firstName === 'string' ? perfil.firstName : 'Usuário';
-    const sobrenome = sessao && sessao.lastName ? sessao.lastName : perfil && typeof perfil.lastName === 'string' ? perfil.lastName : (sessao && sessao.demo ? 'Lab' : '');
+    const sessao = obterSessaoAtual();
+    const autenticada = !!(sessao && sessao.authenticated === true && !sessao.demo);
+    const nome = autenticada && typeof sessao.firstName === 'string' && sessao.firstName.trim() ? sessao.firstName.trim() : perfil && typeof perfil.firstName === 'string' ? perfil.firstName : 'Demonstração';
+    const sobrenome = autenticada && typeof sessao.lastName === 'string' ? sessao.lastName.trim() : perfil && typeof perfil.lastName === 'string' ? perfil.lastName : '';
     const foto = perfil && typeof perfil.photo === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(perfil.photo) ? perfil.photo : '';
     const avatar = raiz.querySelector('.menu__avatar');
     const nomeEl = raiz.querySelector('.menu__nome');
@@ -106,7 +110,7 @@
           <div class="menu__avatar">UL</div>
           <button type="button" class="menu__perfil-info" data-menu-item="perfil">
             <div class="menu__saudacao">${saudacao()}</div>
-            <div class="menu__nome">Usuário Lab</div>
+            <div class="menu__nome">Sua conta</div>
             <div class="menu__data">${dataHoje()}</div>
           </button>
           <button type="button" class="menu__fechar" data-menu-acao="fechar" aria-label="Fechar menu">✕</button>

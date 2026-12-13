@@ -31,12 +31,14 @@ function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}c
 
 function aplicarAparencia(value){
  const a=Object.assign({},A,value||{}),root=document.documentElement;
- const tema=a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
+ const tema=a.theme==='sistema'?'sistema':a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
  root.setAttribute('data-tema',tema);
  if(['blue','green','purple'].includes(a.accent))root.setAttribute('data-destaque',a.accent);else root.removeAttribute('data-destaque');
  root.setAttribute('data-animacoes',a.motion===false?'off':'on');
+ const sistemaEscuro=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+ const resolvido=tema==='sistema'?(sistemaEscuro?'escuro':'claro'):tema;
  const meta=document.querySelector('meta[name="theme-color"]'),colors={original:'#222427',escuro:'#0e0f13',claro:'#f4f4f6'};
- if(meta)meta.setAttribute('content',colors[tema]);
+ if(meta)meta.setAttribute('content',colors[resolvido]);
  document.dispatchEvent(new Event('anteve-aparencia-alterada'));
 }
 const APP_PIN_KEY='anteve-lab-security-app-v1',ACCOUNT_PIN_KEY='anteve-lab-security-account-v1';
@@ -82,7 +84,15 @@ async function verifyBiometric(scope){
 }
 function closeSecurityDialog(root){if(root&&root.parentNode)root.parentNode.removeChild(root);}
 function pinPrompt(scope,allowCancel){return new Promise(resolve=>{const title=scope==='app'?'Desbloquear aplicativo':'Autorizar acesso à conta';const root=document.createElement('div');root.className='seg__overlay';root.innerHTML='<section class="seg__dialog" role="dialog" aria-modal="true" aria-label="'+title+'"><h2>'+title+'</h2><p>Digite seu PIN de 4 dígitos para continuar.</p><form class="seg__form"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="PIN de 4 dígitos" required><p class="seg__feedback" role="status"></p><div class="seg__actions">'+(allowCancel?'<button type="button" data-seg-cancel>Cancelar</button>':'')+'<button type="submit">Desbloquear</button></div></form>'+(localStorage.getItem(scopeBioKey(scope))?'<button type="button" class="seg__bio" data-seg-bio>Usar biometria do aparelho</button>':'')+'</section>';document.body.appendChild(root);const form=root.querySelector('form'),input=form.elements.pin,feedback=root.querySelector('.seg__feedback');let done=false;function finish(value){if(done)return;done=true;closeSecurityDialog(root);resolve(value);}if(allowCancel)root.querySelector('[data-seg-cancel]').addEventListener('click',()=>finish(false));form.addEventListener('submit',async e=>{e.preventDefault();if(done)return;try{if(await verifyPin(scope,input.value)){finish(true);return;}input.value='';feedback.textContent='PIN incorreto.';input.focus();}catch(error){feedback.textContent=error instanceof Error?error.message:'Não foi possível validar o PIN.';}});const bio=root.querySelector('[data-seg-bio]');if(bio)bio.addEventListener('click',async()=>{bio.disabled=true;feedback.textContent='Aguardando autenticação do aparelho…';try{if(await verifyBiometric(scope)){finish(true);return;}feedback.textContent='Biometria não confirmada. Use seu PIN.';}catch(_){feedback.textContent='Biometria não confirmada. Use seu PIN.';}finally{bio.disabled=false;}});input.focus();});}
-function iniciarPrivacidade(){let discreet=false,prefs=Object.assign({},V,read(K.privacy,V));try{discreet=localStorage.getItem(PRIVACY_KEY)==='true';}catch(_){}if(prefs.startup==='hide')discreet=true;else if(prefs.startup==='show')discreet=false;document.body.classList.toggle('modo-discreto',discreet);if(prefs.startup==='hide'||prefs.startup==='show'){try{localStorage.setItem(PRIVACY_KEY,String(discreet));}catch(_){}}if(!document.body.dataset.antevePrivacyObserver){const observer=new MutationObserver(records=>{if(!document.body.classList.contains('modo-discreto'))return;records.forEach(record=>{if(record.type==='characterData')maskTextNode(record.target);else record.addedNodes.forEach(node=>scanText(node));});});observer.observe(document.body,{subtree:true,childList:true,characterData:true});document.body.dataset.antevePrivacyObserver='1';}scanText(document.body);}
+function iniciarPrivacidade(){
+ let discreet=false,prefs=Object.assign({},V,read(K.privacy,V)),saved=null;
+ try{saved=localStorage.getItem(PRIVACY_KEY);discreet=saved==='true'?true:saved==='false'?false:prefs.discreet===true;}catch(_){discreet=prefs.discreet===true;}
+ if(prefs.startup==='hide')discreet=true;else if(prefs.startup==='show')discreet=false;
+ document.body.classList.toggle('modo-discreto',discreet);
+ if(prefs.startup==='hide'||prefs.startup==='show'||saved===null){try{localStorage.setItem(PRIVACY_KEY,String(discreet));}catch(_){}}
+ if(!document.body.dataset.antevePrivacyObserver){const observer=new MutationObserver(records=>{if(!document.body.classList.contains('modo-discreto'))return;records.forEach(record=>{if(record.type==='characterData')maskTextNode(record.target);else record.addedNodes.forEach(node=>scanText(node));});});observer.observe(document.body,{subtree:true,childList:true,characterData:true});document.body.dataset.antevePrivacyObserver='1';}
+ scanText(document.body);
+}
 function maskedValue(value){return String(value).replace(/(R\$\s*)-?\s*\d{1,3}(?:\.\d{3})*(?:,\d{2})|(R\$\s*)-?\s*\d+(?:,\d{2})/g,(match,a,b)=>(a||b||'R$ ')+'••••••');}
 function maskTextNode(node){if(!node||node.nodeType!==3)return;const previous=maskedText.get(node);let original=previous?previous.original:node.data;if(previous&&node.data!==previous.masked)original=node.data;const masked=maskedValue(original);if(masked!==original){maskedText.set(node,{original:original,masked:masked});if(node.data!==masked)node.data=masked;}else maskedText.delete(node);}
 function scanText(node){if(!node||!document.body.classList.contains('modo-discreto'))return;if(node.nodeType===3){maskTextNode(node);return;}if(node.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/i.test(node.tagName))return;const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const list=[];while(walker.nextNode())list.push(walker.currentNode);list.forEach(maskTextNode);}
@@ -118,22 +128,30 @@ function validBirthday(v){const m=/^(\d{2})\/(\d{2})$/.exec(String(v||'').trim()
 function isBirthday(v){const p=today().split('-');return validBirthday(v)&&v===p[2]+'/'+p[1];}
 function userIcon(){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';}
 let view=null,active='',notice='';
-function head(t,s){return'<header class="ml__page-head"><h1>'+t+'</h1>'+(s?'<p>'+s+'</p>':'')+'</header>';}
+function head(t,s){return s?'<header class="ml__page-head"><p>'+s+'</p></header>':'';}
 function section(t,b){return'<section class="ml__section"><h2>'+t+'</h2>'+b+'</section>';}
 function note(){return notice?'<p class="ml__notice" role="status">'+esc(notice)+'</p>':'';}
 function toggle(id,title,desc,checked){return'<label class="ml__switch"><span><strong>'+title+'</strong><small>'+desc+'</small></span><input type="checkbox" data-ml-toggle="'+id+'"'+(checked?' checked':'')+'></label>';}
 function choices(group,items,selected){return'<div class="ml__options" role="group" aria-label="'+group+'">'+items.map(x=>'<button type="button" data-ml-choice="'+group+'" data-ml-value="'+x[0]+'" aria-pressed="'+(x[0]===selected)+'">'+x[1]+'</button>').join('')+'</div>';}
+function sessaoAtual(){try{return window.MotorSync&&typeof window.MotorSync.obterSessao==='function'?window.MotorSync.obterSessao():null;}catch(_){return null;}}
 function profilePage(){
-const p=profile(),name=(p.firstName+' '+p.lastName).trim(),avatar=p.photo?'<img src="'+esc(p.photo)+'" alt="Foto de perfil">':userIcon();
-const birthday=isBirthday(p.birthday)?'<div class="ml__birthday" role="status"><span aria-hidden="true">🎉 🎈 ✨ 🎈 🎉</span><strong>Feliz aniversário, '+esc(p.firstName.split(/\s+/)[0]||'Usuário')+'!</strong><small>Que seu novo ciclo seja especial.</small><span aria-hidden="true">🎊 🎈 🎊</span></div>':'';
-return head('Perfil','Seus dados de demonstração neste aparelho.')+'<div class="ml__profile-hero"><button type="button" class="ml__avatar" data-ml-action="photo">'+avatar+'<span>Alterar foto</span></button><div><strong>'+esc(name)+'</strong><small>Perfil local · sem conta conectada</small></div></div>'+birthday+
-section('Dados do perfil','<form class="ml__form" data-ml-form="profile"><label>Nome<input name="firstName" type="text" maxlength="40" value="'+esc(p.firstName)+'" required></label><label>Sobrenome<input name="lastName" type="text" maxlength="40" value="'+esc(p.lastName)+'" required></label><label>Aniversário (opcional)<input name="birthday" type="text" inputmode="numeric" maxlength="5" placeholder="DD/MM" value="'+esc(p.birthday)+'"></label><p class="ml__hint">Informe apenas o dia e o mês. Exemplo: 08/12.</p><input type="file" accept="image/png,image/jpeg,image/webp" data-ml-photo-file hidden><button type="submit" class="ml__primary">Salvar perfil</button></form>')+note();
+const p=profile(),sessao=sessaoAtual(),autenticada=!!(sessao&&sessao.authenticated===true&&!sessao.demo);
+const first=autenticada&&typeof sessao.firstName==='string'&&sessao.firstName.trim()?sessao.firstName.trim():p.firstName;
+const last=autenticada&&typeof sessao.lastName==='string'&&sessao.lastName.trim()?sessao.lastName.trim():p.lastName;
+const email=autenticada&&typeof sessao.email==='string'?sessao.email.trim():'';
+const name=(first+' '+last).trim(),avatar=p.photo?'<img src="'+esc(p.photo)+'" alt="Foto de perfil">':userIcon();
+const birthday=isBirthday(p.birthday)?'<div class="ml__birthday" role="status"><span aria-hidden="true">🎉 🎈 ✨ 🎈 🎉</span><strong>Feliz aniversário, '+esc(first.split(/\s+/)[0]||'Usuário')+'!</strong><small>Que seu novo ciclo seja especial.</small><span aria-hidden="true">🎊 🎈 🎊</span></div>':'';
+const identity=autenticada
+ ?'<label>Nome<input name="firstName" type="text" maxlength="40" value="'+esc(first)+'" readonly></label><label>Sobrenome<input name="lastName" type="text" maxlength="40" value="'+esc(last)+'" readonly></label><label>E-mail<input type="email" value="'+esc(email)+'" readonly></label>'
+ :'<label>Nome<input name="firstName" type="text" maxlength="40" value="'+esc(first)+'" required></label><label>Sobrenome<input name="lastName" type="text" maxlength="40" value="'+esc(last)+'" required></label>';
+return head('Perfil',autenticada?'Dados da conta autenticada.':'Seus dados de demonstração neste aparelho.')+'<div class="ml__profile-hero"><button type="button" class="ml__avatar" data-ml-action="photo">'+avatar+'<span>Alterar foto</span></button><div><strong>'+esc(name)+'</strong><small>'+(autenticada?'Conta autenticada':'Perfil local · demonstração')+'</small>'+(autenticada?'<small>'+esc(email)+'</small>':'')+'</div></div>'+birthday+
+section('Dados do perfil','<form class="ml__form" data-ml-form="profile">'+identity+'<label>Aniversário (opcional)<input name="birthday" type="text" inputmode="numeric" maxlength="5" placeholder="DD/MM" value="'+esc(p.birthday)+'"></label><p class="ml__hint">'+(autenticada?'Nome e e-mail vêm da sessão autenticada.':'Informe apenas o dia e o mês. Exemplo: 08/12.')+'</p><input type="file" accept="image/png,image/jpeg,image/webp" data-ml-photo-file hidden><button type="submit" class="ml__primary">Salvar perfil</button></form>')+note();
 }
 function appearancePage(){
  const a=Object.assign({},A,read(K.appearance,A));
- const theme=a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
+ const theme=a.theme==='sistema'?'sistema':a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
  return head('Aparência','Personalize o visual do ANTEVÊ. As mudanças são aplicadas em tempo real e salvas neste aparelho.')+
- section('Tema','<p class="ml__help">Escolha uma das três apresentações oficiais para todo o aplicativo.</p>'+choices('theme',[['original','Original'],['escuro','Escuro'],['claro','Claro']],theme))+
+ section('Tema','<p class="ml__help">Escolha uma apresentação oficial para todo o aplicativo.</p>'+choices('theme',[['original','Original'],['escuro','Escuro'],['claro','Claro'],['sistema','Sistema']],theme))+
  section('Cor de destaque',choices('accent',[['default','Padrão do tema'],['blue','Azul'],['green','Verde'],['purple','Roxo']],a.accent))+
  section('Estilo dos ícones',choices('icons',[['standard','Padrão'],['outline','Contorno'],['bold','Marcado']],a.icons))+
  section('Indicadores',choices('indicators',[['compact','Compacto'],['standard','Padrão'],['comfortable','Amplo']],a.indicators))+
@@ -267,10 +285,16 @@ const st=view.corpo.querySelector('[data-ml-backup-status]');if(st)st.textConten
 
 function submit(event){
 const f=event.target.closest('[data-ml-form]');if(!f)return;event.preventDefault();
-if(f.dataset.mlForm==='profile'){const v=new FormData(f),p=profile(),first=String(v.get('firstName')||'').trim(),last=String(v.get('lastName')||'').trim(),b=String(v.get('birthday')||'').trim();if(!first||!last){setNotice('Informe nome e sobrenome.');return;}if(b&&!validBirthday(b)){setNotice('Informe um dia e mês válidos, como 08/12.');return;}p.firstName=first.slice(0,40);p.lastName=last.slice(0,40);p.birthday=b;if(write(K.profile,p)){updateDrawer();render();setNotice(isBirthday(b)?'Perfil salvo. Feliz aniversário!':'Perfil salvo neste aparelho.');}else setNotice('Não foi possível salvar o perfil neste aparelho.');}
+if(f.dataset.mlForm==='profile'){const v=new FormData(f),p=profile(),sessao=sessaoAtual(),autenticada=!!(sessao&&sessao.authenticated===true&&!sessao.demo),first=autenticada?String(sessao.firstName||'').trim():String(v.get('firstName')||'').trim(),last=autenticada?String(sessao.lastName||'').trim():String(v.get('lastName')||'').trim(),b=String(v.get('birthday')||'').trim();if(!autenticada&&(!first||!last)){setNotice('Informe nome e sobrenome.');return;}if(b&&!validBirthday(b)){setNotice('Informe um dia e mês válidos, como 08/12.');return;}if(!autenticada){p.firstName=first.slice(0,40);p.lastName=last.slice(0,40);}p.birthday=b;if(write(K.profile,p)){updateDrawer();render();setNotice(isBirthday(b)?'Perfil salvo. Feliz aniversário!':'Perfil salvo neste aparelho.');}else setNotice('Não foi possível salvar o perfil neste aparelho.');}
 else if(f.dataset.mlForm==='security-pin'){const scope=f.dataset.scope,mode=f.dataset.mode,v=new FormData(f),current=String(v.get('current')||''),pin=String(v.get('pin')||''),confirm=String(v.get('confirm')||'');const button=f.querySelector('[type="submit"]');if(button)button.disabled=true;(async()=>{try{if(mode==='disable'){await disablePin(scope,current);}else{if(pin!==confirm)throw Error('Digite e confirme o mesmo PIN de 4 dígitos.');await savePin(scope,pin,current);}securityForm=null;render();setNotice(mode==='disable'?'Bloqueio desativado.':'PIN salvo com proteção criptográfica.');}catch(error){setNotice(error instanceof Error?error.message:'Não foi possível atualizar o PIN.');}finally{if(button)button.disabled=false;}})();}
 }
 
+if(window.matchMedia){
+ const systemPreference=window.matchMedia('(prefers-color-scheme: dark)');
+ const refreshSystemTheme=()=>{const prefs=Object.assign({},A,read(K.appearance,A));if(prefs.theme==='sistema')aplicarAparencia(prefs);};
+ if(typeof systemPreference.addEventListener==='function')systemPreference.addEventListener('change',refreshSystemTheme);
+ else if(typeof systemPreference.addListener==='function')systemPreference.addListener(refreshSystemTheme);
+}
 document.addEventListener('menu-item-selecionado',e=>{if(e.detail&&e.detail.id)open(e.detail.id);});
 aplicarAparencia(Object.assign({},A,read(K.appearance,A)));
 iniciarPrivacidade();

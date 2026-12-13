@@ -1,5 +1,5 @@
 (function(){let done=false;function remove(){const s=document.getElementById('anteve-splash');if(s&&s.parentNode)s.parentNode.removeChild(s)}function liberar(){if(done)return;done=true;const s=document.getElementById('anteve-splash');if(!s)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){remove();return}s.setAttribute('data-finished','');s.addEventListener('transitionend',remove,{once:true});window.setTimeout(remove,260)}window.AnteveSplash=Object.freeze({liberar:liberar})})();
-window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.54',previousVersion:'v0.53',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.55',previousVersion:'v0.54',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 
 (function(){
   function dataISO(value){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -26,13 +26,10 @@ window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.54',previousVersion:'v0.53'
 })();
 
 function renderAppShell(activeId){
- const appName=window.ANTEVE_LAB.appName;
  if(window.MenuLateral&&typeof window.MenuLateral.iniciar==='function')window.MenuLateral.iniciar();
  if(window.MenuInferior&&typeof window.MenuInferior.iniciar==='function')window.MenuInferior.iniciar('meu-mes');
  if(window.MapaApp&&typeof window.MapaApp.iniciar==='function')window.MapaApp.iniciar();
  if(window.AlertasFinanceiros)window.AlertasFinanceiros.iniciar();
  if(window.AnteveInteligente)window.AnteveInteligente.iniciar();
  if(typeof window.renderCabecalho==='function')window.renderCabecalho(activeId||'meu-mes');
- const footer=document.getElementById('app-footer');
- if(footer)footer.innerHTML='<footer class="app-footer">'+appName+' — Ambiente isolado com dados fictícios (sem conexão com banco de dados).</footer>';
 }

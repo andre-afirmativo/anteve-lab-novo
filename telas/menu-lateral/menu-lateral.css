@@ -2,7 +2,6 @@
 .tela-interna--menu{gap:0}
 .tela-interna--menu .tela-interna__corpo{padding-top:0}
 .ml__page-head{display:flex;flex-direction:column;gap:5px;margin:0 0 22px}
-.ml__page-head h1{font-size:clamp(1.45rem,5vw,1.8rem);font-weight:700;line-height:1.2}
 .ml__page-head p,.ml__help,.ml__hint{color:var(--color-text-muted);font-size:var(--font-size-sm);line-height:1.5}
 .ml__section{display:flex;flex-direction:column;gap:12px;margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid var(--color-border)}
 .ml__section>h2{font-size:var(--font-size-sm);font-weight:700}
