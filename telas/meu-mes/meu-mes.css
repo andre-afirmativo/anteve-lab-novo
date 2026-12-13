@@ -450,3 +450,31 @@
 .md__movimentos-topo small{font-size:var(--font-size-xs);color:var(--color-text-muted)}
 .md__vazio{padding:var(--space-3) 0;color:var(--color-text-muted);font-size:var(--font-size-sm)}
 @media(max-width:380px){.md__resumo{gap:5px}.md__resumo article{padding:10px 6px}}
+
+/* Topo do Meu Mês: três valores sem cards, separados por divisórias sutis. */
+.mm__resumo{gap:0;align-items:stretch}
+.mm__saldo,.mm__metrica.mm__saldo{padding:6px 9px;background:transparent;border:0;border-radius:0}
+.mm__saldo+.mm__saldo{border-left:1px solid var(--color-border)}
+.mm__saldo span{font-size:clamp(.68rem,2.8vw,.76rem);line-height:1.2}
+.mm__saldo strong{font-size:clamp(.88rem,3.4vw,1.08rem);line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:360px){.mm__saldo{padding:5px 6px}.mm__saldo strong{font-size:.82rem}}
+
+/* Gráfico semanal: largura total, 80px de altura e sete pontos alinhados à faixa. */
+.mm__grafico-semana{position:relative;display:flex;flex-direction:column;gap:0;min-width:0;width:100%}
+.mm__grafico{position:relative;width:100%;height:80px;min-height:80px;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.mm__grafico-svg{display:block;width:100%;height:80px;margin:0;overflow:visible}
+.mm__grafico-svg [data-mm-graf-area]{fill:var(--color-text);fill-opacity:.09;stroke:none}
+.mm__grafico-svg [data-mm-graf-linha]{fill:none;stroke:var(--color-text);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mm__grafico-ponto{position:absolute;z-index:3;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--color-text);transform:translate(-50%,-50%);cursor:pointer}
+.mm__grafico-ponto:after{content:"";position:absolute;left:9px;top:9px;width:8px;height:8px;border:1.5px solid currentColor;border-radius:50%;background:var(--color-surface);box-sizing:border-box}
+.mm__grafico-ponto--ativo:after{background:currentColor;box-shadow:0 0 0 2px var(--color-surface)}
+.mm__grafico-ponto:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:1px}
+.mm__grafico-conector{position:absolute;z-index:1;width:0;border-left:1px dashed var(--color-text-muted);opacity:.75;pointer-events:none}
+.mm__calendario{position:relative;z-index:2;margin:0;padding:0;background:transparent;border:0;border-radius:0}
+.mm__semana{min-height:42px;gap:5px}
+.mm__dias{gap:3px}
+.mm__semana-nav{height:42px;flex-basis:28px}
+.mm__dia{position:relative;z-index:2;min-height:42px;padding:4px 1px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent}
+.mm__dia--ativo{border-color:var(--color-border);background:var(--color-surface-muted);color:var(--color-text)}
+.mm__dia-nome{font-size:.68rem}
+.mm__dia-numero{font-size:var(--font-size-sm)}

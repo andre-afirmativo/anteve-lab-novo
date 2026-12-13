@@ -111,3 +111,7 @@
 }
 
 .al__vazio { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+/* Regra 4: o X do Cabeçalho é o único controle de fechamento de Alertas. */
+.tc.tc--alertas-sem-barra .tc__barra{display:none}
+.tc.tc--alertas-sem-barra .tc__corpo{padding-top:var(--space-4)}

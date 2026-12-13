@@ -82,6 +82,7 @@
   function iniciar() {
     if (tela) return;
     tela = window.TelaCheia.criar('alertas', 'Alertas');
+    tela.el.classList.add('tc--alertas-sem-barra');
     tela.aoAbrir = render;
 
     tela.corpo.addEventListener('click', (e) => {
