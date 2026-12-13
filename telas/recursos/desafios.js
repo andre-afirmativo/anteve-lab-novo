@@ -25,7 +25,7 @@
       const start='2026-12-12',end=addDays(start,g.unidade==='semanas'?count*7:count);
       return{id:g.id,name:g.nome,targetCents:target,start:start,end:end,closedAt:null,slots:slots,events:[],distribution:'equal'};
     });
-    if(!r.recursos.desafios.length){
+    if(!r.recursos.desafios.length&&!window.MODO_DADOS_REAIS){
       const start='2026-12-12';
       const a=makeSlots(520000,52,'increasing'),b=makeSlots(14000,7,'equal');
       a.slice(0,8).forEach(function(s){s.savedCents=s.targetCents;s.status='done';});

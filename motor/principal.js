@@ -1224,10 +1224,11 @@ function validarLedgerOficial(source){
  validate(records);
  validatePurchases(purchases,cards);
  invoiceSchedule(cards,purchases);
- if(source.cashback&&Array.isArray(source.cashback.conversions)){
+ const cbList=Array.isArray(source.cashbackConversions)?source.cashbackConversions:(source.cashback&&Array.isArray(source.cashback.conversions)?source.cashback.conversions:[]);
+ if(cbList.length){
   const ids=new Set(records.map(r=>String(r.id)));
-  for(const conv of source.cashback.conversions){
-   if(conv&&conv.recordId&&!ids.has(String(conv.recordId)))throw Error('Conversão Cashback sem lançamento financeiro correspondente.');
+  for(const conv of cbList){
+   if(conv&&conv.recordId&&!conv.reversedAt&&!ids.has(String(conv.recordId)))throw Error('Conversão Cashback sem lançamento financeiro correspondente.');
   }
  }
  return true;

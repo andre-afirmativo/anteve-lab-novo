@@ -1,8 +1,8 @@
 /* MOTOR DE CONTA E SINCRONIZAÇÃO — /api/v49/ */
 (function(){
 'use strict';
-const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v3:',GOOGLE='anteve-lab-google-attempt-v1';
-const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1'];
+const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v4:',GOOGLE='anteve-lab-google-attempt-v1';
+const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1','shopping-list-v1','juntar-v1','objectives-history-v1','objective-steps-v1'];
 let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='',baseLedgerHash='',conflict=null;
 const clone=v=>JSON.parse(JSON.stringify(v));
 function appData(){return window.DADOS_FICTICIOS;}
@@ -30,8 +30,8 @@ async function api(path,method,body,query){
 }
 function sessionOk(s){if(!s||!uidOk(s.uid)||s.authenticated!==true)throw Error('Sessão não confirmada.');return s;}
 function emptyLedger(){return {records:[],cards:[],purchases:[],budgets:[],trash:[]};}
-function emptyResources(){return {'financial-accounts-v1':{schema:1,revision:0,items:[]},'fixed-income-v1':{schema:1,revision:0,items:[]},'investments-v1':{schema:1,revision:0,items:[]}};}
-function emptyRoot(name){return {usuario:{nome:name||'Usuário'},alertasNaoLidos:0,previsoesMensais:[],dashboard:{receitas:0,despesas:0,saldo:0,economia:0,categorias:[]},meses:[],recursos:{contas:[],cartoes:[],diarios:{limite:0},economia:{totalGuardado:0,metaMensal:0,realizadoMes:0,aportes:[],registros:[],saques:[]}}};}
+function emptyResources(){const out={};RES.forEach(k=>{out[k]={schema:1,revision:0,items:[]};});return out;}
+function emptyRoot(name){return {usuario:{nome:name||'Usuário'},alertasNaoLidos:0,previsoesMensais:[],dashboard:{receitas:0,despesas:0,saldo:0,economia:0,categorias:[]},meses:[],lixeira:[],historicoAtividades:[],recursos:{contas:[],cartoes:[],diarios:{limite:0,budgets:[]},economia:{totalGuardado:0,metaMensal:0,realizadoMes:0,aportes:[],registros:[],saques:[]},cashback:{saldo:0,registros:[],conversoes:[],migrado:true},desafios:[],objetivos:[],listaCompras:[]}};}
 function cacheKey(uid){return USER+uid;}
 function readCache(uid){try{const x=JSON.parse(localStorage.getItem(cacheKey(uid))||'null');return x&&x.v===1&&x.uid===uid&&x.ledger&&x.resources&&Number.isSafeInteger(x.revision)&&Number.isSafeInteger(x.generation)?x:null;}catch(_){return null;}}
 function writeCache(){if(!user||!ledger)return false;try{localStorage.setItem(cacheKey(user.uid),JSON.stringify({v:1,uid:user.uid,ledger:ledger,resources:resources,revision:revision,generation:generation,baseHash:baseHash,viewHash:viewHash}));savedAt=new Date().toISOString();return true;}catch(_){error='Não foi possível atualizar o cache local.';return false;}}
@@ -70,9 +70,37 @@ function mapResources(src){
 }
 function applyData(l,r,s){
  const root=emptyRoot([s.firstName,s.lastName].filter(Boolean).join(' ')||'Usuário');
- root.recursos.cartoes=(l.cards||[]).map(c=>({id:c.id,name:c.name,closingDay:c.closingDay,dueDay:c.dueDay,limitCents:c.limitCents,color:c.color||'grafite',tone:0,history:c.history||[],purchases:(l.purchases||[]).filter(p=>p.cardId===c.id).map(p=>({id:p.id,description:p.description,date:p.date,amountCents:p.amountCents,installments:p.installments||1,installmentMode:p.amountMode==='parcela'?'per-installment':'total',_v2:clone(p)}))}));
+ const nowIso=new Date().toISOString().slice(0,10),ym=nowIso.slice(0,7);
+ root.recursos.cartoes=(l.cards||[]).map(c=>({id:c.id,name:c.name,closingDay:c.closingDay,dueDay:c.dueDay,limitCents:c.limitCents,color:c.color||'grafite',tone:0,history:clone(c.history||[]),purchases:(l.purchases||[]).filter(p=>p.cardId===c.id).map(p=>({id:p.id,description:p.description,date:p.date,amountCents:p.amountCents,installments:p.installments||1,installmentMode:p.amountMode==='parcela'?'per-installment':'total',symbol:p.symbol,series:p.series?clone(p.series):undefined,structure:p.structure?clone(p.structure):undefined,allocation:p.allocation?clone(p.allocation):undefined,_v2:clone(p)}))}));
  root.recursos.contas=mapResources(r);
  if(!root.recursos.contas.length&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],_ledger:clone(a)}));
+ /* Diários (budgets) */
+ const budgets=Array.isArray(l.budgets)?clone(l.budgets):[];
+ const mesBudgets=budgets.filter(b=>b&&b.period===ym);
+ const limiteMesCents=mesBudgets.reduce((acc,b)=>acc+(Number(b.amountCents)||0),0);
+ const diasMes=new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7)),0).getDate()||30;
+ root.recursos.diarios={limite:limiteMesCents>0?Math.round(limiteMesCents/diasMes)/100:0,limiteMensal:limiteMesCents/100,budgets:budgets};
+ /* Economia (records Economias + economias-resgate-) */
+ const econDep=(l.records||[]).filter(x=>x&&x.type==='Economias');
+ const econSaq=(l.records||[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('economias-resgate-'));
+ const totDep=econDep.reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
+ const totSaq=econSaq.reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
+ const mesDep=econDep.filter(x=>String(x.date||'').startsWith(ym)).reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
+ const mesSaq=econSaq.filter(x=>String(x.date||'').startsWith(ym)).reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
+ root.recursos.economia={totalGuardado:Math.max(0,(totDep-totSaq)/100),metaMensal:0,realizadoMes:(mesDep-mesSaq)/100,aportes:econDep.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100})),registros:econDep.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100})),saques:econSaq.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100}))};
+ /* Cashback (cashbackEntries + cashbackConversions) */
+ const cbEntries=Array.isArray(l.cashbackEntries)?clone(l.cashbackEntries):[];
+ const cbConvs=Array.isArray(l.cashbackConversions)?clone(l.cashbackConversions):[];
+ const cbTotalCents=cbEntries.reduce((acc,x)=>acc+(Number(x.amountCents)||0),0)-cbConvs.filter(x=>!x.reversedAt).reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
+ root.recursos.cashback={saldo:Math.max(0,cbTotalCents/100),registros:cbEntries,conversoes:cbConvs,migrado:true};
+ /* Desafios, Objetivos e Lista de compras (/api/v49/notes) */
+ root.recursos.desafios=clone((r['juntar-v1']&&r['juntar-v1'].items)||[]);
+ const objSteps=(r['objective-steps-v1']&&r['objective-steps-v1'].items)||[];
+ root.recursos.objetivos=clone((r['objectives-history-v1']&&r['objectives-history-v1'].items)||[]).map(o=>Object.assign({},o,{steps:Array.isArray(o.steps)?o.steps:objSteps.filter(st=>st&&st.objectiveId===o.id)}));
+ root.recursos.listaCompras=clone((r['shopping-list-v1']&&r['shopping-list-v1'].items)||[]);
+ /* Lixeira e Atividades */
+ root.lixeira=Array.isArray(l.trash)?clone(l.trash):[];
+ root.historicoAtividades=Array.isArray(l.activityLog)?clone(l.activityLog):[];
  if(!window.MotorPrincipal||typeof window.MotorPrincipal.calcularDadosFinanceiros!=='function')throw Error('Motor financeiro V2 não está disponível no carregamento.');
  const calculado=window.MotorPrincipal.calcularDadosFinanceiros(l,new Date());
  root.meses=calculado.meses;root.previsoesMensais=calculado.previsoesMensais;root.dashboard=calculado.dashboard;
@@ -89,7 +117,9 @@ function collectResources(){
   (a.rendaFixa||[]).forEach(x=>{const old=x._v2||f.items.find(y=>y.id===x.id)||{},kind=fixKind(x.modalidade||old.kind),row=Object.assign({},old,{id:String(x.id||'rf-'+Date.now()),accountId:String(a.id),name:String(x.nome||old.name||'Aplicação').trim(),issuer:String(x.emissor||old.issuer||'Não informado').trim(),kind:kind,principalCents:Math.round((Number(x.valor)||0)*100),since:x.data||old.since||new Date().toISOString().slice(0,10),taxExempt:old.taxExempt!==undefined?old.taxExempt:(kind==='lci-lca'||kind==='savings')});if(kind==='savings')delete row.rate;else row.rate=Number(String(x.taxa||old.rate||'100').replace(',','.'));if(x.vencimento||old.maturityDate)row.maturityDate=x.vencimento||old.maturityDate;else delete row.maturityDate;if(known.has(row.accountId)){fixed.push(row);x._v2=clone(row);}});
   (a.rendaVariavel||[]).forEach(x=>{const old=x._v2||v.items.find(y=>y.id===x.id)||{},row=Object.assign({},old,{id:String(x.id||'rv-'+Date.now()),accountId:String(a.id),ticker:String(x.ticker||old.ticker||'').toUpperCase(),name:String(x.nome||old.name||'Ativo').trim(),kind:apiClass(x.classe||varClass(old.kind)),currency:'BRL',createdAt:old.createdAt||new Date().toISOString(),operations:Array.isArray(old.operations)?old.operations:[]});variable.push(row);x._v2=clone(row);});
  });
- return {[RES[0]]:{schema:1,revision:a.revision||0,items:accountItems},[RES[1]]:{schema:1,revision:f.revision||0,items:fixed},[RES[2]]:{schema:1,revision:v.revision||0,items:variable}};
+ const out={[RES[0]]:{schema:1,revision:a.revision||0,items:accountItems},[RES[1]]:{schema:1,revision:f.revision||0,items:fixed},[RES[2]]:{schema:1,revision:v.revision||0,items:variable}};
+ RES.slice(3).forEach(k=>{const cur=resources[k]||{schema:1,revision:0,items:[]};out[k]={schema:cur.schema||1,revision:cur.revision||0,items:clone(cur.items||[])};});
+ return out;
 }
 function collectLedger(){
  const out=clone(ledger||emptyLedger());

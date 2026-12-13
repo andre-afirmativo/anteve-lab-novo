@@ -17,7 +17,7 @@
   function gasto(data){return linhas(data).reduce(function(s,m){return s+Math.abs(Number(m.valor)||0);},0);}
   function render(data){
     if(!tela)return;
-    const d=raiz().recursos.diarios,iso=data||hoje(),total=gasto(iso),limite=Number(d.limite)||180,restante=Math.max(0,limite-total),pct=limite>0?Math.min(100,total/limite*100):0;
+    const d=raiz().recursos.diarios,iso=data||hoje(),total=gasto(iso),limite=Number(d.limite)||(window.MODO_DADOS_REAIS?0:180),restante=Math.max(0,limite-total),pct=limite>0?Math.min(100,total/limite*100):0;
     const rows=linhas(iso).map(function(m){return '<li class="lm__item">'+window.LinhaMovimentacao.render(m,{clicavel:true})+'</li>';}).join('');
     tela.corpo.innerHTML='<section class="rf"><p class="rf__apoio">Acompanhe o orçamento e os gastos registrados para cada dia.</p>'
       +'<div class="rf__filtro-data">'+window.CampoData.html('diaSelecionado','Dia analisado',iso)+'</div>'
