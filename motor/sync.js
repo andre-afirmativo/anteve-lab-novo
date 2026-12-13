@@ -3,7 +3,7 @@
 'use strict';
 const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v3:',GOOGLE='anteve-lab-google-attempt-v1';
 const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1'];
-let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='';
+let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='',baseLedgerHash='',conflict=null;
 const clone=v=>JSON.parse(JSON.stringify(v));
 function appData(){return window.DADOS_FICTICIOS;}
 
@@ -104,17 +104,102 @@ function view(){return {ledger:collectLedger(),resources:collectResources()};}
 async function getResources(s){const out={};await Promise.all(RES.map(async key=>{try{const x=await api('notes','GET',undefined,{resource:key});if(x&&x.uid===s.uid&&Array.isArray(x.items)){out[key]={schema:1,revision:Number(x.revision)||0,items:clone(x.items)};return;}}catch(_){}out[key]={schema:1,revision:0,items:[]};}));return out;}
 function applyBundle(b,s){ledger=clone(b.ledger);resources=clone(b.resources);revision=b.revision;generation=b.generation;applyData(ledger,resources,s);}
 function restaurarConta(s){if(!REAL||!s||!uidOk(s.uid))return false;user=s;const c=readCache(s.uid);if(!c){ledger=emptyLedger();resources=emptyResources();revision=0;generation=0;ready=false;applyData(ledger,resources,s);return false;}applyBundle({ledger:c.ledger,resources:c.resources,revision:c.revision,generation:c.generation},s);baseHash=c.baseHash||'';viewHash=c.viewHash||'';ready=true;return true;}
+function validarAntesDeEnviar(alvo){
+ if(window.MotorPrincipal&&typeof window.MotorPrincipal.validarLedgerOficial==='function')window.MotorPrincipal.validarLedgerOficial(alvo);
+ return true;
+}
+function mutarLedger(fn){
+ if(!REAL||!user||!ledger||typeof fn!=='function')return false;
+ const draft=clone(ledger);
+ fn(draft);
+ validarAntesDeEnviar(draft);
+ ledger=draft;
+ applyData(ledger,resources,user);
+ writeCache();
+ agendar();
+ return true;
+}
 async function saveCloud(){
- /* Proteção: anteve-novo opera em modo somente-leitura na nuvem oficial para nunca corromper o ledger do V2. */
- pending=false;error='';writeCache();notify('salvo');return true;
+ if(!REAL||!user||!ready||saving||conflict)return false;saving=true;
+ try{
+  const s=sessionOk(await api('session'));if(s.uid!==user.uid)throw Error('A conta mudou durante a sincronização.');
+  const current=view(),nextHash=await hash(current);
+  if(nextHash===viewHash){pending=false;error='';notify('salvo');return true;}
+  notify('salvando');
+  const currentLedgerHash=await hash(current.ledger);
+  if(currentLedgerHash!==baseLedgerHash){
+   validarAntesDeEnviar(current.ledger);
+   const r=await api('sync','PUT',{expectedRevision:revision,generation:generation,data:await makeBackup(current.ledger)});
+   if(Number(r.revision)!==revision+1||Number(r.generation)!==generation)throw Error('Confirmação inesperada do histórico financeiro.');
+   revision=Number(r.revision);ledger=clone(current.ledger);baseLedgerHash=await hash(ledger);
+  }
+  for(const key of RES){
+   const next=current.resources[key],prior=resources[key]||{revision:0,items:[]};
+   if(canonical(next.items)===canonical(prior.items))continue;
+   const r=await api('notes','PUT',{uid:user.uid,expectedRevision:prior.revision,items:next.items},{resource:key});
+   if(r.uid!==user.uid||Number(r.revision)!==prior.revision+1||!Array.isArray(r.items))throw Error('Confirmação inesperada do recurso '+key+'.');
+   resources[key]={schema:1,revision:Number(r.revision),items:clone(r.items)};
+  }
+  baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());pending=false;error='';conflict=null;writeCache();savedAt=new Date().toISOString();notify('salvo');return true;
+ }catch(e){
+  if(Number(e&&e.status)===409){
+   conflict={tipo:'divergencia',mensagem:'A base na nuvem mudou em outro aparelho. Escolha qual versão deseja manter.'};
+   error=conflict.mensagem;pending=true;notify('conflito');return false;
+  }
+  error=fail(e,'Não foi possível salvar. Seus dados locais foram preservados.');pending=true;notify('ocioso');return false;
+ }finally{saving=false;}
 }
 async function carregarDados(s){
  if(!REAL||!s||!uidOk(s.uid))return false;
- try{const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);if(!Number.isSafeInteger(rev)||rev<0||!Number.isSafeInteger(gen)||gen<0)throw Error('Revisão oficial inválida.');
-  const incoming=rev===0?emptyLedger():await parseBackup(typeof remote.data==='string'?remote.data:JSON.stringify(remote.data)),incomingResources=await getResources(s);if(user&&user.uid!==s.uid)throw Error('A conta mudou durante a sincronização.');
+ try{
+  const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);
+  if(!Number.isSafeInteger(rev)||rev<0||!Number.isSafeInteger(gen)||gen<0)throw Error('Revisão oficial inválida.');
+  const incoming=rev===0?emptyLedger():await parseBackup(typeof remote.data==='string'?remote.data:JSON.stringify(remote.data)),incomingResources=await getResources(s);
+  if(user&&user.uid!==s.uid)throw Error('A conta mudou durante a sincronização.');
   const remoteHash=await hash({ledger:incoming,resources:incomingResources});
-  applyBundle({ledger:incoming,resources:incomingResources,revision:rev,generation:gen},s);baseHash=remoteHash;viewHash=await hash(view());ready=true;pending=false;error='';writeCache();notify('salvo');return true;
+  const localDirty=ready&&pending&&baseHash&&(await hash(view())!==baseHash);
+  if(localDirty&&(rev!==revision||gen!==generation||remoteHash!==baseHash)){
+   conflict={tipo:'divergencia',mensagem:'Encontramos diferença entre os dados deste aparelho e a nuvem. Escolha qual versão manter.',remote:{ledger:incoming,resources:incomingResources,revision:rev,generation:gen,hash:remoteHash}};
+   error=conflict.mensagem;notify('conflito');return false;
+  }
+  applyBundle({ledger:incoming,resources:incomingResources,revision:rev,generation:gen},s);
+  baseHash=remoteHash;baseLedgerHash=await hash(ledger);viewHash=await hash(view());conflict=null;ready=true;pending=false;error='';writeCache();notify('salvo');return true;
  }catch(e){error=(e&&e.message)?e.message:'Não foi possível carregar a base oficial.';notify('ocioso');throw Error(error);}
+}
+async function atualizarAgora(){
+ if(!REAL||!user)return false;
+ return carregarDados(user);
+}
+async function resolverConflito(escolha){
+ if(!REAL||!user)return false;
+ if(escolha==='nuvem'){
+  conflict=null;pending=false;
+  return carregarDados(user);
+ }
+ if(escolha==='aparelho'){
+  const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);
+  revision=rev;generation=gen;baseLedgerHash='';viewHash='';conflict=null;pending=true;
+  return saveCloud();
+ }
+ return false;
+}
+function excluirDadosAparelho(){
+ clear();
+ if(REAL&&user){
+  ledger=emptyLedger();resources=emptyResources();revision=0;generation=0;ready=false;conflict=null;baseHash='';baseLedgerHash='';viewHash='';
+  applyData(ledger,resources,user);
+ }
+ return true;
+}
+async function apagarTodosDadosFinanceiros(){
+ if(!REAL||!user)return false;
+ const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);
+ const vazio=emptyLedger();
+ const r=await api('sync','PUT',{expectedRevision:rev,generation:gen,data:await makeBackup(vazio)});
+ revision=Number(r.revision);generation=Number(r.generation);ledger=clone(vazio);conflict=null;pending=false;error='';
+ applyData(ledger,resources,user);
+ baseLedgerHash=await hash(ledger);baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());
+ writeCache();notify('salvo');return true;
 }
 function saveDemo(){const d=appData();if(!d){pending=false;notify('ocioso');return false;}try{const p={v:1,data:clone(d),updatedAt:new Date().toISOString()};localStorage.setItem(DEMO,JSON.stringify(p));savedAt=p.updatedAt;pending=false;error='';notify('salvo');return true;}catch(_){error='Não foi possível salvar o cache demonstrativo.';pending=false;notify('ocioso');return false;}}
 async function salvarAgora(){if(timer!==null){clearTimeout(timer);timer=null;}pending=true;notify('salvando');return REAL?saveCloud():saveDemo();}
@@ -128,9 +213,9 @@ async function sessao(){if(!REAL)return null;const cb=await googleCallback();if(
 async function entrar(email,password){if(!REAL)return {authenticated:true,demo:true,uid:'demo',firstName:'Usuário',lastName:'Lab'};const r=await api('login','POST',{email:String(email||'').trim(),password:String(password||'')});if(!uidOk(r.uid))throw Error('Identidade da conta divergente.');const s=sessionOk(await api('session'));if(s.uid!==r.uid)throw Error('Identidade da conta divergente.');user=s;return s;}
 async function criarConta(nome,email,password){if(!REAL)return {authenticated:true,demo:true,uid:'demo',firstName:String(nome||'Usuário').trim().split(/\s+/)[0],lastName:'Lab'};const parts=String(nome||'').trim().split(/\s+/).filter(Boolean),r=await api('register','POST',{email:String(email||'').trim(),password:String(password||''),firstName:parts.shift()||'',lastName:parts.join(' ')});if(!uidOk(r.uid))throw Error('Identidade da conta divergente.');const s=sessionOk(await api('session'));if(s.uid!==r.uid)throw Error('Identidade da conta divergente.');user=s;return s;}
 async function esqueceuSenha(email){return REAL?api('reset-request','POST',{email:String(email||'').trim()}):{message:'A recuperação real está disponível no ambiente oficial. Nenhum e-mail foi enviado na demonstração.'};}
-async function sair(){if(timer!==null)clearTimeout(timer);timer=null;try{if(REAL&&user)await api('logout','POST',{});}finally{user=null;ledger=null;resources={};revision=0;generation=0;ready=false;saving=false;pending=false;viewHash='';baseHash='';window.MODO_DADOS_REAIS=false;window.DADOS_OFICIAIS=null;if(REAL){if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object')atualizarInPlace(window.DADOS_FICTICIOS,emptyRoot('Usuário'));else window.DADOS_FICTICIOS=emptyRoot('Usuário');}notify('ocioso');}return true;}
+async function sair(){if(timer!==null)clearTimeout(timer);timer=null;try{if(REAL&&user)await api('logout','POST',{});}finally{user=null;ledger=null;resources={};revision=0;generation=0;ready=false;saving=false;pending=false;conflict=null;viewHash='';baseHash='';baseLedgerHash='';window.MODO_DADOS_REAIS=false;window.DADOS_OFICIAIS=null;if(REAL){if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object')atualizarInPlace(window.DADOS_FICTICIOS,emptyRoot('Usuário'));else window.DADOS_FICTICIOS=emptyRoot('Usuário');}notify('ocioso');}return true;}
 function clear(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;try{localStorage.removeItem(REAL&&user?cacheKey(user.uid):DEMO);}catch(_){}notify('ocioso');return true;}
-function getState(){return Object.freeze({estado:state,pendente:pending,erro:error,ultimaGravacao:savedAt,endpoint:API,conectado:REAL&&!!user,ambiente:REAL?'workers.dev':'demonstracao',revisao:revision,geracao:generation,pronto:ready});}
-window.MotorSync=Object.freeze({agendar:agendar,salvarAgora:salvarAgora,restaurar:restaurar,restaurarConta:restaurarConta,carregarDados:carregarDados,sessao:sessao,entrar:entrar,criarConta:criarConta,esqueceuSenha:esqueceuSenha,entrarGoogle:entrarGoogle,sair:sair,cancelar:function(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;notify('ocioso');},limpar:clear,obterEstado:getState,obterSessao:()=>user,explicarErro:fail,ehAmbienteReal:()=>REAL,endpoint:API});
+function getState(){return Object.freeze({estado:state,pendente:pending,erro:error,conflito:conflict?clone(conflict):null,ultimaGravacao:savedAt,endpoint:API,conectado:REAL&&!!user,ambiente:REAL?'workers.dev':'demonstracao',revisao:revision,geracao:generation,pronto:ready});}
+window.MotorSync=Object.freeze({agendar:agendar,salvarAgora:salvarAgora,atualizarAgora:atualizarAgora,resolverConflito:resolverConflito,mutarLedger:mutarLedger,obterLedgerOficial:()=>ledger?clone(ledger):null,excluirDadosAparelho:excluirDadosAparelho,apagarTodosDadosFinanceiros:apagarTodosDadosFinanceiros,restaurar:restaurar,restaurarConta:restaurarConta,carregarDados:carregarDados,sessao:sessao,entrar:entrar,criarConta:criarConta,esqueceuSenha:esqueceuSenha,entrarGoogle:entrarGoogle,sair:sair,cancelar:function(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;notify('ocioso');},limpar:clear,obterEstado:getState,obterSessao:()=>user,explicarErro:fail,ehAmbienteReal:()=>REAL,endpoint:API});
 if(!REAL&&window.DADOS_FICTICIOS)restaurar();
 })();

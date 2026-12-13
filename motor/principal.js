@@ -65,8 +65,39 @@
     return mes && mes.resumo ? mes.resumo : { inicial: 0, saldo: 0, previsto: 0 };
   }
 
+  function resolverIdFonte(id) {
+    const s = String(id || '');
+    if (s.startsWith('["registro",')) {
+      try { const p = JSON.parse(s); if (Array.isArray(p) && typeof p[1] === 'string') return p[1]; } catch (_) {}
+    }
+    return s;
+  }
+
+  function tipoParaV2(item) {
+    if (item.tipoLancamento === 'diarios') return 'Diários';
+    if (item.tipoLancamento === 'economia') return 'Economias';
+    return (item.tipo === 'entrada' || Number(item.valor) > 0) ? 'Entrada' : 'Saída';
+  }
+
   function adicionarMovimentacao(item) {
     if (!item || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.data || ''))) return null;
+    if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
+      const id = String(item.id || ('mov-' + Date.now()));
+      const novo = {
+        id: id,
+        type: tipoParaV2(item),
+        description: String(item.nome || 'Lançamento').trim(),
+        date: String(item.data),
+        amountCents: Math.max(1, Math.round(Math.abs(Number(item.valor) || 0) * 100)),
+        frequency: item.frequencia || 'unico'
+      };
+      if (item.categoria && item.categoria !== 'Outros') novo.symbol = String(item.categoria);
+      window.MotorSync.mutarLedger(function (l) {
+        if (!Array.isArray(l.records)) l.records = [];
+        l.records.push(novo);
+      });
+      return Object.assign({ id: id }, item);
+    }
     const mes = obterMes(item.data, true);
     const registro = Object.assign({ id: 'mov-' + Date.now() }, item);
     mes.movimentacoes.push(registro);
@@ -75,6 +106,23 @@
   }
 
   function atualizarMovimentacao(id, alteracoes) {
+    if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
+      const alvoId = resolverIdFonte(id);
+      if (alvoId.startsWith('["fatura",')) return null;
+      let encontrado = null;
+      window.MotorSync.mutarLedger(function (l) {
+        const rec = (l.records || []).find(function (r) { return String(r.id) === alvoId; });
+        if (!rec) return;
+        const alt = alteracoes || {};
+        if (alt.nome !== undefined) rec.description = String(alt.nome).trim();
+        if (alt.data !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(alt.data))) rec.date = String(alt.data);
+        if (alt.valor !== undefined) rec.amountCents = Math.max(1, Math.round(Math.abs(Number(alt.valor) || 0) * 100));
+        if (alt.tipo !== undefined || alt.tipoLancamento !== undefined) rec.type = tipoParaV2(Object.assign({ valor: rec.amountCents / 100 }, alt));
+        if (alt.categoria !== undefined) rec.symbol = String(alt.categoria);
+        encontrado = rec;
+      });
+      return encontrado;
+    }
     const atual = localizarMovimentacao(id);
     if (!atual) return null;
     Object.assign(atual.item, alteracoes || {});
@@ -91,6 +139,18 @@
   }
 
   function excluirMovimentacao(id) {
+    if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
+      const alvoId = resolverIdFonte(id);
+      if (alvoId.startsWith('["fatura",')) return false;
+      let removido = false;
+      window.MotorSync.mutarLedger(function (l) {
+        const idx = (l.records || []).findIndex(function (r) { return String(r.id) === alvoId; });
+        if (idx < 0) return;
+        l.records.splice(idx, 1);
+        removido = true;
+      });
+      return removido;
+    }
     const atual = localizarMovimentacao(id);
     if (!atual) return false;
     atual.mes.movimentacoes.splice(atual.indice, 1);
@@ -1148,8 +1208,32 @@ function calcularDadosFinanceiros(source,reference){
  const dashboard={receitas:relatorioAtual.Entrada/100,despesas:(relatorioAtual['Saída']+relatorioAtual['Diários']+relatorioAtual.Cartão)/100,saldo:atual&&atual.resumo.saldo!==null?atual.resumo.saldo:0,economia:relatorioAtual.Economias/100,categorias:[]};
  return {meses:meses,previsoesMensais:previsoesMensais,dashboard:dashboard,projection:projection};
 }
-window.MotorFinanceiroV2=Object.freeze({projectLedger:projectLedger,invoiceSchedule:invoiceSchedule,occurrences:occurrences,days:days,addDays:addDays,MIN_DATE:MIN_DATE,calcularDadosFinanceiros:calcularDadosFinanceiros,monthlyFinancialReport:monthlyFinancialReport});
+function validarLedgerOficial(source){
+ if(!source||typeof source!=='object'||Array.isArray(source))throw Error('Base financeira oficial inválida.');
+ const records=Array.isArray(source.records)?source.records:null;
+ const cards=Array.isArray(source.cards)?source.cards:null;
+ const purchases=Array.isArray(source.purchases)?source.purchases:null;
+ if(!records||!cards||!purchases)throw Error('Estrutura oficial incompleta (records, cards ou purchases ausente).');
+ for(const r of records){
+  if(!r||typeof r!=='object')throw Error('Registro inválido no ledger.');
+  const id=String(r.id||''),desc=String(r.description||'');
+  if(r.type==='Cartão')throw Error('Cartão deve vir de compras; faturas manuais não são aceitas.');
+  if(id.startsWith('["fatura",')||id.startsWith('["registro",'))throw Error('Registro projetado não pode ser gravado na fonte: '+id);
+  if(r.type==='Saída'&&/^Fatura\s*[·•-]\s*/i.test(desc))throw Error('Fatura duplicada como Saída bloqueada antes do envio.');
+ }
+ validate(records);
+ validatePurchases(purchases,cards);
+ invoiceSchedule(cards,purchases);
+ if(source.cashback&&Array.isArray(source.cashback.conversions)){
+  const ids=new Set(records.map(r=>String(r.id)));
+  for(const conv of source.cashback.conversions){
+   if(conv&&conv.recordId&&!ids.has(String(conv.recordId)))throw Error('Conversão Cashback sem lançamento financeiro correspondente.');
+  }
+ }
+ return true;
+}
+window.MotorFinanceiroV2=Object.freeze({projectLedger:projectLedger,invoiceSchedule:invoiceSchedule,occurrences:occurrences,days:days,addDays:addDays,MIN_DATE:MIN_DATE,calcularDadosFinanceiros:calcularDadosFinanceiros,monthlyFinancialReport:monthlyFinancialReport,validarLedgerOficial:validarLedgerOficial});
 const api=window.MotorPrincipal||{};
-window.MotorPrincipal=Object.freeze(Object.assign({},api,{calcularDadosFinanceiros:calcularDadosFinanceiros}));
+window.MotorPrincipal=Object.freeze(Object.assign({},api,{calcularDadosFinanceiros:calcularDadosFinanceiros,validarLedgerOficial:validarLedgerOficial}));
 
 })();

@@ -202,10 +202,15 @@ section('Este aparelho',list.filter(d=>d.current).map(row).join('')||'<p class="
 section('Outros aparelhos',list.filter(d=>!d.current).map(row).join('')||'<p class="ml__help">Não há outros aparelhos conectados.</p>')+
 '<button type="button" class="ml__secondary" data-ml-action="devices-reset">Restaurar lista de aparelhos</button>'+note();
 }
-function backupPage(){return head('Cópias de segurança','Gere, compartilhe ou restaure um arquivo JSON com os dados atualmente carregados.')+
-section('Cópia de segurança completa','<div class="ml__actions"><button type="button" class="ml__primary" data-ml-action="backup-download">Baixar cópia JSON</button><button type="button" class="ml__secondary" data-ml-action="backup-share">Compartilhar cópia</button></div><p class="ml__help">Inclui os dados carregados em DADOS_FICTICIOS e preferências de aparência, notificações, privacidade e aparelhos. PINs e credenciais biométricas não são exportados.</p>')+
-section('Restaurar cópia','<button type="button" class="ml__secondary" data-ml-action="backup-import-open">Importar arquivo JSON</button><input type="file" accept=".json,application/json" data-ml-backup-file hidden><p class="ml__help">O arquivo é validado antes de substituir os dados. A restauração preserva a referência de DADOS_FICTICIOS.</p>')+
-section('Última operação','<p class="ml__backup-status" data-ml-backup-status>Nenhuma operação executada nesta sessão.</p>')+note();}
+function backupPage(){
+ const st=window.MotorSync&&typeof window.MotorSync.obterEstado==='function'?window.MotorSync.obterEstado():{};
+ const conflito=st.conflito?'<div class="ml__conflict"><p class="ml__demo-warning">'+esc(st.conflito.mensagem||'Divergência detectada entre este aparelho e a nuvem.')+'</p><div class="ml__actions"><button type="button" class="ml__primary" data-ml-action="sync-keep-local">Usar dados deste aparelho</button><button type="button" class="ml__secondary" data-ml-action="sync-keep-cloud">Usar dados da nuvem</button></div></div>':'';
+ return head('Cópias de segurança','Gere, compartilhe ou restaure um arquivo JSON e gerencie a sincronização com a nuvem.')+
+ section('Cópia de segurança completa','<div class="ml__actions"><button type="button" class="ml__primary" data-ml-action="backup-download">Baixar cópia JSON</button><button type="button" class="ml__secondary" data-ml-action="backup-share">Compartilhar cópia</button></div><p class="ml__help">Exporta os dados financeiros e preferências. PINs e credenciais biométricas não são exportados.</p>')+
+ section('Restaurar cópia','<button type="button" class="ml__secondary" data-ml-action="backup-import-open">Importar arquivo JSON</button><input type="file" accept=".json,application/json" data-ml-backup-file hidden><p class="ml__help">O arquivo é validado antes de substituir os dados.</p>')+
+ section('Atualização dos dados','<div class="ml__actions"><button type="button" class="ml__secondary" data-ml-action="sync-refresh">Atualizar dados</button></div>'+conflito+'<p class="ml__backup-status" data-ml-backup-status>'+(st.erro?esc(st.erro):st.estado==='salvo'?'Dados sincronizados.':'Pronto para sincronizar.')+'</p>')+
+ section('Exclusão de dados','<div class="ml__actions"><button type="button" class="ml__secondary" data-ml-action="sync-clear-local">Excluir dados deste aparelho</button><button type="button" class="ml__secondary" data-ml-action="sync-wipe-all">Apagar todos os dados financeiros</button></div><p class="ml__help">Excluir deste aparelho limpa apenas o cache local. Apagar todos os dados zera aparelho e nuvem (exige confirmação dupla).</p>')+note();
+}
 
 function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');}
 function faqResults(query){
@@ -265,6 +270,11 @@ else if(act==='devices-reset'){write(K.devices,D);setNotice('Lista de aparelhos 
 else if(act==='backup-download')downloadBackup(false);
 else if(act==='backup-share')downloadBackup(true);
 else if(act==='backup-import-open'){const f=view.corpo.querySelector('[data-ml-backup-file]');if(f)f.click();}
+else if(act==='sync-refresh'&&window.MotorSync){window.MotorSync.atualizarAgora().then(()=>render()).catch(e=>{const s=view.corpo.querySelector('[data-ml-backup-status]');if(s)s.textContent=e.message;});}
+else if(act==='sync-keep-local'&&window.MotorSync){window.MotorSync.resolverConflito('aparelho').then(()=>render()).catch(e=>{const s=view.corpo.querySelector('[data-ml-backup-status]');if(s)s.textContent=e.message;});}
+else if(act==='sync-keep-cloud'&&window.MotorSync){window.MotorSync.resolverConflito('nuvem').then(()=>render()).catch(e=>{const s=view.corpo.querySelector('[data-ml-backup-status]');if(s)s.textContent=e.message;});}
+else if(act==='sync-clear-local'&&window.MotorSync){if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Toque novamente para confirmar';return;}window.MotorSync.excluirDadosAparelho();render();}
+else if(act==='sync-wipe-all'&&window.MotorSync){if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar exclusão total (aparelho + nuvem)';return;}window.MotorSync.apagarTodosDadosFinanceiros().then(()=>render()).catch(e=>{const s=view.corpo.querySelector('[data-ml-backup-status]');if(s)s.textContent=e.message;});}
 else if(act==='help-clear'){const f=view.corpo.querySelector('[data-ml-help-search]');if(f)f.value='';const r=view.corpo.querySelector('[data-ml-help-results]');if(r)r.innerHTML=faqResults('');}
 }
 
