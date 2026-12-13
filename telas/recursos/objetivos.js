@@ -16,7 +16,7 @@
     });
     return r.recursos.objetivos;
   }
-  function salvarLista(lista){window.DADOS_FICTICIOS.recursos.objetivos=lista;}
+  function salvarLista(lista){window.DADOS_FICTICIOS.recursos.objetivos=lista;if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.salvarNota==='function')window.MotorSync.salvarNota('objectives-history-v1',lista);}
   function addStep(obj,step){obj.steps=obj.steps||[];obj.steps.push(step);}
   function renderFormulario(){
     const o=dados().find(function(x){return x.id===recordId;});

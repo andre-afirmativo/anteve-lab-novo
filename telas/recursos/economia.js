@@ -73,6 +73,17 @@
     if(!descricao||!Number.isFinite(valor)||valor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data))return;
     const d=dados(),c=centavos(valor);
     if(formulario==='retirada'&&c>centavos(d.totalGuardado))return;
+    if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+      window.MotorSync.mutarLedger(function(l){
+        if(!Array.isArray(l.records))l.records=[];
+        if(formulario==='retirada'){
+          l.records.push({id:'economias-resgate-'+Date.now(),type:'Entrada',description:'Retirada de Economias',date:data,amountCents:c,frequency:'unico'});
+        }else{
+          l.records.push({id:'economia-'+Date.now(),type:'Economias',description:descricao,date:data,amountCents:c,frequency:'unico'});
+        }
+      });
+      formulario='';render();return;
+    }
     if(formulario==='retirada'){d.totalGuardado=Math.max(0,d.totalGuardado-valor);d.registros.push({id:'economia-'+Date.now(),descricao:descricao,valorCents:c,data:data,tipo:'retirada'});}
     else{d.totalGuardado+=valor;d.registros.push({id:'economia-'+Date.now(),descricao:descricao,valorCents:c,data:data,tipo:'deposito'});}
     formulario='';render();

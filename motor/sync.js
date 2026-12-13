@@ -149,6 +149,14 @@ function mutarLedger(fn){
  agendar();
  return true;
 }
+function salvarNota(key,items){
+ if(!REAL||!user||!RES.includes(key)||!Array.isArray(items))return false;
+ const cur=resources[key]||{schema:1,revision:0,items:[]};
+ resources[key]={schema:cur.schema||1,revision:cur.revision||0,items:clone(items)};
+ writeCache();
+ agendar();
+ return true;
+}
 async function saveCloud(){
  if(!REAL||!user||!ready||saving||conflict)return false;saving=true;
  try{
@@ -246,6 +254,6 @@ async function esqueceuSenha(email){return REAL?api('reset-request','POST',{emai
 async function sair(){if(timer!==null)clearTimeout(timer);timer=null;try{if(REAL&&user)await api('logout','POST',{});}finally{user=null;ledger=null;resources={};revision=0;generation=0;ready=false;saving=false;pending=false;conflict=null;viewHash='';baseHash='';baseLedgerHash='';window.MODO_DADOS_REAIS=false;window.DADOS_OFICIAIS=null;if(REAL){if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object')atualizarInPlace(window.DADOS_FICTICIOS,emptyRoot('Usuário'));else window.DADOS_FICTICIOS=emptyRoot('Usuário');}notify('ocioso');}return true;}
 function clear(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;try{localStorage.removeItem(REAL&&user?cacheKey(user.uid):DEMO);}catch(_){}notify('ocioso');return true;}
 function getState(){return Object.freeze({estado:state,pendente:pending,erro:error,conflito:conflict?clone(conflict):null,ultimaGravacao:savedAt,endpoint:API,conectado:REAL&&!!user,ambiente:REAL?'workers.dev':'demonstracao',revisao:revision,geracao:generation,pronto:ready});}
-window.MotorSync=Object.freeze({agendar:agendar,salvarAgora:salvarAgora,atualizarAgora:atualizarAgora,resolverConflito:resolverConflito,mutarLedger:mutarLedger,obterLedgerOficial:()=>ledger?clone(ledger):null,excluirDadosAparelho:excluirDadosAparelho,apagarTodosDadosFinanceiros:apagarTodosDadosFinanceiros,restaurar:restaurar,restaurarConta:restaurarConta,carregarDados:carregarDados,sessao:sessao,entrar:entrar,criarConta:criarConta,esqueceuSenha:esqueceuSenha,entrarGoogle:entrarGoogle,sair:sair,cancelar:function(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;notify('ocioso');},limpar:clear,obterEstado:getState,obterSessao:()=>user,explicarErro:fail,ehAmbienteReal:()=>REAL,endpoint:API});
+window.MotorSync=Object.freeze({agendar:agendar,salvarAgora:salvarAgora,atualizarAgora:atualizarAgora,resolverConflito:resolverConflito,mutarLedger:mutarLedger,salvarNota:salvarNota,obterLedgerOficial:()=>ledger?clone(ledger):null,excluirDadosAparelho:excluirDadosAparelho,apagarTodosDadosFinanceiros:apagarTodosDadosFinanceiros,restaurar:restaurar,restaurarConta:restaurarConta,carregarDados:carregarDados,sessao:sessao,entrar:entrar,criarConta:criarConta,esqueceuSenha:esqueceuSenha,entrarGoogle:entrarGoogle,sair:sair,cancelar:function(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;notify('ocioso');},limpar:clear,obterEstado:getState,obterSessao:()=>user,explicarErro:fail,ehAmbienteReal:()=>REAL,endpoint:API});
 if(!REAL&&window.DADOS_FICTICIOS)restaurar();
 })();

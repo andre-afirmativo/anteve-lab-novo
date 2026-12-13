@@ -88,6 +88,15 @@
     const f=e.target.closest('[data-cashback-form]');if(f){
       e.preventDefault();const origin=f.elements.origin.value.trim(),date=f.elements.date.value,amount=cent(f.elements.amount.value);
       if(!origin||!date||amount<=0)return;
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          if(!Array.isArray(l.cashbackEntries))l.cashbackEntries=[];
+          const row=editingId?l.cashbackEntries.find(function(x){return x.id===editingId;}):null;
+          if(row){row.origin=origin;row.date=date;row.amountCents=amount;}
+          else l.cashbackEntries.push({id:'cash-'+Date.now(),origin:origin,date:date,amountCents:amount});
+        });
+        formMode='';editingId=null;render();return;
+      }
       const d=dados(),row=d.registros.find(function(x){return x.id===editingId;});
       if(row){row.origin=origin;row.date=date;row.amountCents=amount;}else d.registros.push({id:'cash-'+Date.now(),origin:origin,date:date,amountCents:amount});
       formMode='';editingId=null;render();return;
@@ -95,6 +104,16 @@
     const c=e.target.closest('[data-cashback-convert]');if(c){
       e.preventDefault();const origin=c.elements.origin.value,amount=cent(c.elements.amount.value),date=c.elements.date.value,available=disponivel(origin);
       if(amount<=0||amount>available||!date)return;
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          if(!Array.isArray(l.cashbackConversions))l.cashbackConversions=[];
+          if(!Array.isArray(l.records))l.records=[];
+          const convId='conversion-'+Date.now(),recId='cb-rec-'+Date.now(),orig=origin||'Todas as origens';
+          l.cashbackConversions.push({id:convId,origin:orig,date:date,amountCents:amount,recordId:recId,reversedAt:null});
+          l.records.push({id:recId,type:'Entrada',description:'Cashback · '+orig,date:date,amountCents:amount,frequency:'unico',cashbackConversionId:convId});
+        });
+        formMode='';render();return;
+      }
       const row={id:'conversion-'+Date.now(),origin:origin||'Todas as origens',date:date,amountCents:amount,reversedAt:null};
       dados().conversoes.push(row);addEntradaConversion(row);formMode='';render();
     }
