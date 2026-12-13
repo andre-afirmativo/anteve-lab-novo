@@ -1,6 +1,10 @@
-/* SUBTELA: CONTAS — identidade em faixa colorida, ações por ícone (Regra 5) e Acessar conta. */
+/* SUBTELA: CONTAS — faixa colorida, ações por ícone (Regra 5), rolagem (Regra 6),
+   proteção contra exclusão acidental (Regra 7) e Renda Fixa (sem Conta de origem). */
 (function () {
-  let tela = null, modo = '', contaId = null, rascunho = null, contaAbertaId = null, abaInvest = 'variavel';
+  let tela = null, modo = '', contaId = null, rascunho = null;
+  let contaAbertaId = null, abaInvest = 'variavel';
+  let rfModo = '', rfEditId = null;
+  let confirmarExcluir = null, confirmarTimer = null;
 
   const CORES = [
     { id: 'cinza', nome: 'Cinza', hex: '#858B94' }, { id: 'vermelho', nome: 'Vermelho', hex: '#D65B61' },
@@ -17,15 +21,19 @@
     { id: 'reserva', nome: 'Reserva', icone: 'bolsa' }
   ];
 
+  const MODALIDADES_RF = [
+    'Prefixado', 'Pós-fixado CDI', 'Tesouro Selic', 'Poupança', 'LCI / LCA', 'IPCA+'
+  ];
+
   const IC_ACAO = {
     editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
     arquivar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 002 2h10a2 2 0 002-2V8"/><path d="M10 12h4"/></svg>',
     reativar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
     excluir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/></svg>',
-    voltar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-    grafico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
-    historico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>'
+    carteira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>'
   };
+
+  const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -33,15 +41,32 @@
     });
   }
 
+  function parseValor(txt) {
+    const limpo = String(txt || '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+    const n = Number(limpo);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function hojeISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function dataBR(iso) {
+    if (!iso || iso.length < 10) return '';
+    return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+  }
+
   function dados() {
     const raiz = window.DADOS_FICTICIOS || (window.DADOS_FICTICIOS = {});
     raiz.recursos = raiz.recursos || {};
     if (!Array.isArray(raiz.recursos.contas)) {
       raiz.recursos.contas = [
-        { id: 'conta-demo-01', nome: 'Conta principal', tipo: 'banco', cor: 'verde', tonalidade: 45, arquivada: false },
-        { id: 'conta-demo-02', nome: 'Carteira do dia a dia', tipo: 'carteira', cor: 'azul', tonalidade: 50, arquivada: false }
+        { id: 'conta-demo-01', nome: 'Conta principal', tipo: 'banco', cor: 'verde', tonalidade: 45, arquivada: false, rendaFixa: [] },
+        { id: 'conta-demo-02', nome: 'Carteira do dia a dia', tipo: 'carteira', cor: 'azul', tonalidade: 50, arquivada: false, rendaFixa: [] }
       ];
     }
+    raiz.recursos.contas.forEach(function (c) { if (!Array.isArray(c.rendaFixa)) c.rendaFixa = []; });
     return raiz.recursos.contas;
   }
 
@@ -62,6 +87,30 @@
   function corAtual(item) { return tom(cor(item.cor).hex, Number(item.tonalidade == null ? 50 : item.tonalidade)); }
   function icone(tipo) { const t = TIPOS.find(function (x) { return x.id === tipo; }) || TIPOS[0]; return (window.ICONES && window.ICONES[t.icone]) || ''; }
 
+  function rolarParaFormulario() {
+    if (!tela) return;
+    setTimeout(function () {
+      const alvo = tela.corpo.querySelector('form input, form select');
+      if (alvo) {
+        alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (alvo.tagName === 'INPUT' && alvo.type === 'text') alvo.focus({ preventScroll: true });
+      }
+    }, 40);
+  }
+
+  function pedirConfirmacao(chave, aoConfirmar) {
+    if (confirmarExcluir === chave) {
+      clearTimeout(confirmarTimer);
+      confirmarExcluir = null;
+      aoConfirmar();
+      return;
+    }
+    confirmarExcluir = chave;
+    clearTimeout(confirmarTimer);
+    confirmarTimer = setTimeout(function () { confirmarExcluir = null; render(); }, 4000);
+    render();
+  }
+
   function faixaIdentidade(item, isPreview) {
     const bg = corAtual(item), fg = contraste(bg);
     const nome = item.nome && item.nome.trim() ? item.nome.trim() : 'Nome da conta';
@@ -71,7 +120,7 @@
       + '</div>';
   }
 
-  function formulario() {
+  function formularioConta() {
     const c = rascunho, selecionada = cor(c.cor), tons = Number(c.tonalidade == null ? 50 : c.tonalidade);
     const swatches = CORES.map(function (x) {
       return '<button type="button" class="ct__cor' + (x.id === c.cor ? ' ct__cor--ativa' : '') + '" data-conta-cor="' + x.id + '" aria-label="' + x.nome + '" aria-pressed="' + (x.id === c.cor) + '" title="' + x.nome + '" style="--ct-cor:' + tom(x.hex, 50) + '"></button>';
@@ -89,8 +138,8 @@
       + '</form>';
   }
 
-  function linha(c) {
-    const id = esc(c.id);
+  function linhaConta(c) {
+    const id = esc(c.id), chave = 'conta:' + c.id, conf = confirmarExcluir === chave;
     return '<article class="ct__item ct__item--coluna">'
       + '<div class="ct__item-topo">'
       + faixaIdentidade(c, false)
@@ -101,20 +150,73 @@
         ? '<button type="button" class="ct__btn-icone" data-conta-reativar="' + id + '" aria-label="Reativar conta" title="Reativar">' + IC_ACAO.reativar + '</button>'
         : '<button type="button" class="ct__btn-icone" data-conta-editar="' + id + '" aria-label="Editar conta" title="Editar">' + IC_ACAO.editar + '</button>'
           + '<button type="button" class="ct__btn-icone" data-conta-arquivar="' + id + '" aria-label="Arquivar conta" title="Arquivar">' + IC_ACAO.arquivar + '</button>')
-      + '<button type="button" class="ct__btn-icone" data-conta-excluir="' + id + '" aria-label="Excluir conta" title="Excluir">' + IC_ACAO.excluir + '</button>'
+      + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-conta-excluir="' + id + '" aria-label="' + (conf ? 'Toque novamente para confirmar exclusão' : 'Excluir conta') + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
       + '</div></article>';
+  }
+
+  function formularioRendaFixa(c) {
+    const edit = rfEditId ? c.rendaFixa.find(function (x) { return x.id === rfEditId; }) : null;
+    const mod = edit ? edit.modalidade : 'Pós-fixado CDI';
+    const opts = MODALIDADES_RF.map(function (m) {
+      return '<option value="' + esc(m) + '"' + (m === mod ? ' selected' : '') + '>' + esc(m) + '</option>';
+    }).join('');
+    const dataAp = edit ? edit.data : hojeISO();
+    const venc = edit && edit.vencimento ? edit.vencimento : '';
+    const campoData = window.CampoData && typeof window.CampoData.render === 'function';
+    return '<form class="ct__form ct-rf__form" data-rf-form>'
+      + '<label class="ct__campo">Nome da aplicação<input type="text" name="nome" required placeholder="Ex.: CDB liquidez diária" value="' + esc(edit ? edit.nome : '') + '"></label>'
+      + '<label class="ct__campo">Instituição / emissor<input type="text" name="emissor" placeholder="Ex.: Banco emissor" value="' + esc(edit ? edit.emissor : '') + '"></label>'
+      + '<label class="ct__campo">Modalidade<select name="modalidade">' + opts + '</select></label>'
+      + '<label class="ct__campo">Valor aplicado (R$)<input type="text" inputmode="decimal" name="valor" required placeholder="Ex.: 5.000,00" value="' + esc(edit ? String(edit.valor.toFixed(2)).replace('.', ',') : '') + '"></label>'
+      + '<div class="ct__campo"><span>Data da aplicação</span>' + (campoData ? window.CampoData.render({ nome: 'data', valor: dataAp, label: 'Data da aplicação' }) : '<input type="text" name="data" value="' + esc(dataAp) + '">') + '</div>'
+      + '<label class="ct__campo">Taxa contratada (% da referência ou ao ano)<input type="text" inputmode="decimal" name="taxa" value="' + esc(edit ? edit.taxa : '100') + '"></label>'
+      + '<div class="ct__campo"><span>Vencimento (opcional)</span>' + (campoData ? window.CampoData.render({ nome: 'vencimento', valor: venc, label: 'Vencimento', placeholder: 'Selecionar data' }) : '<input type="text" name="vencimento" placeholder="Selecionar data" value="' + esc(venc) + '">') + '</div>'
+      + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rf-cancelar>Cancelar</button><button type="submit" class="rf__botao">' + (edit ? 'Salvar alterações' : 'Salvar aplicação') + '</button></div>'
+      + '</form>';
+  }
+
+  function blocoRendaFixa(c) {
+    const lista = c.rendaFixa || [];
+    const totalAplicado = lista.reduce(function (s, x) { return s + (Number(x.valor) || 0); }, 0);
+    const rendimentoBruto = totalAplicado * 0.012; // estimativa fictícia
+    const saldoLiquido = totalAplicado + rendimentoBruto * 0.825;
+
+    const itensHtml = lista.map(function (ap) {
+      const id = esc(ap.id), chave = 'rf:' + ap.id, conf = confirmarExcluir === chave;
+      return '<article class="ct__item ct__item--coluna">'
+        + '<div class="ct__item-topo">'
+        + '<div><strong>' + esc(ap.nome) + '</strong><div class="ct-rf__meta">' + esc(ap.modalidade) + (ap.emissor ? ' · ' + esc(ap.emissor) : '') + ' · ' + esc(ap.taxa) + '%</div></div>'
+        + '<strong>' + MOEDA.format(ap.valor) + '</strong>'
+        + '</div>'
+        + '<div class="ct__barra-icones">'
+        + '<span class="ct-rf__data">' + dataBR(ap.data) + (ap.vencimento ? ' → ' + dataBR(ap.vencimento) : '') + '</span>'
+        + '<button type="button" class="ct__btn-icone" data-rf-editar="' + id + '" aria-label="Editar aplicação" title="Editar">' + IC_ACAO.editar + '</button>'
+        + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-rf-excluir="' + id + '" aria-label="' + (conf ? 'Confirmar exclusão' : 'Excluir aplicação') + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
+        + '</div></article>';
+    }).join('');
+
+    return '<div class="ct-det__metricas">'
+      + '<div class="ct-det__metrica"><span>Valor aplicado</span><strong>' + MOEDA.format(totalAplicado) + '</strong></div>'
+      + '<div class="ct-det__metrica"><span>Rendimento bruto</span><strong>' + MOEDA.format(rendimentoBruto) + '</strong></div>'
+      + '<div class="ct-det__metrica"><span>Saldo líquido estimado</span><strong>' + MOEDA.format(saldoLiquido) + '</strong></div>'
+      + '</div>'
+      + '<hr class="ct-det__divisoria" />'
+      + '<h3 class="ct-det__secao">Renda Fixa</h3>'
+      + '<button type="button" class="rf__botao ct-det__adicionar" data-rf-nova>+ Nova aplicação</button>'
+      + (rfModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rfEditId ? 'Editar aplicação' : 'Nova aplicação de renda fixa') + '</h3>' + formularioRendaFixa(c) + '</section>' : '')
+      + (lista.length
+        ? '<div class="ct__lista">' + itensHtml + '</div>'
+        : '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Nenhuma aplicação cadastrada</strong><p>Cadastre CDB, CDI, Tesouro Selic, poupança, LCI/LCA ou IPCA+ nesta conta.</p></div>');
   }
 
   function telaAcessoConta(c) {
     return '<section class="rf ct-det">'
-      + '<div class="ct-det__topo">'
-      + '<button type="button" class="ct__btn-icone" data-conta-voltar aria-label="Voltar para Contas" title="Voltar">' + IC_ACAO.voltar + '</button>'
-      + faixaIdentidade(c, false)
-      + '</div>'
+      + '<div class="ct-det__topo">' + faixaIdentidade(c, false) + '</div>'
       + '<div class="ct-det__abas" role="tablist">'
       + '<button type="button" class="ct-det__aba' + (abaInvest === 'variavel' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="variavel">Renda Variável</button>'
       + '<button type="button" class="ct-det__aba' + (abaInvest === 'fixa' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="fixa">Renda Fixa</button>'
       + '</div>'
+      + (abaInvest === 'fixa' ? blocoRendaFixa(c) : '')
       + '</section>';
   }
 
@@ -123,15 +225,19 @@
     const lista = dados();
     if (contaAbertaId) {
       const c = lista.find(function (x) { return x.id === contaAbertaId; });
-      if (c) { tela.corpo.innerHTML = telaAcessoConta(c); return; }
+      if (c) {
+        tela.corpo.innerHTML = telaAcessoConta(c);
+        if (window.CampoData && typeof window.CampoData.vincular === 'function') window.CampoData.vincular(tela.corpo);
+        return;
+      }
       contaAbertaId = null;
     }
     const ativas = lista.filter(function (c) { return !c.arquivada; });
     const arquivadas = lista.filter(function (c) { return c.arquivada; });
     tela.corpo.innerHTML = '<section class="rf ct"><button type="button" class="rf__botao" data-conta-nova>+ Nova conta</button>'
-      + '<h3 class="rf__titulo-secao">Contas ativas</h3><div class="ct__lista">' + (ativas.map(linha).join('') || '<p class="rf__vazio">Nenhuma conta ativa cadastrada.</p>') + '</div>'
-      + '<details class="ct__arquivadas"><summary>Contas arquivadas <span>' + arquivadas.length + '</span></summary><div class="ct__lista">' + (arquivadas.map(linha).join('') || '<p class="rf__vazio">Nenhuma conta arquivada.</p>') + '</div></details>'
-      + (modo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (modo === 'editar' ? 'Editar conta' : 'Nova conta') + '</h3>' + formulario() + '</section>' : '') + '</section>';
+      + '<h3 class="rf__titulo-secao">Contas ativas</h3><div class="ct__lista">' + (ativas.map(linhaConta).join('') || '<p class="rf__vazio">Nenhuma conta ativa cadastrada.</p>') + '</div>'
+      + '<details class="ct__arquivadas"><summary>Contas arquivadas <span>' + arquivadas.length + '</span></summary><div class="ct__lista">' + (arquivadas.map(linhaConta).join('') || '<p class="rf__vazio">Nenhuma conta arquivada.</p>') + '</div></details>'
+      + (modo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (modo === 'editar' ? 'Editar conta' : 'Nova conta') + '</h3>' + formularioConta() + '</section>' : '') + '</section>';
   }
 
   function atualizarPreview() {
@@ -152,19 +258,45 @@
       ? { nome: existente.nome, tipo: existente.tipo, cor: existente.cor, tonalidade: Number(existente.tonalidade == null ? 50 : existente.tonalidade) }
       : { nome: '', tipo: 'banco', cor: 'verde', tonalidade: 50 };
     render();
+    rolarParaFormulario();
   }
 
   function clicar(e) {
-    const acessar = e.target.closest('[data-conta-acessar]'); if (acessar) { contaAbertaId = acessar.dataset.contaAcessar; abaInvest = 'variavel'; render(); return; }
-    if (e.target.closest('[data-conta-voltar]')) { contaAbertaId = null; render(); return; }
-    const aba = e.target.closest('[data-inv-aba]'); if (aba) { abaInvest = aba.dataset.invAba; render(); return; }
-    const breve = e.target.closest('[data-inv-breve]'); if (breve) { alert(breve.dataset.invBreve + ' — em breve'); return; }
+    const acessar = e.target.closest('[data-conta-acessar]');
+    if (acessar) { contaAbertaId = acessar.dataset.contaAcessar; abaInvest = 'fixa'; rfModo = ''; rfEditId = null; render(); return; }
+
+    const aba = e.target.closest('[data-inv-aba]');
+    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; render(); return; }
+
+    if (e.target.closest('[data-rf-nova]')) { rfModo = 'novo'; rfEditId = null; render(); rolarParaFormulario(); return; }
+    const rfEdit = e.target.closest('[data-rf-editar]');
+    if (rfEdit) { rfModo = 'editar'; rfEditId = rfEdit.dataset.rfEditar; render(); rolarParaFormulario(); return; }
+    if (e.target.closest('[data-rf-cancelar]')) { rfModo = ''; rfEditId = null; render(); return; }
+    const rfExc = e.target.closest('[data-rf-excluir]');
+    if (rfExc) {
+      const id = rfExc.dataset.rfExcluir;
+      pedirConfirmacao('rf:' + id, function () {
+        const c = dados().find(function (x) { return x.id === contaAbertaId; });
+        if (c) c.rendaFixa = c.rendaFixa.filter(function (x) { return x.id !== id; });
+        render();
+      });
+      return;
+    }
 
     const novo = e.target.closest('[data-conta-nova]'); if (novo) { abrirFormulario('novo'); return; }
     const editar = e.target.closest('[data-conta-editar]'); if (editar) { abrirFormulario('editar', editar.dataset.contaEditar); return; }
     const arquivar = e.target.closest('[data-conta-arquivar]'); if (arquivar) { const c = dados().find(function (x) { return x.id === arquivar.dataset.contaArquivar; }); if (c) c.arquivada = true; render(); return; }
     const reativar = e.target.closest('[data-conta-reativar]'); if (reativar) { const c = dados().find(function (x) { return x.id === reativar.dataset.contaReativar; }); if (c) c.arquivada = false; render(); return; }
-    const excluir = e.target.closest('[data-conta-excluir]'); if (excluir) { const lista = dados(), idx = lista.findIndex(function (x) { return x.id === excluir.dataset.contaExcluir; }); if (idx >= 0) lista.splice(idx, 1); render(); return; }
+    const excluir = e.target.closest('[data-conta-excluir]');
+    if (excluir) {
+      const id = excluir.dataset.contaExcluir;
+      pedirConfirmacao('conta:' + id, function () {
+        const lista = dados(), idx = lista.findIndex(function (x) { return x.id === id; });
+        if (idx >= 0) lista.splice(idx, 1);
+        render();
+      });
+      return;
+    }
 
     const tipo = e.target.closest('[data-conta-tipo]'); if (tipo && rascunho) { rascunho.tipo = tipo.dataset.contaTipo; render(); return; }
     const corBotao = e.target.closest('[data-conta-cor]'); if (corBotao && rascunho) { rascunho.cor = corBotao.dataset.contaCor; render(); return; }
@@ -175,18 +307,42 @@
   function entrada(e) { if (e.target.closest('[data-conta-form]') && (e.target.name === 'nome' || e.target.name === 'tonalidade')) atualizarPreview(); }
 
   function submit(e) {
+    const fRf = e.target.closest('[data-rf-form]');
+    if (fRf) {
+      e.preventDefault();
+      const c = dados().find(function (x) { return x.id === contaAbertaId; });
+      if (!c) return;
+      const nome = fRf.elements.nome.value.trim();
+      const valor = parseValor(fRf.elements.valor.value);
+      if (!nome || !valor) return;
+      const item = {
+        nome: nome,
+        emissor: fRf.elements.emissor.value.trim(),
+        modalidade: fRf.elements.modalidade.value,
+        valor: valor,
+        data: (fRf.elements.data && fRf.elements.data.value) || hojeISO(),
+        taxa: fRf.elements.taxa.value.trim() || '100',
+        vencimento: (fRf.elements.vencimento && fRf.elements.vencimento.value) || ''
+      };
+      const atual = rfEditId ? c.rendaFixa.find(function (x) { return x.id === rfEditId; }) : null;
+      if (atual) Object.assign(atual, item);
+      else c.rendaFixa.push(Object.assign({ id: 'rf-' + Date.now() }, item));
+      rfModo = ''; rfEditId = null; render();
+      return;
+    }
+
     const f = e.target.closest('[data-conta-form]'); if (!f) return; e.preventDefault();
     const nome = f.elements.nome.value.trim(); if (!nome) return;
     const item = { nome: nome, tipo: rascunho.tipo, cor: rascunho.cor, tonalidade: Number(f.elements.tonalidade.value), arquivada: false };
     const lista = dados(), atual = lista.find(function (c) { return c.id === contaId; });
-    if (atual) Object.assign(atual, item); else lista.push(Object.assign({ id: 'conta-' + Date.now() }, item));
+    if (atual) Object.assign(atual, item); else lista.push(Object.assign({ id: 'conta-' + Date.now(), rendaFixa: [] }, item));
     modo = ''; contaId = null; rascunho = null; render();
   }
 
   function abrir() {
     tela = window.TelaInterna.abrir('Contas', 'contas'); if (!tela) return;
     tela.el.addEventListener('click', clicar); tela.el.addEventListener('input', entrada); tela.el.addEventListener('submit', submit);
-    modo = ''; contaId = null; rascunho = null; contaAbertaId = null; render();
+    modo = ''; contaId = null; rascunho = null; contaAbertaId = null; rfModo = ''; rfEditId = null; render();
   }
 
   window.SubtelaContas = { abrir: abrir };

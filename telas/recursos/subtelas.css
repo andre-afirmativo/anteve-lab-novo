@@ -353,3 +353,11 @@
 .ct-det__vazio{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 16px;color:var(--color-text-muted);text-align:center}
 .ct-det__vazio svg{width:28px;height:28px}
 .ct-det__vazio strong{color:var(--color-text);font-size:var(--font-size-base)}
+
+/* Contas v0.25: confirmação de exclusão (Regra 7) e Renda Fixa */
+.ct__btn-icone--confirmar{width:auto;padding:0 10px;gap:4px;background:var(--color-danger);color:#fff}
+.ct__btn-icone--confirmar:hover{background:var(--color-danger);color:#fff}
+.ct__confirmar-txt{font-size:var(--font-size-xs);font-weight:700}
+.ct-rf__meta{font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:2px}
+.ct-rf__data{margin-right:auto;font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.ct-det__vazio p{font-size:var(--font-size-sm);max-width:300px}

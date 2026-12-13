@@ -61,3 +61,5 @@ O Cabeçalho superior e o Menu inferior são peças permanentes da aplicação e
 As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o Menu lateral (drawer) e o Antevê Inteligente. Alertas financeiros não é uma exceção: deve permanecer abaixo do Cabeçalho e acima do Menu inferior. Enquanto Alertas estiver aberto, o botão de menu no extremo esquerdo do Cabeçalho deve ser substituído por `✕`, no mesmo lugar, para fechar Alertas.
 
 - **Regra 5 (Ações por ícone):** Todo **Editar**, **Excluir** e **Arquivar/Armazenar** no app deve ser representado com **ícone** (não texto), mantendo `aria-label` e `title`.
+- **Regra 6 (Rolagem automática em cadastros):** Ao abrir qualquer formulário de cadastro/edição, rolar suavemente a tela até o primeiro campo de preenchimento.
+- **Regra 7 (Proteção contra exclusão acidental):** Todo botão de excluir (lixeira) exige confirmação simples de toque único (1º toque muda para "Confirmar?" por ~4s; 2º toque confirma, sem `window.confirm()`).
