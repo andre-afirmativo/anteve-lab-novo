@@ -79,6 +79,11 @@
     return (item.tipo === 'entrada' || Number(item.valor) > 0) ? 'Entrada' : 'Saída';
   }
 
+  function simboloValido(v) {
+    const s = String(v || '').trim();
+    return !!s && s.length <= 8 && !/[A-Za-zÀ-ÿ0-9]/.test(s);
+  }
+
   function adicionarMovimentacao(item) {
     if (!item || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.data || ''))) return null;
     if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
@@ -91,9 +96,10 @@
         amountCents: Math.max(1, Math.round(Math.abs(Number(item.valor) || 0) * 100)),
         frequency: item.frequencia || 'unico'
       };
-      if (item.categoria && item.categoria !== 'Outros') novo.symbol = String(item.categoria);
+      if (simboloValido(item.icone || item.symbol || item.categoria)) novo.symbol = String(item.icone || item.symbol || item.categoria).trim();
       window.MotorSync.mutarLedger(function (l) {
         if (!Array.isArray(l.records)) l.records = [];
+        l.records.forEach(function (r) { if (r && r.symbol !== undefined && !simboloValido(r.symbol)) delete r.symbol; });
         l.records.push(novo);
       });
       return Object.assign({ id: id }, item);
@@ -111,6 +117,7 @@
       if (alvoId.startsWith('["fatura",')) return null;
       let encontrado = null;
       window.MotorSync.mutarLedger(function (l) {
+        (l.records || []).forEach(function (r) { if (r && r.symbol !== undefined && !simboloValido(r.symbol)) delete r.symbol; });
         const rec = (l.records || []).find(function (r) { return String(r.id) === alvoId; });
         if (!rec) return;
         const alt = alteracoes || {};
@@ -118,7 +125,10 @@
         if (alt.data !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(alt.data))) rec.date = String(alt.data);
         if (alt.valor !== undefined) rec.amountCents = Math.max(1, Math.round(Math.abs(Number(alt.valor) || 0) * 100));
         if (alt.tipo !== undefined || alt.tipoLancamento !== undefined) rec.type = tipoParaV2(Object.assign({ valor: rec.amountCents / 100 }, alt));
-        if (alt.categoria !== undefined) rec.symbol = String(alt.categoria);
+        if (alt.icone !== undefined || alt.symbol !== undefined) {
+          const sym = alt.icone !== undefined ? alt.icone : alt.symbol;
+          if (simboloValido(sym)) rec.symbol = String(sym).trim(); else delete rec.symbol;
+        }
         encontrado = rec;
       });
       return encontrado;
