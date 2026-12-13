@@ -60,7 +60,7 @@ function applyData(l,r,s){
  root.meses=Array.from(months.values()).sort((a,b)=>a.ano-b.ano||a.mes-b.mes);root.dashboard.saldo=root.dashboard.receitas-root.dashboard.despesas;
  root.recursos.cartoes=(l.cards||[]).map(c=>({id:c.id,name:c.name,closingDay:c.closingDay,dueDay:c.dueDay,limitCents:c.limitCents,color:c.color||'grafite',tone:0,history:c.history||[],purchases:(l.purchases||[]).filter(p=>p.cardId===c.id).map(p=>({id:p.id,description:p.description,date:p.date,amountCents:p.amountCents,installments:p.installments||1,installmentMode:p.amountMode==='parcela'?'per-installment':'total',_v2:clone(p)}))}));
  root.recursos.contas=mapResources(r);if(!root.recursos.contas.length&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],_ledger:clone(a)}));
- window.MODO_DADOS_REAIS=true;window.DADOS_OFICIAIS=clone(l);window.DADOS_FICTICIOS=root;
+ window.MODO_DADOS_REAIS=true;window.DADOS_OFICIAIS=clone(l);if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object'){Object.keys(window.DADOS_FICTICIOS).forEach(k=>delete window.DADOS_FICTICIOS[k]);Object.assign(window.DADOS_FICTICIOS,root);}else{window.DADOS_FICTICIOS=root;}
  document.dispatchEvent(new CustomEvent('motor-sync-dados-carregados',{detail:{uid:s.uid}}));document.dispatchEvent(new CustomEvent('motor-principal-atualizado'));document.dispatchEvent(new CustomEvent('motor-contas-atualizado'));
 }
 function collectResources(){
