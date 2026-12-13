@@ -10,7 +10,7 @@
 
 ## Estado atual confirmado
 
-- Último commit da `main`: `ab4805670639633fe2e2faebd4db4c418463413d` — atualização documental v1.4. Último commit funcional anterior: `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e` — proteção de exclusão de séries recorrentes.
+- Último commit da `main`: `69c91faf0b0ef2e37ae8b88c2d732df73e9b8664` — atualização documental v1.5. Commit documental anterior: `ab4805670639633fe2e2faebd4db4c418463413d`; último commit funcional: `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e`.
 - Versão do aplicativo: `v0.76`; versão anterior: `v0.75`.
 - Cache da aplicação: `?v=76`.
 - Ambiente real: [https://anteve-novo.appdoandre.workers.dev/](https://anteve-novo.appdoandre.workers.dev/).
@@ -81,14 +81,15 @@ O ciclo anterior v0.75 também alterou arquivos do motor de sincronização, mot
 7. Próximas tarefas deverão ser definidas pelo proprietário; não iniciar escopo novo por iniciativa própria.
 
 ## Ponto exato de retomada
-A versão publicada e aprovada é **v0.76**. Edição, exclusão/Lixeira e duplicação de lançamentos estão aprovadas pelo proprietário. A próxima conversa deverá partir do estado real da `main` após o commit `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e`, consultar `REGRAS_LAB.md` e aguardar a próxima missão, sem reabrir os fluxos já aprovados.
+A versão publicada e aprovada é **v0.76**. Edição, exclusão/Lixeira e duplicação de lançamentos estão aprovadas pelo proprietário. A próxima conversa deverá partir do estado real da `main` após esta atualização documental v1.5, consultar `REGRAS_LAB.md` e aguardar a próxima missão, sem reabrir os fluxos já aprovados.
 
 
 ## Revisão de continuidade — 13/12/2026
 
 ### Estado real do repositório
 - Repositório: `andre-afirmativo/anteve-lab-novo`; branch: `main`.
-- HEAD conferido: `ab4805670639633fe2e2faebd4db4c418463413d`, mensagem `docs: atualizar diretriz de continuidade v1.4`.
+- HEAD imediatamente antes desta atualização: `ab4805670639633fe2e2faebd4db4c418463413d`, mensagem `docs: atualizar diretriz de continuidade v1.4`.
+- Este documento foi atualizado e verificado no commit `69c91faf0b0ef2e37ae8b88c2d732df73e9b8664`.
 - O commit funcional imediatamente anterior é `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e`.
 - Não foram encontradas PRs abertas na consulta desta revisão.
 - Os commits funcionais próximos de 13/12/2026 alteraram arquivos distintos do fluxo de lançamentos; as mensagens repetidas não significam, por si só, duplicação de alterações. Não foi identificada evidência de repetição idêntica nos arquivos examinados.
