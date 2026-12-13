@@ -9,34 +9,15 @@
   }
 
   function abrirLancamentosDoMes(ano, mes) {
+    const dataMes = new Date(ano, mes - 1, 1);
     if (window.CabecalhoApp && typeof window.CabecalhoApp.definirPeriodo === 'function') {
-      window.CabecalhoApp.definirPeriodo(new Date(ano, mes - 1, 1), 'mes');
+      window.CabecalhoApp.definirPeriodo(dataMes, 'mes');
     }
     const tela = window.TelaInterna && window.TelaInterna.abrir(MESES[mes - 1] + ' ' + ano, 'perspectiva-mes');
     if (!tela) return;
-    const reg = (DADOS.meses || []).find(function (m) { return m.ano === ano && m.mes === mes; });
-    const movs = (reg && reg.movimentacoes ? reg.movimentacoes : []).slice().sort(function (a, b) {
-      return String(b.data || '').localeCompare(String(a.data || ''));
-    });
-    const prev = previsao(ano, mes);
-    const itens = movs.map(function (item) {
-      return '<li class="lm__item">' + (window.LinhaMovimentacao ? window.LinhaMovimentacao.render(item, { clicavel: true }) : item.nome) + '</li>';
-    }).join('');
-    tela.corpo.innerHTML = '<section class="rf">'
-      + '<div class="ct-det__metricas">'
-      + '<div class="ct-det__metrica"><span>Previsto</span><strong>' + (prev ? MOEDA.format(prev.previsto) : 'R$ 0,00') + '</strong></div>'
-      + '<div class="ct-det__metrica"><span>Lançamentos</span><strong>' + movs.length + '</strong></div>'
-      + '</div>'
-      + (movs.length ? '<ul class="lm__lista">' + itens + '</ul>' : '<p class="rf__vazio">Nenhum lançamento fictício cadastrado neste mês.</p>')
-      + '</section>';
-    tela.corpo.addEventListener('click', function (e) {
-      const btn = e.target.closest('[data-lm-id]');
-      if (!btn) return;
-      const mov = movs.find(function (x) { return x.id === btn.dataset.lmId; });
-      if (mov && window.DetalhesLancamento && typeof window.DetalhesLancamento.abrir === 'function') {
-        window.DetalhesLancamento.abrir(mov);
-      }
-    });
+    if (window.MeuMes && typeof window.MeuMes.render === 'function') {
+      window.MeuMes.render(tela.corpo, { simplificado: true, data: dataMes });
+    }
     window.scrollTo(0, 0);
   }
 
