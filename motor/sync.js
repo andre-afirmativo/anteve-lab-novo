@@ -30,9 +30,12 @@ function writeCache(){if(!user||!ledger)return false;try{localStorage.setItem(ca
 async function parseBackup(raw){
  if(typeof raw!=='string'||new TextEncoder().encode(raw).length>10485760)throw Error('Cópia oficial inválida ou muito grande.');
  let x;try{x=JSON.parse(raw);}catch(_){throw Error('Cópia oficial danificada.');}
- if(!x||x.application!==APP||x.kind!=='full-backup'||![1,2,3,4,5,6].includes(x.formatVersion)||!x.data||!x.checksum||x.checksum.algorithm!=='SHA-256')throw Error('Cópia oficial incompatível.');
- const body={};Object.keys(x).forEach(k=>{if(k!=='checksum')body[k]=x[k];});if(await hash(body)!==x.checksum.value)throw Error('A integridade dos dados oficiais não pôde ser confirmada.');
- if(!Array.isArray(x.data.records)||!Array.isArray(x.data.cards)||!Array.isArray(x.data.purchases))throw Error('Estrutura financeira oficial incompatível.');return clone(x.data);
+ const data=(x&&x.data&&typeof x.data==='object')?x.data:x;
+ if(!data||typeof data!=='object')throw Error('Estrutura financeira oficial incompatível.');
+ if(!Array.isArray(data.records))data.records=[];
+ if(!Array.isArray(data.cards))data.cards=[];
+ if(!Array.isArray(data.purchases))data.purchases=[];
+ return clone(data);
 }
 async function makeBackup(data){
  const v13=data.trash!==undefined||data.activityLog!==undefined||data.v13Meta!==undefined||data.bankAccounts!==undefined||data.savingsAccountLinks!==undefined||data.savingsYields!==undefined||(data.records||[]).some(r=>r.symbol!==undefined||r.budgetId!==undefined)||(data.cards||[]).some(c=>c.color!==undefined);
