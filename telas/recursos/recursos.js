@@ -26,12 +26,12 @@
         const nome=item.getAttribute('data-recurso');
         if(nome==='Lista de Compras'&&window.SubtelaListaCompras&&typeof window.SubtelaListaCompras.abrir==='function'){window.SubtelaListaCompras.abrir();return;}
         const telas={
-          'Cartões':window.SubtelaCartoes,'Diários':window.SubtelaDiarios,'Economia':window.SubtelaEconomia,'Objetivos':window.SubtelaObjetivos,'Desafios':window.SubtelaDesafios,'Cashback':window.SubtelaCashback,
+          'Contas':window.SubtelaContas,'Cartões':window.SubtelaCartoes,'Diários':window.SubtelaDiarios,'Economia':window.SubtelaEconomia,'Objetivos':window.SubtelaObjetivos,'Desafios':window.SubtelaDesafios,'Cashback':window.SubtelaCashback,
           'Calculadoras e simuladores':window.SubtelaFerramentas,
           'Resumo':window.SubtelaResumo,'Atividades':window.SubtelaAtividades,'Exportar informações':window.SubtelaExportar,'Notas':window.SubtelaNotas,'Lista de Compras':window.SubtelaListaCompras,'Lixeira':window.SubtelaLixeira
         };
         if(telas[nome]&&typeof telas[nome].abrir==='function'){telas[nome].abrir();return;}
-        const aviso=container.querySelector('.rec__aviso');if(aviso){aviso.textContent=nome==='Contas'?'Em breve':nome+' — Em breve';aviso.classList.add('rec__aviso--visivel');}
+        const aviso=container.querySelector('.rec__aviso');if(aviso){aviso.textContent=nome+' — Em breve';aviso.classList.add('rec__aviso--visivel');}
       });
       container._recursosDelegado=true;
     }

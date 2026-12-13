@@ -1,4 +1,4 @@
-window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.20',previousVersion:'v0.19',updatedAt:'12/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.23',previousVersion:'v0.22',updatedAt:'12/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 
 (function(){
   function dataISO(value){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -12,7 +12,7 @@ window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.20',previousVersion:'v0.19'
     const cfg=opcoes||{},textoVoltar=cfg.voltarTexto||'Recursos';
     const principal=document.getElementById('app-main');if(!principal)return null;encerrar();
     const chave=String(id||'tela').replace(/[^a-z0-9-]/gi,'-');
-    const idsRecursos=['cartoes','diarios','economia','cashback','ferramentas','resumo','atividades','exportar'];
+    const idsRecursos=['contas','cartoes','diarios','economia','cashback','ferramentas','resumo','atividades','exportar'];
     const recurso=idsRecursos.indexOf(String(id))>=0;
     const semTopo=cfg.semTopo===true||recurso;
     const topo=semTopo?'':'<div class="tela-interna__topo"><button type="button" class="tela-interna__voltar" data-tela-interna-voltar aria-label="Voltar para '+escapar(textoVoltar)+'"><span aria-hidden="true">‹</span> '+escapar(textoVoltar)+'</button><h1 class="tela-interna__titulo">'+escapar(titulo)+'</h1></div>';
