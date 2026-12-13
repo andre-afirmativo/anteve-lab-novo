@@ -95,7 +95,7 @@ body.tc-bloqueio { overflow: hidden; }
 .tc.tc--casca-excecao {
   inset: 0;
   height: 100dvh;
-  z-index: 55;
+  z-index: 95;
 }
 
 /* Subtelas de Recursos: retirar título da barra e introduções repetidas. */
