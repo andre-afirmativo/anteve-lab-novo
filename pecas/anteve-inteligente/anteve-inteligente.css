@@ -115,3 +115,48 @@
 .ia__campo-btn--enviar:hover { background: var(--color-text); opacity: 0.9; }
 .ia__campo-btn--ouvindo { background: var(--color-danger); color: #fff; animation: ia-pulso 1.2s ease-in-out infinite; }
 @keyframes ia-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* Chips de resposta rápida (padrão V2) */
+.ia__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ia__chip {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.ia__chip--primary {
+  background: var(--color-text);
+  color: var(--color-surface);
+  border-color: var(--color-text);
+}
+
+/* Ondas de voz em tempo real */
+.ia__ondas {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+}
+.ia__campo--ouvindo .ia__ondas { display: flex; }
+.ia__campo--ouvindo input { display: none; }
+.ia__onda {
+  width: 4px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  transition: height 60ms linear;
+}
