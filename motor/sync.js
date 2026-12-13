@@ -138,10 +138,83 @@ function validarAntesDeEnviar(alvo){
  if(window.MotorPrincipal&&typeof window.MotorPrincipal.validarLedgerOficial==='function')window.MotorPrincipal.validarLedgerOficial(alvo);
  return true;
 }
+
+let trashSequence=0;
+function idLixeira(kind,entityId,scope,slot){return 'trash-'+kind+'-'+String(Date.now())+'-'+String(++trashSequence);}
+function adicionarItemLixeira(draft,item){
+ if(!Array.isArray(draft.trash))draft.trash=[];
+ if(draft.trash.some(function(x){return x&&x.status==='trashed'&&x.kind===item.kind&&x.entityId===item.entityId&&x.scope===item.scope&&x.slot===item.slot;}))return;
+ item.id=idLixeira(item.kind,item.entityId,item.scope,item.slot);draft.trash.unshift(item);
+}
+function vistaOcorrencia(id,slot){
+ const root=appData();
+ for(const mes of (root&&root.meses)||[])for(const row of mes.movimentacoes||[])
+  if(String(row.serieId||'')===String(id)&&Number(row.ocorrencia)===slot)return row;
+ return null;
+}
+function criarItemLixeira(kind,source,extra,payload,view){
+ const now=new Date(),stamp=now.toISOString();
+ const financial=kind==='budget'?'Diários':kind==='card'||kind==='purchase'?'Cartão':source.type||'Saída';
+ const date=(view&&view.data)||source.date||(source.period?source.period+'-01':stamp.slice(0,10));
+ return Object.assign({id:'',kind:kind,entityId:source.id,scope:'all',slot:0,
+  financialType:financial,name:(view&&view.nome)||source.description||source.name||'Registro',
+  symbol:source.symbol||'',amountCents:(view&&Number.isFinite(Number(view.valor)))?Math.round(Math.abs(Number(view.valor))*100):(Number(source.amountCents)||0),
+  date:date,deletedAt:stamp,expiresAt:new Date(now.getTime()+30*86400000).toISOString(),status:'trashed',payload:payload
+ },extra||{});
+}
+function registrarExclusoes(before,draft){
+ if(!Array.isArray(draft.trash))draft.trash=[];
+ const afterCards=new Set((draft.cards||[]).map(x=>String(x.id))),cardsRemovidos=new Set();
+ for(const card of before.cards||[]){
+  if(afterCards.has(String(card.id)))continue;
+  cardsRemovidos.add(String(card.id));
+  const purchases=(before.purchases||[]).filter(p=>p&&p.cardId===card.id);
+  adicionarItemLixeira(draft,criarItemLixeira('card',card,{financialType:'Cartão',name:card.name,amountCents:0,date:new Date().toISOString().slice(0,10)},{card:clone(card),purchases:clone(purchases)},null));
+ }
+ const afterRecords=new Set((draft.records||[]).map(x=>String(x.id)));
+ for(const record of before.records||[]){
+  if(afterRecords.has(String(record.id)))continue;
+  adicionarItemLixeira(draft,criarItemLixeira('record',record,{scope:'all',slot:0},
+   {record:clone(record),hadSeries:Object.prototype.hasOwnProperty.call(record,'series'),prevSeries:record.series===undefined?null:clone(record.series)},null));
+ }
+ const currentRecords=new Map((draft.records||[]).map(x=>[String(x.id),x]));
+ for(const record of before.records||[]){
+  const current=currentRecords.get(String(record.id));if(!current)continue;
+  const oldSeries=record.series||{},newSeries=current.series||{};
+  const payload={record:clone(record),hadSeries:Object.prototype.hasOwnProperty.call(record,'series'),prevSeries:record.series===undefined?null:clone(record.series)};
+  if(!oldSeries.deleted&&newSeries.deleted){
+   adicionarItemLixeira(draft,criarItemLixeira('record',record,{scope:'all',slot:0},payload,null));continue;
+  }
+  const oldFrom=Number.isInteger(oldSeries.deletedFrom)?oldSeries.deletedFrom:Infinity;
+  const newFrom=Number.isInteger(newSeries.deletedFrom)?newSeries.deletedFrom:Infinity;
+  if(newFrom<oldFrom){
+   adicionarItemLixeira(draft,criarItemLixeira('record',record,{scope:'future',slot:newFrom},payload,vistaOcorrencia(record.id,newFrom)));
+  }
+  const oldExceptions=oldSeries.exceptions||{},newExceptions=newSeries.exceptions||{};
+  for(const key of Object.keys(newExceptions)){
+   const slot=Number(key),was=oldExceptions[key]&&oldExceptions[key].deleted;
+   if(newExceptions[key]&&newExceptions[key].deleted&&!was&&Number.isSafeInteger(slot)){
+    adicionarItemLixeira(draft,criarItemLixeira('record',record,{scope:'one',slot:slot},payload,vistaOcorrencia(record.id,slot)));
+   }
+  }
+ }
+ const afterPurchases=new Set((draft.purchases||[]).map(x=>String(x.id)));
+ for(const purchase of before.purchases||[]){
+  if(afterPurchases.has(String(purchase.id))||cardsRemovidos.has(String(purchase.cardId)))continue;
+  adicionarItemLixeira(draft,criarItemLixeira('purchase',purchase,{financialType:'Cartão',name:purchase.description,scope:'all',slot:0},{purchase:clone(purchase)},null));
+ }
+ const afterBudgets=new Set((draft.budgets||[]).map(x=>String(x.id)));
+ for(const budget of before.budgets||[]){
+  if(afterBudgets.has(String(budget.id)))continue;
+  adicionarItemLixeira(draft,criarItemLixeira('budget',budget,{financialType:'Diários',name:budget.description||budget.name,scope:'all',slot:0},{budget:clone(budget)},null));
+ }
+}
+
 function mutarLedger(fn){
  if(!REAL||!user||!ledger||typeof fn!=='function')return false;
  const draft=clone(ledger);
  fn(draft);
+ registrarExclusoes(ledger,draft);
  validarAntesDeEnviar(draft);
  ledger=draft;
  applyData(ledger,resources,user);
