@@ -480,3 +480,12 @@
 .mm__dia-numero{font-size:var(--font-size-sm)}
 
 .mm__cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+
+
+/* Perspectiva simplificada: semanas fechadas do mês, sem dias adjacentes nem navegação lateral. */
+.mm__semanas-mes{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.mm__semana-mes{min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--color-text-muted);font:inherit;cursor:pointer}
+.mm__semana-mes span{font-size:clamp(.62rem,2.7vw,.72rem);white-space:nowrap}
+.mm__semana-mes strong{font-size:clamp(.72rem,3vw,.86rem);font-weight:600;white-space:nowrap}
+.mm__semana-mes--ativa{border-color:var(--color-border);background:var(--color-surface-muted);color:var(--color-text)}
+.mm__semana-mes:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:2px}

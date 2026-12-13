@@ -128,7 +128,39 @@
     const notaFeriado = feriado ? '<p class="mm__feriado">' + String(feriado.dia).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + ' · ' + feriado.nome + '</p>' : '';
     return '<section class="mm__calendario" aria-label="Calendário mensal"><div class="mm__cal-grade">' + celulas.join('') + '</div>' + notaFeriado + '</section>';
   }
+  function dadosDasSemanasDoMes() {
+    const ano=estado.data.getFullYear(),mes=estado.data.getMonth(),total=new Date(ano,mes+1,0).getDate();
+    const quantidade=Math.ceil(total/7),selecionada=Math.min(Math.floor((estado.data.getDate()-1)/7),quantidade-1),itens=[];
+    for(let i=0;i<quantidade;i++){const inicio=i*7+1,fim=Math.min(inicio+6,total),dataFim=new Date(ano,mes,fim);itens.push({indice:i,inicio:inicio,fim:fim,data:dataISO(dataFim),saldo:saldoNoDia(dataFim),selecionada:i===selecionada});}
+    const valores=itens.map(function(p){return p.saldo;}),min=Math.min.apply(null,valores),max=Math.max.apply(null,valores),amplitude=max-min;
+    itens.forEach(function(p){p.y=amplitude?18+(max-p.saldo)/amplitude*54:45;});
+    return itens;
+  }
+  function desenharGraficoSemanasMes() {
+    const semanas=dadosDasSemanasDoMes();
+    const marcadores=semanas.map(function(p){const ativo=p.selecionada,faixa=String(p.inicio).padStart(2,'0')+'–'+String(p.fim).padStart(2,'0');return '<button type="button" class="mm__grafico-ponto'+(ativo?' mm__grafico-ponto--ativo':'')+'" data-mm-graf-semana="'+p.data+'" data-mm-graf-col="'+p.indice+'" data-mm-graf-y="'+p.y.toFixed(2)+'" aria-pressed="'+ativo+'" aria-label="Sem '+(p.indice+1)+' · '+faixa+' · Saldo '+MOEDA.format(p.saldo)+'" style="left:0;top:'+p.y+'%"></button>';}).join('');
+    return '<div class="mm__grafico" aria-label="Evolução do saldo por semana do mês"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Curva de saldo ao final de cada semana"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+'</div>';
+  }
+  function desenharFaixaSemanasMes() {
+    const semanas=dadosDasSemanasDoMes();
+    const botoes=semanas.map(function(p){const ativo=p.selecionada,faixa=String(p.inicio).padStart(2,'0')+'–'+String(p.fim).padStart(2,'0');return '<button type="button" class="mm__semana-mes'+(ativo?' mm__semana-mes--ativa':'')+'" data-mm-semana-mes="'+p.data+'" aria-pressed="'+ativo+'"><span>Sem '+(p.indice+1)+'</span><strong>'+faixa+'</strong></button>';}).join('');
+    return '<div class="mm__semanas-mes" style="grid-template-columns:repeat('+semanas.length+',minmax(0,1fr))">'+botoes+'</div>';
+  }
+  function alinharGraficoSemanasMes(wrapper,grafico) {
+    const faixa=wrapper&&wrapper.querySelector('.mm__semanas-mes'),pontos=grafico&&Array.from(grafico.querySelectorAll('[data-mm-graf-semana]')),semanas=faixa&&Array.from(faixa.querySelectorAll('[data-mm-semana-mes]'));
+    if(!wrapper||!grafico||!faixa||!pontos||!semanas||!pontos.length||pontos.length!==semanas.length)return;
+    const rw=wrapper.getBoundingClientRect(),rg=grafico.getBoundingClientRect();if(!rg.width||!faixa.getBoundingClientRect().width)return;
+    const xs=semanas.map(function(s){const r=s.getBoundingClientRect();return((r.left+r.width/2-rg.left)*100)/rg.width;}),ys=pontos.map(function(p){return Number(p.dataset.mmGrafY)||50;});
+    pontos.forEach(function(p,i){p.style.left=xs[i]+'%';p.style.top=ys[i]+'%';});
+    let comandos='';for(let i=1;i<xs.length;i++){const m=(xs[i]+xs[i-1])/2;comandos+=' C '+m+' '+ys[i-1]+', '+m+' '+ys[i]+', '+xs[i]+' '+ys[i];}
+    const linha='M '+xs[0]+' '+ys[0]+comandos,area='M '+xs[0]+' 100 L '+xs[0]+' '+ys[0]+comandos+' L '+xs[xs.length-1]+' 100 Z';
+    const preenchimento=grafico.querySelector('[data-mm-graf-area]'),stroke=grafico.querySelector('[data-mm-graf-linha]');
+    if(preenchimento)preenchimento.setAttribute('d',area);if(stroke)stroke.setAttribute('d',linha);
+    const indice=pontos.findIndex(function(p){return p.classList.contains('mm__grafico-ponto--ativo');}),conector=wrapper.querySelector('[data-mm-graf-conector]');
+    if(indice>=0&&conector){const rs=semanas[indice].getBoundingClientRect(),yi=rg.top-rw.top+ys[indice]/100*rg.height,yf=rs.top+rs.height/2-rw.top;conector.style.left=xs[indice]+'%';conector.style.top=yi+'px';conector.style.height=Math.max(0,yf-yi)+'px';}
+  }
   function alinharGrafico(container){
+    if(estado.simplificado){const w=container&&container.querySelector('.mm__grafico-semana'),g=w&&w.querySelector('.mm__grafico');alinharGraficoSemanasMes(w,g);return;}
     const wrapper=container&&container.querySelector('.mm__grafico-semana');
     const grafico=wrapper&&wrapper.querySelector('.mm__grafico');
     const dias=wrapper&&wrapper.querySelector('.mm__dias');
@@ -190,7 +222,7 @@
       + '<article class="mm__saldo"><span>Inicial</span><strong>' + MOEDA.format(resumo.inicial) + '</strong></article>'
       + '<article class="mm__saldo"><span>Saldo</span><strong>' + MOEDA.format(resumo.saldo) + '</strong></article>'
       + '<article class="mm__saldo"><span>Previsto</span><strong>' + MOEDA.format(resumo.previsto) + '</strong></article></div>'
-      + '<div class="mm__grafico-semana" aria-label="Gráfico e faixa semanal">' + desenharGrafico() + '<section class="mm__calendario" aria-label="Dias da semana">' + desenharSemana() + '</section><span class="mm__grafico-conector" data-mm-graf-conector aria-hidden="true"></span></div>'
+      + '<div class="mm__grafico-semana" aria-label="Gráfico e faixa semanal">' + (estado.simplificado?desenharGraficoSemanasMes():desenharGrafico()) + '<section class="mm__calendario" aria-label="' + (estado.simplificado?'Semanas do mês':'Dias da semana') + '">' + (estado.simplificado?desenharFaixaSemanasMes():desenharSemana()) + '</section><span class="mm__grafico-conector" data-mm-graf-conector aria-hidden="true"></span></div>'
       + (estado.simplificado ? '' : '<nav class="mm__visoes" aria-label="Visão das movimentações">'
       + '<button type="button" data-mm-visao="dia" class="' + (estado.visao === 'dia' ? 'mm__visao--ativa' : '') + '">Dia</button>'
       + '<button type="button" data-mm-visao="semana" class="' + (estado.visao === 'semana' ? 'mm__visao--ativa' : '') + '">Semana</button>'
@@ -217,11 +249,8 @@
     if (estado.container !== container) { estado.container = container; container.addEventListener('click', aoClicar); }
     container.innerHTML = desenhar();
     alinharGrafico(container);
-    const grafico=container.querySelector('.mm__grafico'),dias=container.querySelector('.mm__dias');
-    if(window.ResizeObserver&&grafico&&dias){
-      observadorGrafico=new ResizeObserver(function(){alinharGrafico(container);});
-      observadorGrafico.observe(grafico);observadorGrafico.observe(dias);
-    }
+    const grafico=container.querySelector('.mm__grafico'),faixa=container.querySelector(estado.simplificado?'.mm__semanas-mes':'.mm__dias');
+    if(window.ResizeObserver&&grafico&&faixa){observadorGrafico=new ResizeObserver(function(){alinharGrafico(container);});observadorGrafico.observe(grafico);observadorGrafico.observe(faixa);}
     return true;
   }
   function aoClicar(evento) {
@@ -250,6 +279,10 @@
       if(window.TelaDia&&typeof window.TelaDia.abrir==='function'){window.TelaDia.abrir(dataSelecionada);return;}
       renderizar(estado.container);return;
     }
+    const pontoSemanaMes=evento.target.closest('[data-mm-graf-semana]');
+    if(estado.simplificado&&pontoSemanaMes&&estado.container.contains(pontoSemanaMes)){estado.data=dataLocal(pontoSemanaMes.dataset.mmGrafSemana);estado.limiteMovimentacoes=10;renderizar(estado.container);return;}
+    const semanaMes=evento.target.closest('[data-mm-semana-mes]');
+    if(estado.simplificado&&semanaMes&&estado.container.contains(semanaMes)){estado.data=dataLocal(semanaMes.dataset.mmSemanaMes);estado.limiteMovimentacoes=10;renderizar(estado.container);return;}
     const pontoGrafico=evento.target.closest('[data-mm-graf-dia]');
     if(pontoGrafico&&estado.container.contains(pontoGrafico)){estado.data=dataLocal(pontoGrafico.dataset.mmGrafDia);estado.limiteMovimentacoes=10;renderizar(estado.container);return;}
     const botaoDia = evento.target.closest('[data-mm-dia]');
