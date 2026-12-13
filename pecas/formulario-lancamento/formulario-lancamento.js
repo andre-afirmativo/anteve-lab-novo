@@ -7,12 +7,11 @@
     cartao: { nome:'Cartão', titulo:'Novo Cartão', texto:'Compra à vista ou parcelada na fatura', tipo:'saida', categoria:'Cartão' },
     economia: { nome:'Economia', titulo:'Nova Economia', texto:'Reserva, poupança ou dinheiro guardado', tipo:'saida', categoria:'Economia' }
   };
-  let tela=null, tipoAtual='entrada', idEdicao=null, tipoAberto=false, simbolosAberto=false, simboloAtual='';
+  let tela=null, tipoAtual='entrada', idEdicao=null, tipoAberto=false, simboloAtual='';
   const FREQUENCIAS=[['unico','Único'],['diaria','Diário'],['semanal','Semanal'],['mensal','Mensal'],['parcelado','Parcelado']];
   const CARTOES=[['cartao-principal','Cartão principal'],['cartao-digital','Cartão digital']];
   const CONTAS_ECONOMIA=[['reserva-principal','Reserva principal'],['objetivo-viagem','Objetivo viagem']];
   const ORCAMENTOS=[['orcamento-diario','Orçamento diário'],['alimentacao','Alimentação']];
-  const SIMBOLOS=['💰','🛒','🏠','🍽️','🚗','💊','🎓','✈️','🎁','💻','📦','🔧'];
   function escapar(valor){return String(valor==null?'':valor).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function hojeISO(){const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
   function obterTela(){
@@ -82,9 +81,7 @@
       '<span class="flf__tipo-chevron" aria-hidden="true">⌄</span></button>'+
       '<div class="flf__tipo-opcoes" data-flf-tipo-opcoes '+(tipoAberto?'':'hidden')+' role="group" aria-label="Escolher tipo de lançamento">'+opcoes+'</div></div>'+
       '<label class="flf__campo"><span>Descrição</span><div class="flf__descricao-linha"><input name="descricao" type="text" maxlength="90" required value="'+escapar(atual.nome||'')+'" autocomplete="off">'+
-      '<button type="button" class="flf__simbolo-botao" data-flf-simbolo-toggle aria-expanded="'+simbolosAberto+'" aria-label="Escolher símbolo">'+(simboloAtual||'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M8.5 14.5a4 4 0 007 0"/></svg>')+'</button></div></label>'+
-      (simbolosAberto?'<div class="flf__simbolos" role="group" aria-label="Símbolo da movimentação">'+SIMBOLOS.map(function(simbolo){return '<button type="button" data-flf-simbolo="'+simbolo+'" aria-pressed="'+(simbolo===simboloAtual)+'">'+simbolo+'</button>';}).join('')+
-        (simboloAtual?'<button type="button" data-flf-simbolo-limpar>Remover</button>':'')+'</div>':'')+
+      '<button type="button" class="flf__simbolo-botao" data-flf-simbolo-toggle aria-expanded="false" aria-label="Escolher emoji" title="Escolher emoji">'+(simboloAtual||'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M8.5 14.5a4 4 0 007 0"/></svg>')+'</button></div></label>'+
       '<label class="flf__campo"><span>Valor (R$)</span><input name="valor" type="number" inputmode="decimal" min="0.01" step="0.01" required value="'+escapar(valor)+'" placeholder="0,00"></label>'+
       window.CampoData.html('data','Data',data)+
       '<label class="flf__campo"><span>Frequência</span>'+recorrencia+'</label>'+
@@ -93,15 +90,18 @@
       cartao+conta+orcamento+parcelas+
       '<p class="flf__erro" data-flf-erro role="alert"></p><button class="flf__salvar" type="submit">Salvar</button></form>';
     window.CampoData.iniciar(view.corpo);
+    if(window.CampoSelecao)window.CampoSelecao.vincular(view.corpo);
   }
   function clicarTipo(evento){
     const abrir=evento.target.closest('[data-flf-tipo-toggle]');
     if(abrir){evento.preventDefault();const atual=capturarFormulario(tela);tipoAberto=!tipoAberto;renderizar(tela,atual);return;}
     const simbolo=evento.target.closest('[data-flf-simbolo-toggle]');
-    if(simbolo){evento.preventDefault();const atual=capturarFormulario(tela);simbolosAberto=!simbolosAberto;renderizar(tela,atual);return;}
-    const escolherSimbolo=evento.target.closest('[data-flf-simbolo]');
-    if(escolherSimbolo){simboloAtual=escolherSimbolo.dataset.flfSimbolo;simbolosAberto=false;renderizar(tela,capturarFormulario(tela));return;}
-    if(evento.target.closest('[data-flf-simbolo-limpar]')){simboloAtual='';simbolosAberto=false;renderizar(tela,capturarFormulario(tela));return;}
+    if(simbolo){
+      evento.preventDefault();
+      const atual=capturarFormulario(tela);
+      if(window.SeletorEmoji)window.SeletorEmoji.abrir({valor:simboloAtual,onSelecionar:function(valor){simboloAtual=valor;renderizar(tela,atual);}});
+      return;
+    }
     const opcao=evento.target.closest('[data-flf-tipo-opcao]');if(!opcao)return;evento.preventDefault();
     const atual=capturarFormulario(tela),categoriaAnterior=TIPOS[tipoAtual].categoria,novoTipo=opcao.getAttribute('data-flf-tipo-opcao');
     if(!TIPOS[novoTipo])return;
@@ -116,7 +116,7 @@
   }
   function abrir(tipo,item){
     tipoAtual=TIPOS[tipo]?tipo:'saida';idEdicao=item&&item.id?item.id:null;
-    tipoAberto=false;simbolosAberto=false;simboloAtual=item&&item.simbolo?item.simbolo:'';
+    tipoAberto=false;simboloAtual=item&&item.simbolo?item.simbolo:'';
     const view=obterTela();renderizar(view,item||{});view.abrir();
   }
   function localizarMes(dados,iso,criar){

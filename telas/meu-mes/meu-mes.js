@@ -84,22 +84,31 @@
     const seguintes=meses.filter(function(m){return(m.ano*100+m.mes)>chaveNumero;});
     return seguintes.length?Number(seguintes[0].resumo&&seguintes[0].resumo.inicial)||0:0;
   }
+  function escalarPontosGrafico(itens) {
+    const resumo = resumoMensal();
+    const inicial = Number(resumo.inicial) || 0;
+    const previsto = Number(resumo.previsto) || 0;
+    const valores = [inicial, previsto].concat(itens.map(function (p) { return Number(p.saldo) || 0; }));
+    const minimo = Math.min.apply(null, valores), maximo = Math.max.apply(null, valores), amplitude = maximo - minimo || 1;
+    function y(valor) { return 18 + (maximo - valor) / amplitude * 54; }
+    itens.forEach(function (p) { p.y = y(Number(p.saldo) || 0); });
+    return { inicialY:y(inicial), previstoY:y(previsto) };
+  }
   function dadosDaSemana(){
     const inicio=inicioDaSemana(estado.data),itens=[];
     for(let i=0;i<7;i++){
       const data=new Date(inicio);data.setDate(inicio.getDate()+i);
       itens.push({data:dataISO(data),saldo:saldoNoDia(data)});
     }
-    const valores=itens.map(function(p){return p.saldo;}),min=Math.min.apply(null,valores),max=Math.max.apply(null,valores),amplitude=max-min||1;
-    itens.forEach(function(p){p.y=18+(max-p.saldo)/amplitude*54;});
-    return itens;
+    const escala=escalarPontosGrafico(itens);
+    return { pontos:itens, inicialY:escala.inicialY, previstoY:escala.previstoY };
   }
   function desenharGrafico(){
-    const pontos=dadosDaSemana();
+    const serie=dadosDaSemana(),pontos=serie.pontos;
     const marcadores=pontos.map(function(p,i){
       return '<button type="button" class="mm__grafico-ponto'+(p.data===dataISO(estado.data)?' mm__grafico-ponto--ativo':'')+'" data-mm-graf-dia="'+p.data+'" data-mm-graf-col="'+i+'" data-mm-graf-y="'+p.y.toFixed(2)+'" aria-pressed="'+(p.data===dataISO(estado.data))+'" aria-label="'+formatarData(dataLocal(p.data))+' · Saldo '+MOEDA.format(p.saldo)+'" style="left:'+((i+.5)/7*100)+'%;top:'+p.y+'%"></button>';
     }).join('');
-    return '<div class="mm__grafico" aria-label="Evolução semanal do saldo"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gráfico semanal com sete dias"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+'</div>';
+    return '<div class="mm__grafico" data-mm-graf-inicial-y="'+serie.inicialY.toFixed(2)+'" data-mm-graf-previsto-y="'+serie.previstoY.toFixed(2)+'" aria-label="Evolução semanal do saldo"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gráfico semanal com sete dias"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+'</div>';
   }
   function desenharSemana() {
     const inicio = inicioDaSemana(estado.data), dias = [];
@@ -132,14 +141,14 @@
     const ano=estado.data.getFullYear(),mes=estado.data.getMonth(),total=new Date(ano,mes+1,0).getDate();
     const quantidade=Math.ceil(total/7),selecionada=Math.min(Math.floor((estado.data.getDate()-1)/7),quantidade-1),itens=[];
     for(let i=0;i<quantidade;i++){const inicio=i*7+1,fim=Math.min(inicio+6,total),dataFim=new Date(ano,mes,fim);itens.push({indice:i,inicio:inicio,fim:fim,data:dataISO(dataFim),saldo:saldoNoDia(dataFim),selecionada:i===selecionada});}
-    const valores=itens.map(function(p){return p.saldo;}),min=Math.min.apply(null,valores),max=Math.max.apply(null,valores),amplitude=max-min;
-    itens.forEach(function(p){p.y=amplitude?18+(max-p.saldo)/amplitude*54:45;});
+    const escala=escalarPontosGrafico(itens);
+    itens.inicialY=escala.inicialY;itens.previstoY=escala.previstoY;
     return itens;
   }
   function desenharGraficoSemanasMes() {
     const semanas=dadosDasSemanasDoMes();
     const marcadores=semanas.map(function(p){const ativo=p.selecionada,faixa=String(p.inicio).padStart(2,'0')+'–'+String(p.fim).padStart(2,'0');return '<button type="button" class="mm__grafico-ponto'+(ativo?' mm__grafico-ponto--ativo':'')+'" data-mm-graf-semana="'+p.data+'" data-mm-graf-col="'+p.indice+'" data-mm-graf-y="'+p.y.toFixed(2)+'" aria-pressed="'+ativo+'" aria-label="Sem '+(p.indice+1)+' · '+faixa+' · Saldo '+MOEDA.format(p.saldo)+'" style="left:0;top:'+p.y+'%"></button>';}).join('');
-    return '<div class="mm__grafico" aria-label="Evolução do saldo por semana do mês"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Curva de saldo ao final de cada semana"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+'</div>';
+    return '<div class="mm__grafico" data-mm-graf-inicial-y="'+semanas.inicialY.toFixed(2)+'" data-mm-graf-previsto-y="'+semanas.previstoY.toFixed(2)+'" aria-label="Evolução do saldo por semana do mês"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Curva de saldo ao final de cada semana"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+'</div>';
   }
   function desenharFaixaSemanasMes() {
     const semanas=dadosDasSemanasDoMes();
@@ -152,8 +161,13 @@
     const rw=wrapper.getBoundingClientRect(),rg=grafico.getBoundingClientRect();if(!rg.width||!faixa.getBoundingClientRect().width)return;
     const xs=semanas.map(function(s){const r=s.getBoundingClientRect();return((r.left+r.width/2-rg.left)*100)/rg.width;}),ys=pontos.map(function(p){return Number(p.dataset.mmGrafY)||50;});
     pontos.forEach(function(p,i){p.style.left=xs[i]+'%';p.style.top=ys[i]+'%';});
-    let comandos='';for(let i=1;i<xs.length;i++){const m=(xs[i]+xs[i-1])/2;comandos+=' C '+m+' '+ys[i-1]+', '+m+' '+ys[i]+', '+xs[i]+' '+ys[i];}
-    const linha='M '+xs[0]+' '+ys[0]+comandos,area='M '+xs[0]+' 100 L '+xs[0]+' '+ys[0]+comandos+' L '+xs[xs.length-1]+' 100 Z';
+    const yInicial=Number(grafico.dataset.mmGrafInicialY),yPrevisto=Number(grafico.dataset.mmGrafPrevistoY);
+    const inicioY=Number.isFinite(yInicial)?yInicial:ys[0],fimY=Number.isFinite(yPrevisto)?yPrevisto:ys[ys.length-1];
+    const meioInicio=xs[0]/2,meioFim=(xs[xs.length-1]+100)/2;
+    let comandos=' C '+meioInicio+' '+inicioY+', '+meioInicio+' '+ys[0]+', '+xs[0]+' '+ys[0];
+    for(let i=1;i<xs.length;i++){const m=(xs[i]+xs[i-1])/2;comandos+=' C '+m+' '+ys[i-1]+', '+m+' '+ys[i]+', '+xs[i]+' '+ys[i];}
+    comandos+=' C '+meioFim+' '+ys[ys.length-1]+', '+meioFim+' '+fimY+', 100 '+fimY;
+    const linha='M 0 '+inicioY+comandos,area='M 0 100 L 0 '+inicioY+comandos+' L 100 100 Z';
     const preenchimento=grafico.querySelector('[data-mm-graf-area]'),stroke=grafico.querySelector('[data-mm-graf-linha]');
     if(preenchimento)preenchimento.setAttribute('d',area);if(stroke)stroke.setAttribute('d',linha);
     const indice=pontos.findIndex(function(p){return p.classList.contains('mm__grafico-ponto--ativo');}),conector=wrapper.querySelector('[data-mm-graf-conector]');
@@ -172,15 +186,18 @@
     const coluna=(retDias.width-gap*6)/7;
     const xs=pontos.map(function(_,i){return((retDias.left-retGrafico.left+coluna/2+i*(coluna+gap))*100)/retGrafico.width;});
     const ys=pontos.map(function(p){return Number(p.dataset.mmGrafY)||50;});
+    const yInicial=Number(grafico.dataset.mmGrafInicialY),yPrevisto=Number(grafico.dataset.mmGrafPrevistoY);
+    const inicioY=Number.isFinite(yInicial)?yInicial:ys[0],fimY=Number.isFinite(yPrevisto)?yPrevisto:ys[ys.length-1];
     pontos.forEach(function(p,i){p.style.left=xs[i]+'%';p.style.top=ys[i]+'%';});
-    let linha='M 0 '+ys[0]+' H '+xs[0];
+    const meioInicio=xs[0]/2,meioFim=(xs[6]+100)/2;
+    let linha='M 0 '+inicioY+' C '+meioInicio+' '+inicioY+', '+meioInicio+' '+ys[0]+', '+xs[0]+' '+ys[0];
     for(let i=1;i<7;i++){
       const meio=(xs[i]+xs[i-1])/2;
       linha+=' C '+meio+' '+ys[i-1]+', '+meio+' '+ys[i]+', '+xs[i]+' '+ys[i];
     }
-    linha+=' H 100';
+    linha+=' C '+meioFim+' '+ys[6]+', '+meioFim+' '+fimY+', 100 '+fimY;
     const area=grafico.querySelector('[data-mm-graf-area]'),stroke=grafico.querySelector('[data-mm-graf-linha]');
-    if(area)area.setAttribute('d',linha+' V 100 H 0 Z');
+    if(area)area.setAttribute('d','M 0 100 L 0 '+inicioY+linha.slice(('M 0 '+inicioY).length)+' L 100 100 Z');
     if(stroke)stroke.setAttribute('d',linha);
     const selecionado=pontos.find(function(p){return p.dataset.mmGrafDia===dataISO(estado.data);});
     const diaSelecionado=wrapper.querySelector('[data-mm-dia="'+dataISO(estado.data)+'"]');

@@ -33,9 +33,6 @@
 .flf__termino-check input{width:18px;height:18px;accent-color:var(--color-text)}
 .flf__descricao-linha{display:flex;align-items:center;gap:8px}
 .flf__descricao-linha input{flex:1;min-width:0}
-.flf__simbolo-botao{width:48px;height:48px;flex:0 0 48px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font-size:1.2rem}
-.flf__simbolos{display:flex;flex-wrap:wrap;gap:7px}
-.flf__simbolos[hidden]{display:none}
-.flf__simbolos button{min-width:40px;min-height:40px;padding:5px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);font-size:1.1rem}
-.flf__simbolos button[aria-pressed=true]{border-color:var(--color-text);background:var(--color-surface-muted)}
+.flf__simbolo-botao{width:48px;height:48px;flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font-size:1.2rem;cursor:pointer}
+.flf__simbolo-botao svg{display:block;width:20px;height:20px}
 @media(max-width:380px){.flf__campos-duplos{gap:8px}.flf__tipo-opcao{gap:8px;padding-inline:5px}}

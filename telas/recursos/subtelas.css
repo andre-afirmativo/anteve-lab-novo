@@ -386,3 +386,7 @@
 .lc__acoes{display:flex;align-items:center;gap:2px}
 .lc__cats{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--color-surface-muted);border-radius:var(--radius-md)}
 .lc__cat-form{display:flex;gap:8px}
+
+/* Lista de Compras — acionador do seletor único de emojis. */
+.lc__emoji-botao{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:7px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:1.3rem;cursor:pointer}
+.lc__emoji-botao svg{display:block;width:21px;height:21px}

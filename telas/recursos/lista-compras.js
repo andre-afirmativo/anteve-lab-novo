@@ -1,14 +1,14 @@
 /* SUBTELA: LISTA DE COMPRAS — fiel ao V2 (Shopping.jsx), Regras 3, 5 e 7, em memória. */
 (function () {
-  let tela = null, busca = '', mostrarMais = false, editando = null, gerenciar = false;
+  let tela = null, busca = '', mostrarMais = false, editando = null, gerenciar = false, iconeSelecionado = '';
   let confirmarExcluir = null, confirmarTimer = null;
 
   const UNIDADES = ['un.', 'kg', 'g', 'L', 'ml', 'pacote', 'caixa', 'dúzia'];
-  const SIMBOLOS = ['🛒', '🍎', '🥦', '🍞', '🥛', '🥩', '🧼', '☕', '🍚', '🧴'];
 
   const IC = {
     editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
-    excluir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/></svg>'
+    excluir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/></svg>',
+    carinha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4 4 0 007 0"/></svg>'
   };
 
   function esc(v) {
@@ -75,10 +75,7 @@
       const sel = editItem && editItem.unit === u ? ' selected' : '';
       return '<option value="' + esc(u) + '"' + sel + '>' + esc(u) + '</option>';
     }).join('');
-    const simOpts = '<option value="">Símbolo</option>' + SIMBOLOS.map(function (s) {
-      const sel = editItem && editItem.icon === s ? ' selected' : '';
-      return '<option value="' + s + '"' + sel + '>' + s + '</option>';
-    }).join('');
+    const emojiBotao = iconeSelecionado || IC.carinha;
 
     // Agrupar por categoria
     const grupos = {};
@@ -121,7 +118,7 @@
         ? '<div class="lc__extras"><input type="text" inputmode="decimal" name="quantidade" placeholder="Qtd" value="' + esc(editItem && editItem.quantity != null ? editItem.quantity : '') + '">'
           + '<select name="unidade">' + unOpts + '</select>'
           + '<select name="categoria">' + catOpts + '</select>'
-          + '<select name="icone">' + simOpts + '</select></div>'
+          + '<button type="button" class="lc__emoji-botao" data-shop-emoji aria-label="Escolher emoji" title="Escolher emoji">' + emojiBotao + '</button></div>'
         : '')
       + '</form>'
       + '<input type="text" class="lc__busca" data-shop-busca placeholder="Buscar na lista..." value="' + esc(busca) + '">'
@@ -133,6 +130,7 @@
       + gerenciarHtml
       + (gruposHtml || '<p class="rf__vazio">Nenhum item na lista de compras.</p>')
       + '</section>';
+    if (window.CampoSelecao) window.CampoSelecao.vincular(tela.corpo);
   }
 
   function submit(e) {
@@ -154,7 +152,7 @@
     const qtd = f.elements.quantidade && f.elements.quantidade.value ? Number(String(f.elements.quantidade.value).replace(',', '.')) : null;
     const unit = f.elements.unidade ? f.elements.unidade.value || null : null;
     const catId = f.elements.categoria ? f.elements.categoria.value || null : null;
-    const icon = f.elements.icone ? f.elements.icone.value || '' : '';
+    const icon = iconeSelecionado;
     const atual = editando ? list.entries.find(function (x) { return x.id === editando; }) : null;
     if (atual) {
       atual.name = nome; atual.quantity = qtd; atual.unit = unit; atual.categoryId = catId; atual.icon = icon;
@@ -162,12 +160,13 @@
     } else {
       list.entries.unshift({ id: 'shop-' + Date.now(), name: nome, icon: icon, quantity: qtd, unit: unit, categoryId: catId, checked: false });
     }
+    iconeSelecionado = '';
     render();
   }
 
   function clicar(e) {
     if (e.target.closest('[data-shop-mais]')) { mostrarMais = !mostrarMais; render(); return; }
-    if (e.target.closest('[data-shop-cancelar]')) { editando = null; render(); return; }
+    if (e.target.closest('[data-shop-cancelar]')) { editando = null; iconeSelecionado = ''; render(); return; }
     if (e.target.closest('[data-shop-cats]')) { gerenciar = !gerenciar; render(); return; }
     if (e.target.closest('[data-shop-limpar]')) {
       const list = dados();
@@ -183,8 +182,18 @@
       alert('Lista copiada!\n\n' + (texto || 'Lista vazia.'));
       return;
     }
+    const emoji = e.target.closest('[data-shop-emoji]');
+    if (emoji) {
+      if (window.SeletorEmoji) window.SeletorEmoji.abrir({ valor:iconeSelecionado, onSelecionar:function(valor){iconeSelecionado=valor;render();} });
+      return;
+    }
     const ed = e.target.closest('[data-shop-editar]');
-    if (ed) { editando = ed.dataset.shopEditar; mostrarMais = true; render(); return; }
+    if (ed) {
+      editando = ed.dataset.shopEditar;
+      const item = dados().entries.find(function (x) { return x.id === editando; });
+      iconeSelecionado = item && item.icon || '';
+      mostrarMais = true; render(); return;
+    }
     const ex = e.target.closest('[data-shop-excluir]');
     if (ex) {
       const id = ex.dataset.shopExcluir;
@@ -232,7 +241,7 @@
     tela.corpo.addEventListener('click', clicar);
     tela.corpo.addEventListener('change', alterar);
     tela.corpo.addEventListener('input', alterar);
-    busca = ''; mostrarMais = false; editando = null; gerenciar = false;
+    busca = ''; mostrarMais = false; editando = null; gerenciar = false; iconeSelecionado = '';
     render();
   }
 
