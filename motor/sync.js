@@ -1,7 +1,7 @@
 /* MOTOR DE CONTA E SINCRONIZAÇÃO — /api/v49/ */
 (function(){
 'use strict';
-const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v1:',GOOGLE='anteve-lab-google-attempt-v1';
+const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v2:',GOOGLE='anteve-lab-google-attempt-v1';
 const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1'];
 let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='';
 const clone=v=>JSON.parse(JSON.stringify(v));
@@ -85,11 +85,13 @@ function collectResources(){
  return {[RES[0]]:{schema:1,revision:a.revision||0,items:accountItems},[RES[1]]:{schema:1,revision:f.revision||0,items:fixed},[RES[2]]:{schema:1,revision:v.revision||0,items:variable}};
 }
 function collectLedger(){
- const out=clone(ledger||emptyLedger()),root=appData()||{},old=new Map((out.records||[]).map(x=>[String(x.id),x])),moves=[];(root.meses||[]).forEach(m=>(m.movimentacoes||[]).forEach(x=>moves.push(x)));const ids=new Set();
- out.records=moves.filter(x=>x&&x.id&&x.data&&x.nome&&!ids.has(String(x.id))&&ids.add(String(x.id))).map(x=>{const prior=old.get(String(x.id))||{},inc=x.tipo==='entrada'||Number(x.valor)>0,type=x.tipoLancamento==='diarios'?'Diários':x.tipoLancamento==='economia'?'Economias':inc?'Entrada':'Saída',row=Object.assign({},prior,{id:String(x.id),description:String(x.nome).trim(),type:type,date:String(x.data),amountCents:Math.round(Math.abs(Number(x.valor)||0)*100)});if(!prior.frequency)row.frequency='unico';return row;});
- const cards=root.recursos&&Array.isArray(root.recursos.cartoes)?root.recursos.cartoes:[],oldCards=new Map((out.cards||[]).map(x=>[String(x.id),x])),purchases=[];
- out.cards=cards.map(c=>{const prior=oldCards.get(String(c.id))||{};(c.purchases||[]).forEach(p=>{const op=(out.purchases||[]).find(x=>x.id===p.id)||p._v2||{};purchases.push(Object.assign({},op,{id:String(p.id),cardId:String(c.id),description:String(p.description||'Compra'),date:String(p.date),amountCents:Math.max(0,Math.round(Number(p.amountCents)||0)),installments:Math.max(1,Number(p.installments)||1),amountMode:p.installmentMode==='per-installment'?'parcela':'total'}));});const row=Object.assign({},prior,{id:String(c.id),name:String(c.name||c.nome||'Cartão'),closingDay:Math.min(31,Math.max(1,Number(c.closingDay)||20)),dueDay:Math.min(31,Math.max(1,Number(c.dueDay)||5))});if(Number.isSafeInteger(c.limitCents))row.limitCents=c.limitCents;else delete row.limitCents;if(c.color)row.color=c.color;return row;});
- out.purchases=purchases;if(!Array.isArray(out.budgets))out.budgets=[];if(!Array.isArray(out.trash))out.trash=[];return out;
+ const out=clone(ledger||emptyLedger());
+ if(!Array.isArray(out.records))out.records=[];
+ if(!Array.isArray(out.cards))out.cards=[];
+ if(!Array.isArray(out.purchases))out.purchases=[];
+ if(!Array.isArray(out.budgets))out.budgets=[];
+ if(!Array.isArray(out.trash))out.trash=[];
+ return out;
 }
 function view(){return {ledger:collectLedger(),resources:collectResources()};}
 async function getResources(s){const out={};await Promise.all(RES.map(async key=>{try{const x=await api('notes','GET',undefined,{resource:key});if(x&&x.uid===s.uid&&Array.isArray(x.items)){out[key]={schema:1,revision:Number(x.revision)||0,items:clone(x.items)};return;}}catch(_){}out[key]={schema:1,revision:0,items:[]};}));return out;}
@@ -105,12 +107,10 @@ async function saveCloud(){
  }catch(e){error=fail(e,'Não foi possível salvar. Seus dados locais foram preservados.');pending=true;notify('ocioso');return false;}finally{saving=false;}
 }
 async function carregarDados(s){
- if(!REAL||!s||!uidOk(s.uid))return false;const cached=readCache(s.uid),cachedView=cached&&cached.viewHash;
+ if(!REAL||!s||!uidOk(s.uid))return false;
  try{const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);if(!Number.isSafeInteger(rev)||rev<0||!Number.isSafeInteger(gen)||gen<0)throw Error('Revisão oficial inválida.');
   const incoming=rev===0?emptyLedger():await parseBackup(typeof remote.data==='string'?remote.data:JSON.stringify(remote.data)),incomingResources=await getResources(s);if(user&&user.uid!==s.uid)throw Error('A conta mudou durante a sincronização.');
-  const remoteHash=await hash({ledger:incoming,resources:incomingResources}),remoteChanged=!!cached&&(rev!==cached.revision||gen!==cached.generation||remoteHash!==cached.baseHash),localChanged=!!cached&&ready&&(await hash(view())!==cachedView);
-  if(localChanged&&remoteChanged)throw Error('A base oficial mudou enquanto você estava usando o aplicativo. Seus dados locais foram preservados.');
-  if(localChanged){ledger=clone(incoming);resources=clone(incomingResources);revision=rev;generation=gen;baseHash=remoteHash;await saveCloud();return true;}
+  const remoteHash=await hash({ledger:incoming,resources:incomingResources});
   applyBundle({ledger:incoming,resources:incomingResources,revision:rev,generation:gen},s);baseHash=remoteHash;viewHash=await hash(view());ready=true;pending=false;error='';writeCache();notify('salvo');return true;
  }catch(e){error=(e&&e.message)?e.message:'Não foi possível carregar a base oficial.';notify('ocioso');throw Error(error);}
 }

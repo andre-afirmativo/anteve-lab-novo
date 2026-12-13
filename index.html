@@ -14,80 +14,80 @@
   <script>(function(){var r=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem('anteve-lab-demo-appearance-v1')||'{}')||{}}catch(_){}var t=p.theme==='sistema'?'sistema':p.theme==='escuro'||p.theme==='dark'?'escuro':p.theme==='claro'||p.theme==='light'?'claro':'original';r.setAttribute('data-tema',t);if(['blue','green','purple'].indexOf(p.accent)>=0)r.setAttribute('data-destaque',p.accent);r.setAttribute('data-icones',['outline','bold'].indexOf(p.icons)>=0?p.icons:'standard');r.setAttribute('data-indicadores',['compact','comfortable'].indexOf(p.indicators)>=0?p.indicators:'standard');r.setAttribute('data-icones-lancamentos',p.customIcons===false?'off':'on');r.setAttribute('data-animacoes',p.motion===false?'off':'on')})();</script>
   <style>html,body{min-height:100%;margin:0;background:#222427;font-family:'Manrope',system-ui,sans-serif}html[data-tema="escuro"],html[data-tema="escuro"] body{background:#0e0f13}html[data-tema="claro"],html[data-tema="claro"] body{background:#f4f4f6}#anteve-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#222427;color:#fff6d6;text-align:center;pointer-events:none;opacity:1;transition:opacity 200ms ease-out}html[data-tema="escuro"] #anteve-splash{background:#0e0f13;color:#f3f3f6}html[data-tema="claro"] #anteve-splash{background:#f4f4f6;color:#17181d}#anteve-splash img{width:clamp(76px,22vw,116px);height:auto;max-height:24vh;object-fit:contain}#anteve-splash strong{color:#ffd24a;font-size:clamp(1.8rem,8vw,2.8rem);letter-spacing:.16em}html[data-tema="escuro"] #anteve-splash strong{color:#e9eaf0}html[data-tema="claro"] #anteve-splash strong{color:#252832}#anteve-splash .anteve-splash-loader{width:84px;height:3px;margin-top:6px;background:currentColor;opacity:.35;border-radius:999px}#anteve-splash[data-finished]{opacity:0}</style>
   <title>Antevê</title>
-  <link rel="stylesheet" href="base/theme.css?v=59" />
-  <link rel="stylesheet" href="base/components.css?v=59" />
-  <link rel="stylesheet" href="base/campo-selecao.css?v=59" />
-  <link rel="stylesheet" href="pecas/seletor-emoji/seletor-emoji.css?v=59" />
-  <link rel="stylesheet" href="base/tela-cheia.css?v=59" />
-  <link rel="stylesheet" href="pecas/formulario-lancamento/formulario-lancamento.css?v=59" />
-  <link rel="stylesheet" href="pecas/detalhes-lancamento/detalhes-lancamento.css?v=59" />
-  <link rel="stylesheet" href="telas/meu-mes/meu-mes.css?v=59" />
-  <link rel="stylesheet" href="telas/perspectiva/perspectiva.css?v=59" />
-  <link rel="stylesheet" href="telas/dashboard/dashboard.css?v=59" />
-  <link rel="stylesheet" href="telas/recursos/recursos.css?v=59" />
-  <link rel="stylesheet" href="telas/recursos/subtelas.css?v=59" />
-  <link rel="stylesheet" href="telas/acesso/acesso.css?v=59" />
-  <link rel="stylesheet" href="telas/menu-lateral/menu-lateral.css?v=59" />
-  <link rel="stylesheet" href="pecas/anteve-inteligente/anteve-inteligente.css?v=59" />
-  <link rel="stylesheet" href="pecas/alertas/alertas.css?v=59" />
-  <link rel="stylesheet" href="pecas/calendario/calendario.css?v=59" />
-  <link rel="stylesheet" href="pecas/menu-lateral/menu-lateral.css?v=59" />
-  <link rel="stylesheet" href="pecas/menu-inferior/menu-inferior.css?v=59" />
-  <link rel="stylesheet" href="pecas/folha-lancamentos/folha-lancamentos.css?v=59" />
-  <link rel="stylesheet" href="pecas/cabecalho/cabecalho.css?v=59" />
+  <link rel="stylesheet" href="base/theme.css?v=60" />
+  <link rel="stylesheet" href="base/components.css?v=60" />
+  <link rel="stylesheet" href="base/campo-selecao.css?v=60" />
+  <link rel="stylesheet" href="pecas/seletor-emoji/seletor-emoji.css?v=60" />
+  <link rel="stylesheet" href="base/tela-cheia.css?v=60" />
+  <link rel="stylesheet" href="pecas/formulario-lancamento/formulario-lancamento.css?v=60" />
+  <link rel="stylesheet" href="pecas/detalhes-lancamento/detalhes-lancamento.css?v=60" />
+  <link rel="stylesheet" href="telas/meu-mes/meu-mes.css?v=60" />
+  <link rel="stylesheet" href="telas/perspectiva/perspectiva.css?v=60" />
+  <link rel="stylesheet" href="telas/dashboard/dashboard.css?v=60" />
+  <link rel="stylesheet" href="telas/recursos/recursos.css?v=60" />
+  <link rel="stylesheet" href="telas/recursos/subtelas.css?v=60" />
+  <link rel="stylesheet" href="telas/acesso/acesso.css?v=60" />
+  <link rel="stylesheet" href="telas/menu-lateral/menu-lateral.css?v=60" />
+  <link rel="stylesheet" href="pecas/anteve-inteligente/anteve-inteligente.css?v=60" />
+  <link rel="stylesheet" href="pecas/alertas/alertas.css?v=60" />
+  <link rel="stylesheet" href="pecas/calendario/calendario.css?v=60" />
+  <link rel="stylesheet" href="pecas/menu-lateral/menu-lateral.css?v=60" />
+  <link rel="stylesheet" href="pecas/menu-inferior/menu-inferior.css?v=60" />
+  <link rel="stylesheet" href="pecas/folha-lancamentos/folha-lancamentos.css?v=60" />
+  <link rel="stylesheet" href="pecas/cabecalho/cabecalho.css?v=60" />
 </head>
 <body>
   <div id="anteve-splash" role="status" aria-label="Carregando Antevê"><img src="brand/icon.svg" alt="" width="116" height="116"><strong>ANTEVÊ</strong><span class="anteve-splash-caption">Planeje hoje. Veja o futuro.</span><span class="anteve-splash-loader" aria-hidden="true"></span></div>
   <div id="app-header"></div>
   <main class="app-main" id="app-main"></main>
-  <script src="dados/ficticios.js?v=59"></script>
-  <script src="motor/sync.js?v=59"></script>
-  <script src="motor/principal.js?v=59"></script>
-  <script src="motor/contas.js?v=59"></script>
-  <script src="base/capacitor-bridge.js?v=59"></script>
-  <script src="base/layout.js?v=59"></script>
-  <script src="base/mascara-moeda.js?v=59"></script>
-  <script src="base/campo-selecao.js?v=59"></script>
-  <script src="pecas/seletor-emoji/seletor-emoji.js?v=59"></script>
-  <script src="base/tela-cheia.js?v=59"></script>
-  <script src="base/icones.js?v=59"></script>
-  <script src="telas/meu-mes/meu-mes.js?v=59"></script>
-  <script src="telas/meu-mes/dia.js?v=59"></script>
-  <script src="telas/perspectiva/perspectiva.js?v=59"></script>
-  <script src="telas/dashboard/dashboard.js?v=59"></script>
-  <script src="telas/recursos/contas.js?v=59"></script>
-  <script src="telas/recursos/cartoes.js?v=59"></script>
-  <script src="telas/recursos/diarios.js?v=59"></script>
-  <script src="telas/recursos/economia.js?v=59"></script>
-  <script src="telas/recursos/objetivos.js?v=59"></script>
-  <script src="telas/recursos/desafios.js?v=59"></script>
-  <script src="telas/recursos/cashback.js?v=59"></script>
-  <script src="telas/recursos/calculadora.js?v=59"></script>
-  <script src="telas/recursos/porcentagem.js?v=59"></script>
-  <script src="telas/recursos/juros-compostos.js?v=59"></script>
-  <script src="telas/recursos/parcelas.js?v=59"></script>
-  <script src="telas/recursos/metas.js?v=59"></script>
-  <script src="telas/recursos/ferramentas.js?v=59"></script>
-  <script src="telas/recursos/resumo.js?v=59"></script>
-  <script src="telas/recursos/atividades.js?v=59"></script>
-  <script src="telas/recursos/exportar.js?v=59"></script>
-  <script src="telas/recursos/notas.js?v=59"></script>
-  <script src="telas/recursos/lista-compras.js?v=59"></script>
-  <script src="telas/recursos/lixeira.js?v=59"></script>
-  <script src="telas/recursos/recursos.js?v=59"></script>
-  <script src="base/mapa.js?v=59"></script>
-  <script src="pecas/anteve-inteligente/anteve-inteligente.js?v=59"></script>
-  <script src="pecas/alertas/alertas.js?v=59"></script>
-  <script src="pecas/calendario/calendario.js?v=59"></script>
-  <script src="base/campo-data.js?v=59"></script>
-  <script src="pecas/menu-lateral/menu-lateral.js?v=59"></script>
-  <script src="telas/menu-lateral/menu-lateral.js?v=59"></script>
-  <script src="pecas/menu-inferior/menu-inferior.js?v=59"></script>
-  <script src="pecas/folha-lancamentos/folha-lancamentos.js?v=59"></script>
-  <script src="pecas/formulario-lancamento/formulario-lancamento.js?v=59"></script>
-  <script src="pecas/detalhes-lancamento/detalhes-lancamento.js?v=59"></script>
-  <script src="pecas/cabecalho/cabecalho.js?v=59"></script>
-  <script src="telas/acesso/acesso.js?v=59"></script>
+  <script src="dados/ficticios.js?v=60"></script>
+  <script src="motor/sync.js?v=60"></script>
+  <script src="motor/principal.js?v=60"></script>
+  <script src="motor/contas.js?v=60"></script>
+  <script src="base/capacitor-bridge.js?v=60"></script>
+  <script src="base/layout.js?v=60"></script>
+  <script src="base/mascara-moeda.js?v=60"></script>
+  <script src="base/campo-selecao.js?v=60"></script>
+  <script src="pecas/seletor-emoji/seletor-emoji.js?v=60"></script>
+  <script src="base/tela-cheia.js?v=60"></script>
+  <script src="base/icones.js?v=60"></script>
+  <script src="telas/meu-mes/meu-mes.js?v=60"></script>
+  <script src="telas/meu-mes/dia.js?v=60"></script>
+  <script src="telas/perspectiva/perspectiva.js?v=60"></script>
+  <script src="telas/dashboard/dashboard.js?v=60"></script>
+  <script src="telas/recursos/contas.js?v=60"></script>
+  <script src="telas/recursos/cartoes.js?v=60"></script>
+  <script src="telas/recursos/diarios.js?v=60"></script>
+  <script src="telas/recursos/economia.js?v=60"></script>
+  <script src="telas/recursos/objetivos.js?v=60"></script>
+  <script src="telas/recursos/desafios.js?v=60"></script>
+  <script src="telas/recursos/cashback.js?v=60"></script>
+  <script src="telas/recursos/calculadora.js?v=60"></script>
+  <script src="telas/recursos/porcentagem.js?v=60"></script>
+  <script src="telas/recursos/juros-compostos.js?v=60"></script>
+  <script src="telas/recursos/parcelas.js?v=60"></script>
+  <script src="telas/recursos/metas.js?v=60"></script>
+  <script src="telas/recursos/ferramentas.js?v=60"></script>
+  <script src="telas/recursos/resumo.js?v=60"></script>
+  <script src="telas/recursos/atividades.js?v=60"></script>
+  <script src="telas/recursos/exportar.js?v=60"></script>
+  <script src="telas/recursos/notas.js?v=60"></script>
+  <script src="telas/recursos/lista-compras.js?v=60"></script>
+  <script src="telas/recursos/lixeira.js?v=60"></script>
+  <script src="telas/recursos/recursos.js?v=60"></script>
+  <script src="base/mapa.js?v=60"></script>
+  <script src="pecas/anteve-inteligente/anteve-inteligente.js?v=60"></script>
+  <script src="pecas/alertas/alertas.js?v=60"></script>
+  <script src="pecas/calendario/calendario.js?v=60"></script>
+  <script src="base/campo-data.js?v=60"></script>
+  <script src="pecas/menu-lateral/menu-lateral.js?v=60"></script>
+  <script src="telas/menu-lateral/menu-lateral.js?v=60"></script>
+  <script src="pecas/menu-inferior/menu-inferior.js?v=60"></script>
+  <script src="pecas/folha-lancamentos/folha-lancamentos.js?v=60"></script>
+  <script src="pecas/formulario-lancamento/formulario-lancamento.js?v=60"></script>
+  <script src="pecas/detalhes-lancamento/detalhes-lancamento.js?v=60"></script>
+  <script src="pecas/cabecalho/cabecalho.js?v=60"></script>
+  <script src="telas/acesso/acesso.js?v=60"></script>
   <script>window.SegurancaApp ? window.SegurancaApp.iniciar(function(){ window.AcessoApp.iniciar(); }) : window.AcessoApp.iniciar();</script>
 </body>
 </html>
