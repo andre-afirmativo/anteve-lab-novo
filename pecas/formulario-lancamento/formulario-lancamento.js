@@ -64,8 +64,10 @@
     const termo=permiteTermino?
       '<label class="flf__termino-check"><input type="checkbox" name="terminoAtivo" '+(atual.terminoAtivo?'checked':'')+'><span>Definir término opcional</span></label>'+
       (atual.terminoAtivo?'<div class="flf__campo">'+window.CampoData.html('termino','Término',atual.termino||data)+'</div>':''):'';
+    const cartoesReais=(window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.recursos&&Array.isArray(window.DADOS_FICTICIOS.recursos.cartoes)?window.DADOS_FICTICIOS.recursos.cartoes:[]).map(function(c){return [c.id,c.name||'Cartão'];});
+    const listaCartoes=cartoesReais.length?cartoesReais:CARTOES;
     const cartao=tipoAtual==='cartao'?
-      '<label class="flf__campo"><span>Cartão</span>'+opcoesSelect('cartao',CARTOES,atual.cartao||CARTOES[0][0])+'</label>':'';
+      '<label class="flf__campo"><span>Cartão</span>'+opcoesSelect('cartao',listaCartoes,atual.cartao||listaCartoes[0][0])+'</label>':'';
     const conta=tipoAtual==='economia'?
       '<label class="flf__campo"><span>Conta de economia</span>'+opcoesSelect('contaEconomia',CONTAS_ECONOMIA,atual.contaEconomia||CONTAS_ECONOMIA[0][0])+'</label>':'';
     const orcamento=tipoAtual==='diarios'?
@@ -73,19 +75,22 @@
     const parcelas=exigeParcelas?
       '<div class="flf__campos-duplos"><label class="flf__campo"><span>Parcelas</span><input name="parcelas" type="number" inputmode="numeric" min="1" max="600" step="1" required value="'+escapar(atual.parcelas||1)+'"></label>'+
       '<label class="flf__campo"><span>Modalidade</span>'+opcoesSelect('modoValor',[['parcela','Valor da parcela'],['total','Valor total']],atual.modoValor||'parcela')+'</label></div>':'';
+    const alcance=(idEdicao&&frequencia!=='unico')?
+      '<label class="flf__campo"><span>Aplicar alteração em</span>'+opcoesSelect('alcance',[['one','Somente este lançamento'],['future','Este e os próximos'],['all','Todos da série']],atual.alcance||'one')+'</label>':'';
+    const chevronSvg='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     view.el.setAttribute('aria-label',titulo);
-    const tituloInterno=view.el.querySelector('.tc__titulo');if(tituloInterno)tituloInterno.textContent='';
+    const tituloInterno=view.el.querySelector('.tc__titulo');if(tituloInterno)tituloInterno.textContent=titulo;
     view.corpo.innerHTML='<form class="flf__form" novalidate>'+
-      '<div class="flf__tipo-wrap"><button type="button" class="flf__tipo-atual" data-flf-tipo-toggle aria-expanded="'+tipoAberto+'">'+
+      '<div class="flf__tipo-wrap"><button type="button" class="flf__tipo-atual" data-tipo="'+tipoAtual+'" data-flf-tipo-toggle aria-expanded="'+tipoAberto+'">'+
       '<span class="flf__tipo-label">Tipo</span><span class="flf__tipo-valor"><span class="flf__tipo-icone">'+iconeTipo(tipoAtual)+'</span><strong>'+config.nome+'</strong></span>'+
-      '<span class="flf__tipo-chevron" aria-hidden="true">⌄</span></button>'+
+      '<span class="flf__tipo-chevron" aria-hidden="true">'+chevronSvg+'</span></button>'+
       '<div class="flf__tipo-opcoes" data-flf-tipo-opcoes '+(tipoAberto?'':'hidden')+' role="group" aria-label="Escolher tipo de lançamento">'+opcoes+'</div></div>'+
       '<label class="flf__campo"><span>Descrição</span><div class="flf__descricao-linha"><input name="descricao" type="text" maxlength="90" required value="'+escapar(atual.nome||'')+'" autocomplete="off">'+
       '<button type="button" class="flf__simbolo-botao" data-flf-simbolo-toggle aria-expanded="false" aria-label="Escolher emoji" title="Escolher emoji">'+(simboloAtual||'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M8.5 14.5a4 4 0 007 0"/></svg>')+'</button></div></label>'+
       '<label class="flf__campo"><span>Valor (R$)</span><input name="valor" type="number" inputmode="decimal" min="0.01" step="0.01" required value="'+escapar(valor)+'" placeholder="0,00"></label>'+
       window.CampoData.html('data','Data',data)+
       '<label class="flf__campo"><span>Frequência</span>'+recorrencia+'</label>'+
-      termo+
+      alcance+termo+
       '<label class="flf__campo"><span>Categoria</span><input name="categoria" type="text" maxlength="50" required value="'+escapar(atual.categoria||config.categoria)+'" autocomplete="off"></label>'+
       cartao+conta+orcamento+parcelas+
       '<p class="flf__erro" data-flf-erro role="alert"></p><button class="flf__salvar" type="submit">Salvar</button></form>';

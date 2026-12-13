@@ -50,7 +50,7 @@
       + '<span class="rf__campo-data-label">' + escapar(label) + '</span>'
       + '<input type="hidden" name="' + escapar(nome || 'data') + '" value="' + escapar(inicial) + '" data-campo-data-valor-input>'
       + '<button type="button" class="rf__campo-data-botao" data-campo-data-abrir aria-haspopup="dialog" aria-expanded="false" aria-label="' + escapar(aria) + '" data-placeholder="' + escapar(config.placeholder || 'Selecionar data') + '"' + requerido + desabilitado + id + '>'
-      + '<span data-campo-data-valor>' + escapar(texto) + '</span><span aria-hidden="true">⌄</span></button>'
+      + '<span data-campo-data-valor>' + escapar(texto) + '</span><span class="campo-selecao__seta" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>'
       + '<div class="rf__campo-data-painel" data-campo-data-painel hidden></div></div>';
   }
 

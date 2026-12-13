@@ -17,7 +17,12 @@
 .flf__tipo-valor strong{font-weight:650}
 .flf__tipo-icone{width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;color:var(--color-text-muted)}
 .flf__tipo-atual .flf__tipo-icone svg,.flf__tipo-opcao .flf__tipo-icone svg{display:block;width:20px!important;height:20px!important;max-width:20px;max-height:20px;flex:0 0 20px}
-.flf__tipo-chevron{font-size:1.2rem;color:var(--color-text-muted)}
+.flf__tipo-chevron{width:16px;height:16px;flex:0 0 16px;display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-muted)}
+.flf__tipo-atual[data-tipo="entrada"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="entrada"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="entrada"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="entrada"] .flf__tipo-copia strong{color:#34d399}
+.flf__tipo-atual[data-tipo="saida"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="saida"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="saida"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="saida"] .flf__tipo-copia strong{color:#f87171}
+.flf__tipo-atual[data-tipo="diarios"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="diarios"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="diarios"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="diarios"] .flf__tipo-copia strong{color:#38bdf8}
+.flf__tipo-atual[data-tipo="cartao"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="cartao"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="cartao"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="cartao"] .flf__tipo-copia strong{color:#a78bfa}
+.flf__tipo-atual[data-tipo="economia"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="economia"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="economia"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="economia"] .flf__tipo-copia strong{color:#fbbf24}
 .flf__tipo-opcoes{display:flex;flex-direction:column;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border)}
 .flf__tipo-opcoes[hidden]{display:none}
 .flf__tipo-opcao{width:100%;min-height:60px;display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:11px;padding:9px 7px;border:0;border-bottom:1px solid var(--color-border);border-radius:0;background:transparent;color:var(--color-text);font:inherit;text-align:left;cursor:pointer}

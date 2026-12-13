@@ -94,16 +94,25 @@
       const compras=r.compras.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
       const due=mesRef()+'-'+String(cfg.dueDay).padStart(2,'0');
       const faturas='<details class="rf__manage"><summary>Faturas do mês · 1</summary><div class="rf__manage-body"><div class="rf__metric-row"><span>Vencimento</span><strong>'+dataBR(due)+'</strong></div><div class="rf__metric-row"><span>Valor da fatura</span><strong>'+moeda.format(r.fatura/100)+'</strong></div></div></details>';
-      const purchaseRows=compras.map(function(p){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-valorCompra(p)/100},{clicavel:false})+'</li>';}).join('');
+      const purchaseRows=compras.map(function(p){
+        const conf=excluirId==='compra:'+p.id;
+        return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-valorCompra(p)/100},{clicavel:false})+'</div><button type="button" class="rf__texto-botao" data-compra-excluir="'+esc(p.id)+'" data-compra-cartao-id="'+esc(c.id)+'">'+(conf?'Confirmar?':'Excluir')+'</button></li>';
+      }).join('');
       const purchaseList='<details class="rf__manage"><summary>Compras realizadas no mês · '+compras.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(purchaseRows||'<li class="rf__vazio">Nenhuma compra registrada neste mês.</li>')+'</ul></div></details>';
-      const upcoming=[];
-      c.purchases.forEach(function(p){
-        const count=Math.max(1,Number(p.installments)||1);
-        for(let i=1;i<count;i++){
-          const date=avancarMes(p.date,i);
-          if(date.slice(0,7)>mesRef())upcoming.push({id:p.id+'-parcela-'+(i+1),description:p.description+' · '+(i+1)+'/'+count,date:date,amountCents:valorCompra(p)});
-        }
-      });
+      let upcoming=[];
+      if(window.MODO_DADOS_REAIS&&window.MotorFinanceiroV2&&typeof window.MotorFinanceiroV2.invoiceSchedule==='function'&&window.DADOS_OFICIAIS){
+        upcoming=window.MotorFinanceiroV2.invoiceSchedule(window.DADOS_OFICIAIS.cards||[],window.DADOS_OFICIAIS.purchases||[])
+          .filter(function(inv){return inv.cardId===c.id&&String(inv.dueDate||'').slice(0,7)>mesRef();})
+          .map(function(inv){return{id:c.id+'-'+inv.dueDate,description:'Fatura · '+c.name,date:inv.dueDate,amountCents:inv.amountCents};});
+      }else{
+        c.purchases.forEach(function(p){
+          const count=Math.max(1,Number(p.installments)||1);
+          for(let i=1;i<count;i++){
+            const date=avancarMes(p.date,i);
+            if(date.slice(0,7)>mesRef())upcoming.push({id:p.id+'-parcela-'+(i+1),description:p.description+' · '+(i+1)+'/'+count,date:date,amountCents:valorCompra(p)});
+          }
+        });
+      }
       upcoming.sort(function(a,b){return a.date.localeCompare(b.date);});
       const futureList='<details class="rf__manage"><summary>Próximas faturas · '+upcoming.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(upcoming.map(function(p){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-p.amountCents/100},{clicavel:false})+'</li>';}).join('')||'<li class="rf__vazio">Nenhuma fatura futura registrada.</li>')+'</ul></div></details>';
       const inlineForm=cartaoAtual===c.id?(formulario==='editar'?formCartao(c):formulario==='compra'?formCompra(c):''):'';
@@ -181,6 +190,7 @@
     const t=e.target.closest('[data-cartao-novo]');if(t){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='novo';cartaoAtual=null;render();return;}
     const ed=e.target.closest('[data-cartao-editar]');if(ed){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
     const pu=e.target.closest('[data-cartao-compra]');if(pu){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
+    const dc=e.target.closest('[data-compra-excluir]');if(dc){const pid=dc.dataset.compraExcluir,cid=dc.dataset.compraCartaoId,chave='compra:'+pid;if(excluirId===chave){clearTimeout(confirmarTimer);excluirId=null;if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){window.MotorSync.mutarLedger(function(l){l.purchases=(l.purchases||[]).filter(function(p){return p.id!==pid;});});}else{const card=dados().find(function(x){return x.id===cid;});if(card)card.purchases=(card.purchases||[]).filter(function(p){return p.id!==pid;});marcarAlteracao();}render();return;}clearTimeout(confirmarTimer);excluirId=chave;render();confirmarTimer=setTimeout(function(){excluirId=null;if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();},4500);return;}
     const de=e.target.closest('[data-cartao-excluir]');if(de){const id=de.dataset.cartaoExcluir;if(excluirId===id){clearTimeout(confirmarTimer);if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){window.MotorSync.mutarLedger(function(l){l.cards=(l.cards||[]).filter(function(x){return x.id!==id;});l.purchases=(l.purchases||[]).filter(function(p){return p.cardId!==id;});});}else{const a=dados(),i=a.findIndex(function(x){return x.id===id;});if(i>=0)a.splice(i,1);marcarAlteracao();}formulario='';cartaoAtual=null;excluirId=null;render();return;}clearTimeout(confirmarTimer);excluirId=id;render();confirmarTimer=setTimeout(function(){excluirId=null;if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();},4500);return;}
     if(e.target.closest('[data-cartao-cancelar]')){clearTimeout(confirmarTimer);formulario='';excluirId=null;render();return;}
   }

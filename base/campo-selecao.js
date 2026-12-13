@@ -169,7 +169,7 @@
     botao.className = 'campo-selecao__botao';
     botao.setAttribute('aria-haspopup', 'dialog');
     botao.setAttribute('aria-expanded', 'false');
-    botao.innerHTML = '<span class="campo-selecao__texto"></span><span class="campo-selecao__seta" aria-hidden="true">⌄</span>';
+    botao.innerHTML = '<span class="campo-selecao__texto"></span><span class="campo-selecao__seta" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
     wrapper.appendChild(botao);
 
     select.classList.add('campo-selecao__nativo');

@@ -1,6 +1,6 @@
 /* SUBTELA: DIÁRIOS — modelo mensal oficial V2 (4 KPIs, acompanhamento e budgets cadastrados). */
 (function(){
-  let tela=null,formulario=false;
+  let tela=null,formulario=false,editBudgetId=null,delBudgetId=null;
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -19,7 +19,6 @@
     if(!tela)return;
     const d=raiz().recursos.diarios,iso=data||hoje(),ym=iso.slice(0,7);
     const p=ym.split('-').map(Number),diasNoMes=new Date(p[0],p[1],0).getDate()||30;
-    const diaRef=Number(iso.slice(8,10))||1;
     const hojeReal=window.CampoData.dataISO(new Date());
     const diasRestantes=ym===hojeReal.slice(0,7)?Math.max(1,diasNoMes-Number(hojeReal.slice(8,10))+1):(ym>hojeReal.slice(0,7)?diasNoMes:1);
     const allBudgets=Array.isArray(d.budgets)?d.budgets:[];
@@ -31,8 +30,10 @@
     const mediaDia=cadastrado>0?cadastrado/diasNoMes:0;
     const limiteRestante=disponivel>0?disponivel/diasRestantes:0;
     const pct=cadastrado>0?Math.min(100,(gastoMes/cadastrado)*100):0;
+    const editBudget=editBudgetId?budgetsMes.find(function(b){return b.id===editBudgetId;}):null;
     const budgetsHtml=budgetsMes.map(function(b){
-      return '<li><span><strong>'+esc(b.description||b.name||'Diário')+'</strong><small>Mês cadastrado: '+esc(nomeMes(ym))+'</small></span><b class="val--daily">'+moeda.format((Number(b.amountCents)||0)/100)+'</b></li>';
+      const conf=delBudgetId===b.id;
+      return '<li><span><strong>'+esc(b.description||b.name||'Diário')+'</strong><small>Mês cadastrado: '+esc(nomeMes(ym))+'</small></span><span class="rf__inline-acoes"><b class="val--daily">'+moeda.format((Number(b.amountCents)||0)/100)+'</b><button type="button" class="rf__texto-botao" data-budget-edit="'+esc(b.id)+'">Editar</button><button type="button" class="rf__texto-botao" data-budget-del="'+esc(b.id)+'">'+(conf?'Confirmar?':'Excluir')+'</button></span></li>';
     }).join('');
     const rows=movs.map(function(m){return '<li class="lm__item">'+window.LinhaMovimentacao.render(m,{clicavel:true})+'</li>';}).join('');
     tela.corpo.innerHTML='<section class="rf">'
@@ -48,7 +49,7 @@
       +'<p class="rf__apoio"><strong class="val--daily">'+pct.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</strong> de Diários usado · Gasto em Diários: <strong class="val--neg">'+moeda.format(gastoMes)+'</strong> de <strong class="val--daily">'+moeda.format(cadastrado)+'</strong></p>'
       +'</section>'
       +'<button class="rf__botao" type="button" data-diario-novo>Adicionar Diários</button>'
-      +(formulario?'<form class="rf__form" data-diario-form><label>Tipo<select name="modo"><option value="gasto">Gasto diário</option><option value="orcamento">Orçamento mensal (Diários)</option></select></label><label>Descrição<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Alimentação ou Almoço"></label><label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required></label>'+window.CampoData.html('data','Data',iso)+'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-diario-cancelar>Cancelar</button><button type="submit" class="rf__botao">Salvar</button></div></form>':'')
+      +(formulario||editBudget?'<form class="rf__form" data-diario-form><label>Tipo<select name="modo"><option value="gasto" '+(!editBudget?'selected':'')+'>Gasto diário</option><option value="orcamento" '+(editBudget?'selected':'')+'>Orçamento mensal (Diários)</option></select></label><label>Descrição<input type="text" name="nome" maxlength="80" required value="'+esc(editBudget?editBudget.description||editBudget.name||'':'')+'" placeholder="Ex.: Alimentação ou Almoço"></label><label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required value="'+(editBudget?((Number(editBudget.amountCents)||0)/100).toFixed(2):'')+'"></label>'+window.CampoData.html('data','Data',editBudget?(editBudget.period+'-01'):iso)+'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-diario-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+(editBudget?'Salvar orçamento':'Salvar')+'</button></div></form>':'')
       +'<h3 class="rf__titulo-secao">Diários cadastrados</h3>'
       +(budgetsHtml?'<ul class="rf__lista">'+budgetsHtml+'</ul>':'<p class="rf__vazio">Nenhum orçamento de Diários cadastrado para '+esc(nomeMes(ym))+'.</p>')
       +'<h3 class="rf__titulo-secao">Lançamentos de Diários · '+esc(nomeMes(ym))+'</h3><ul class="lm__lista">'+(rows||'<li class="rf__vazio">Nenhum gasto diário neste mês.</li>')+'</ul></section>';
@@ -60,18 +61,22 @@
     const modo=f.elements.modo?f.elements.modo.value:'gasto';
     const nome=f.elements.nome.value.trim(),valor=Number(f.elements.valor.value),data=f.elements.data.value;
     if(!nome||!Number.isFinite(valor)||valor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data))return;
-    if(modo==='orcamento'){
-      const period=data.slice(0,7),cents=Math.round(valor*100);
+    if(modo==='orcamento'||editBudgetId){
+      const period=data.slice(0,7),cents=Math.round(valor*100),alvoId=editBudgetId;
       if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
         window.MotorSync.mutarLedger(function(l){
           if(!Array.isArray(l.budgets))l.budgets=[];
-          l.budgets.push({id:'budget-'+Date.now(),period:period,description:nome,amountCents:cents});
+          const ex=alvoId?l.budgets.find(function(b){return b.id===alvoId;}):null;
+          if(ex){ex.period=period;ex.description=nome;ex.amountCents=cents;}
+          else l.budgets.push({id:'budget-'+Date.now(),period:period,description:nome,amountCents:cents});
         });
       }else{
         const d=raiz().recursos.diarios;if(!Array.isArray(d.budgets))d.budgets=[];
-        d.budgets.push({id:'budget-'+Date.now(),period:period,description:nome,amountCents:cents});
+        const ex=alvoId?d.budgets.find(function(b){return b.id===alvoId;}):null;
+        if(ex){ex.period=period;ex.description=nome;ex.amountCents=cents;}
+        else d.budgets.push({id:'budget-'+Date.now(),period:period,description:nome,amountCents:cents});
       }
-      formulario=false;render(data);return;
+      formulario=false;editBudgetId=null;render(data);return;
     }
     const registro={id:'diario-'+Date.now(),data:data,nome:nome,categoria:'Diários',tipo:'saida',tipoLancamento:'diarios',valor:-valor};
     if(window.MotorPrincipal)window.MotorPrincipal.adicionarMovimentacao(registro);else mensal(data).movimentacoes.push(registro);
@@ -79,11 +84,25 @@
     document.dispatchEvent(new CustomEvent('movimentacoes-atualizadas',{detail:{data:data}}));
   }
   function clicar(e){
-    const b=e.target.closest('[data-diario-novo]');if(b){formulario=!formulario;render();return;}
-    if(e.target.closest('[data-diario-cancelar]')){formulario=false;render();return;}
+    const b=e.target.closest('[data-diario-novo]');if(b){editBudgetId=null;delBudgetId=null;formulario=!formulario;render();return;}
+    if(e.target.closest('[data-diario-cancelar]')){formulario=false;editBudgetId=null;delBudgetId=null;render();return;}
+    const ed=e.target.closest('[data-budget-edit]');if(ed){editBudgetId=ed.dataset.budgetEdit;delBudgetId=null;formulario=true;render();return;}
+    const dl=e.target.closest('[data-budget-del]');if(dl){
+      const id=dl.dataset.budgetDel;
+      if(delBudgetId===id){
+        delBudgetId=null;
+        if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+          window.MotorSync.mutarLedger(function(l){if(Array.isArray(l.budgets))l.budgets=l.budgets.filter(function(x){return x.id!==id;});});
+        }else{
+          const d=raiz().recursos.diarios;if(Array.isArray(d.budgets))d.budgets=d.budgets.filter(function(x){return x.id!==id;});
+        }
+        render();return;
+      }
+      delBudgetId=id;render();return;
+    }
     const m=e.target.closest('[data-lm-movimento]');if(m&&window.DetalhesLancamento)window.DetalhesLancamento.abrir(m.getAttribute('data-lm-movimento'));
   }
-  function abrir(){tela=window.TelaInterna.abrir('Diários','diarios');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);formulario=false;render(hoje());}
+  function abrir(){tela=window.TelaInterna.abrir('Diários','diarios');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);formulario=false;editBudgetId=null;delBudgetId=null;render(hoje());}
   document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('diarios'))render(hoje());});
   window.SubtelaDiarios={abrir:abrir};
 })();

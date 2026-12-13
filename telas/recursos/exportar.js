@@ -61,7 +61,7 @@
       'ANTEVE LAB - RELATORIO FINANCEIRO ('+pkg.label+')',
       pkg.rows.length+' lancamento(s)',
       '------------------------------------------------------------',
-      ...pkg.rows.slice(0,300).map(function(row){return row.date.split('-').reverse().join('/')+' | '+row.type+' | '+row.description.slice(0,35)+' | '+moeda.format(row.amountCents/100);})
+      ...pkg.rows.map(function(row){return row.date.split('-').reverse().join('/')+' | '+row.type+' | '+row.description.slice(0,35)+' | '+moeda.format(row.amountCents/100);})
     ];
     const pages=[];for(let i=0;i<lines.length;i+=44)pages.push(lines.slice(i,i+44));
     if(!pages.length)pages.push(['Sem lancamentos no periodo.']);
@@ -158,6 +158,9 @@
     const form=evento.target.closest('[data-exportar-form]');if(!form)return;
     evento.preventDefault();
     try{
+      if(document.documentElement.classList.contains('modo-discreto')||document.documentElement.getAttribute('data-privacidade')==='discreto'){
+        throw Error('Desative o Modo Discreto em Privacidade antes de exportar valores financeiros.');
+      }
       const modo=form.elements.modo.value,format=form.elements.formato.value;
       const tiposSelecionados=new Set(Array.from(form.querySelectorAll('input[name="tipo"]:checked')).map(function(input){return input.value;}));
       if(!tiposSelecionados.size)throw Error('Selecione ao menos um tipo financeiro.');

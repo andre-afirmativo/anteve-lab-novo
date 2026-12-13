@@ -27,7 +27,7 @@
 
   /** Cria uma tela cheia. Retorna { el, corpo, abrir, fechar } */
   function criar(id, titulo) {
-    const excecaoCasca = id === 'ia';
+    const excecaoCasca = id === 'ia' || id === 'formulario-lancamento' || id === 'detalhes-lancamento';
     const recursoSemTopo = String(id).indexOf('recurso-') === 0;
     const el = document.createElement('section');
     el.className = 'tc' + (recursoSemTopo ? ' tc--recurso-sem-topo' : '');
