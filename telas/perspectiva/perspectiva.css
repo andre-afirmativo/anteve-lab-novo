@@ -7,8 +7,8 @@
 .persp__mes{min-width:0;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-2);padding:12px 10px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}
 .persp__mes--ativo{background:var(--color-surface-muted);border-color:var(--color-text-muted)}
 .persp__mes-nome{color:var(--color-text-muted);font-size:var(--font-size-xs)}
-.persp__mes strong{font-size:clamp(.78rem,3.2vw,1rem);line-height:1.25;overflow-wrap:anywhere}
-@media(max-width:380px){.persp__grade{gap:6px}.persp__mes{padding:10px 7px;min-height:84px}.persp__mes-nome{font-size:.68rem}}
+.persp__mes strong{font-size:clamp(.875rem,3.8vw,1rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:380px){.persp__grade{gap:6px}.persp__mes{padding:10px 7px;min-height:84px}.persp__mes-nome{font-size:var(--font-size-xs)}}
 
 /* REGRA 15 — cards mensais de Perspectiva centralizados. */
 .persp__mes{align-items:center;text-align:center}

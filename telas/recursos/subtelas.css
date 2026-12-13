@@ -435,10 +435,10 @@
 
 /* REGRA 14 — rótulos e valores curtos não quebram; nomes longos não alargam a tela. */
 .rf,.rf__card,.rf__form,.rf__lista li,.lm__linha,.lm__texto,.ct__item,.ct__item-topo,.ct__faixa,.ct-rv__item,.ct-rv__identidade,.ct-rv__linhas,.ct-det__metrica{min-width:0;max-width:100%}
-.rf__dados dt,.rf__resumo span,.rf__destaque span,.rf__calc-resultado span,.ct-det__metrica span,.ct-rv__linhas p{min-width:0;max-width:100%;font-size:clamp(.6rem,2.5vw,.75rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rf__resumo strong,.rf__destaque strong,.rf__calc-resultado strong,.lm__valor,.ct-det__metrica strong,.ct-rv__linhas strong,.ct-rf__data,.rf__ranking-topo>b{min-width:0;max-width:100%;font-size:clamp(.7rem,3.1vw,1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rf__botao,.rf__texto-botao,.rf__filtros button,.rf__tool-tab,.ct__acessar,.ct__tipo,.tela-interna__voltar{min-width:0;max-width:100%;font-size:clamp(.68rem,2.9vw,.875rem);white-space:nowrap}
-.rf__titulo-secao,.ct-det__secao,.rf__dia h3,.tela-interna__titulo{min-width:0;max-width:100%;font-size:clamp(.82rem,3.4vw,1.1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf__dados dt,.rf__resumo span,.rf__destaque span,.rf__calc-resultado span,.ct-det__metrica span,.ct-rv__linhas p{min-width:0;max-width:100%;font-size:var(--font-size-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf__resumo strong,.rf__destaque strong,.rf__calc-resultado strong,.lm__valor,.ct-det__metrica strong,.ct-rv__linhas strong,.ct-rf__data,.rf__ranking-topo>b{min-width:0;max-width:100%;font-size:clamp(.875rem,3.8vw,1rem);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf__botao,.rf__texto-botao,.rf__filtros button,.rf__tool-tab,.ct__acessar,.ct__tipo,.tela-interna__voltar{min-width:0;max-width:100%;font-size:var(--font-size-sm);white-space:nowrap}
+.rf__titulo-secao,.ct-det__secao,.rf__dia h3,.tela-interna__titulo{min-width:0;max-width:100%;font-size:var(--font-size-lg);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm__texto strong,.ct__identidade strong,.ct__preview strong,.ct__faixa strong,.ct__item-topo strong,.ct-rv__identidade strong,.ct-rv__identidade span,.rf__lista strong,.rf__lista small{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm__texto small,.ct-rf__meta,.rf__campo-data-label,.rf__campo-data>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-rv__linhas p{min-width:0;white-space:nowrap;overflow:hidden}

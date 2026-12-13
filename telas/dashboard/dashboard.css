@@ -4,7 +4,7 @@
 .dash__resumos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
 .dash__card{min-width:0;display:flex;flex-direction:column;gap:7px;padding:14px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}
 .dash__card span{color:var(--color-text-muted);font-size:var(--font-size-xs)}
-.dash__card strong{font-size:clamp(1rem,4vw,1.3rem);overflow-wrap:anywhere}
+.dash__card strong{font-size:clamp(.95rem,4vw,1.125rem);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .dash__categorias{padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface)}
 .dash__secao-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)}
 .dash__secao-titulo h2{font-size:var(--font-size-base)}
