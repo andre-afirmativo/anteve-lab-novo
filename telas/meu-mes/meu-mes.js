@@ -8,7 +8,13 @@
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const CABECALHO_MES = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
   const FERIADOS_FICTICIOS = { '12': { dia: 25, nome: 'Natal' } };
-  const estado = { data: new Date(), visao: 'mes', modoCabecalho: 'mes', container: null, limiteMovimentacoes: 10 };
+  function visaoPadrao() {
+    try {
+      const s = JSON.parse(localStorage.getItem('anteve-lab-demo-appearance-v1') || '{}').summary;
+      return s === 'week' ? 'semana' : s === 'month' ? 'mes' : 'dia';
+    } catch (_) { return 'dia'; }
+  }
+  const estado = { data: new Date(), visao: visaoPadrao(), modoCabecalho: 'mes', container: null, limiteMovimentacoes: 10 };
   let observadorGrafico=null;
 
   function escapar(valor) {
@@ -381,7 +387,11 @@ function animarTracadoGrafico(container){
     estado.limiteMovimentacoes = 10;
     estado.modoCabecalho = evento.detail.modo || 'mes';
     if (estado.modoCabecalho === 'dia') estado.visao = 'dia';
-    else estado.visao = 'mes';
+    else estado.visao = visaoPadrao();
+    if (estado.container && estado.container.querySelector('.meu-mes')) renderizar(estado.container);
+  });
+  document.addEventListener('anteve-aparencia-alterada', function () {
+    estado.visao = visaoPadrao();
     if (estado.container && estado.container.querySelector('.meu-mes')) renderizar(estado.container);
   });
   function verificarAniversario() {

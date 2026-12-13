@@ -307,7 +307,7 @@ async function apagarTodosDadosFinanceiros(){
  const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);
  const vazio=emptyLedger();
  const r=await api('sync','PUT',{expectedRevision:rev,generation:gen,data:await makeBackup(vazio)});
- revision=Number(r.revision);generation=Number(r.generation);ledger=clone(vazio);conflict=null;pending=false;error='';
+ revision=Number(r.revision);generation=Number(r.generation);ledger=clone(vazio);resources=emptyResources();conflict=null;pending=false;error='';
  applyData(ledger,resources,user);
  baseLedgerHash=await hash(ledger);baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());
  writeCache();notify('salvo');return true;
