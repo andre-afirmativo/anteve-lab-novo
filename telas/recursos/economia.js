@@ -6,21 +6,21 @@
   function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function centavos(v){return Math.round((Number(v)||0)*100);}
   function dados(){
-    const r=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});r.recursos=r.recursos||{};
-    if(!r.recursos.economia)r.recursos.economia={totalGuardado:4250,metaMensal:600,realizadoMes:350,aportes:[{id:'aporte-01',descricao:'Aporte inicial',valor:500,data:'2026-12-02'},{id:'aporte-02',descricao:'Reserva mensal',valor:250,data:'2026-12-08'}]};
-    const d=r.recursos.economia;
-    if(!Array.isArray(d.registros))d.registros=(d.aportes||[]).map(function(a){return{id:a.id,descricao:a.descricao,valorCents:centavos(a.valor),data:/^\d{4}-/.test(a.data)?a.data:'2026-12-08',tipo:'deposito'};});
-    if(!Array.isArray(d.saques))d.saques=[];
-    if(typeof d.goalPercent!=='number')d.goalPercent=10;
-    if(typeof d.rendimentoLiquido!=='number')d.rendimentoLiquido=75;
-    return d;
-  }
+     const r=window.MotorPrincipal?window.MotorPrincipal.obterDados():(window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={}));
+     r.recursos=r.recursos||{};
+     const d=window.MotorPrincipal?window.MotorPrincipal.economia():(r.recursos.economia||(r.recursos.economia={totalGuardado:0,metaMensal:0,realizadoMes:0,aportes:[],registros:[]}));
+     if(!Array.isArray(d.registros)||(!d.registros.length&&(d.aportes||[]).length))d.registros=(d.aportes||[]).map(function(a){return{id:a.id,descricao:a.descricao,valorCents:centavos(a.valor),data:/^\d{4}-/.test(a.data)?a.data:'2026-12-08',tipo:'deposito'};});
+     if(!Array.isArray(d.saques))d.saques=[];
+     if(typeof d.goalPercent!=='number')d.goalPercent=10;
+     if(typeof d.rendimentoLiquido!=='number')d.rendimentoLiquido=75;
+     return d;
+   }
   function mesRegistros(){
     const mes=hoje().slice(0,7);
     return dados().registros.filter(function(x){return x.data.slice(0,7)===mes;});
   }
   function entradasDoMes(){
-    const p=hoje().split('-').map(Number),r=window.DADOS_FICTICIOS||{},m=(r.meses||[]).find(function(x){return x.ano===p[0]&&x.mes===p[1];});
+    const p=hoje().split('-').map(Number),m=window.MotorPrincipal?window.MotorPrincipal.obterMes(hoje(),false):((window.DADOS_FICTICIOS||{}).meses||[]).find(function(x){return x.ano===p[0]&&x.mes===p[1];});
     return (m&&m.movimentacoes||[]).filter(function(x){return x.valor>0&&window.LinhaMovimentacao.tipo(x)==='entrada';}).reduce(function(s,x){return s+centavos(x.valor);},0);
   }
   function resumo(percentual){
@@ -87,12 +87,12 @@
   function clicar(e){
     const a=e.target.closest('[data-economia-acao]');if(a){formulario=a.dataset.economiaAcao;render();return;}
     if(e.target.closest('[data-economia-cancelar]')){formulario='';render();return;}
-    if(e.target.closest('[data-economia-meta]')){if(percentualRascunho===null){percentualRascunho=Number(dados().goalPercent)||10;agendarBloqueio();}else{dados().goalPercent=percentualRascunho;percentualRascunho=null;limparTemporizador();}render();return;}
+    if(e.target.closest('[data-economia-meta]')){if(percentualRascunho===null){percentualRascunho=Number(dados().goalPercent)||10;agendarBloqueio();}else{dados().goalPercent=percentualRascunho;percentualRascunho=null;limparTemporizador();if(window.MotorPrincipal)window.MotorPrincipal.marcarAlteracao();}render();return;}
     const slider=e.target.closest('[data-economia-slider]');
     if(slider)alterar({target:slider,closest:function(){return slider;}});
     const rev=e.target.closest('[data-economia-reverter]');if(rev){reverter=dados().registros.find(function(x){return x.id===rev.dataset.economiaReverter;});render();return;}
     if(e.target.closest('[data-economia-cancelar-reversao]')){reverter=null;render();return;}
-    if(e.target.closest('[data-economia-confirmar-reversao]')&&reverter){dados().totalGuardado+=reverter.valorCents/100;reverter.revertida=true;reverter=null;render();}
+    if(e.target.closest('[data-economia-confirmar-reversao]')&&reverter){dados().totalGuardado+=reverter.valorCents/100;reverter.revertida=true;reverter=null;if(window.MotorPrincipal)window.MotorPrincipal.marcarAlteracao();render();}
   }
   function abrir(){limparTemporizador();percentualRascunho=null;tela=window.TelaInterna.abrir('Economia','economia');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);tela.el.addEventListener('input',alterar);formulario='';reverter=null;render();}
   document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('economia'))render();});

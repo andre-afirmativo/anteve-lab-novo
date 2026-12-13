@@ -121,7 +121,7 @@
       + '<button class="cab__icon-btn" data-acao="alertas" aria-label="Alerta Financeiro" title="Alerta Financeiro">'
       + ICONES.sino
       + '<span class="cab__badge" data-badge-alertas>'
-      + ((window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.alertasNaoLidos) || '')
+      + ((window.MotorPrincipal ? window.MotorPrincipal.alertas().naoLidos : (window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.alertasNaoLidos)) || '')
       + '</span></button></div></div>'
       + '<div class="cab__toast" role="status"></div>'
       + '</header>'

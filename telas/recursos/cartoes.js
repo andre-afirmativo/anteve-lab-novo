@@ -12,24 +12,22 @@
   function centavos(v){return Math.round((Number(v)||0)*100);}
   function dataBR(iso){return window.CampoData.dataBR(iso);}
   function dados(){
-    const raiz=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});
-    raiz.recursos=raiz.recursos||{};
-    if(!Array.isArray(raiz.recursos.cartoes))raiz.recursos.cartoes=[];
-    raiz.recursos.cartoes=raiz.recursos.cartoes.map(function(c){
+    const lista=window.MotorPrincipal?window.MotorPrincipal.cartoes():[];
+    lista.forEach(function(c){
       if(c.limitCents===undefined&&c.limite!==undefined)c.limitCents=centavos(c.limite);
       if(c.name===undefined)c.name=c.nome||'Cartão';
       if(c.closingDay===undefined)c.closingDay=20;
       if(c.dueDay===undefined)c.dueDay=Number(String(c.vencimento||'').slice(8,10))||5;
       if(!Array.isArray(c.purchases))c.purchases=[];
       if(c.fatura&&c.purchases.length===0)c.purchases.push({id:c.id+'-legado',description:'Fatura anterior',date:mesRef()+'-10',amountCents:centavos(c.fatura),installments:1});
-      return c;
     });
-    if(!raiz.recursos.cartoes.length)raiz.recursos.cartoes=[
+    if(!lista.length)lista.push(
       {id:'cartao-01',name:'Cartão principal',closingDay:20,dueDay:10,limitCents:800000,color:'grafite',tone:0,purchases:[{id:'compra-01',description:'Compras do mês',date:'2026-12-10',amountCents:124050,installments:1}]},
       {id:'cartao-02',name:'Cartão digital',closingDay:25,dueDay:15,limitCents:350000,color:'prata',tone:0,purchases:[{id:'compra-02',description:'Compras digitais',date:'2026-12-08',amountCents:68520,installments:1}]}
-    ];
-    return raiz.recursos.cartoes;
+    );
+    return lista;
   }
+  function marcarAlteracao(){if(window.MotorPrincipal)window.MotorPrincipal.marcarAlteracao();}
   function config(c, data) {
     const historico=(c.history||[]).filter(function(h){return !h.effectiveDate||h.effectiveDate<=data;}).sort(function(a,b){return String(a.effectiveDate||'').localeCompare(String(b.effectiveDate||''));});
     const h=historico[historico.length-1]||{};
@@ -125,7 +123,7 @@
       }else{
         lista.push({id:'cartao-'+Date.now(),name:nome,closingDay:closing,dueDay:due,color:color,tone:Number(cardForm.elements.tone.value)||0,limitCents:limit===''?undefined:centavos(limit),purchases:[],history:[]});
       }
-      formulario='';cartaoAtual=null;render();return;
+      marcarAlteracao();formulario='';cartaoAtual=null;render();return;
     }
     const buy=e.target.closest('[data-compra-cartao]');
     if(buy){
@@ -135,6 +133,7 @@
       const amount=Number(buy.elements.amount.value),installments=Number(buy.elements.installments.value);
       if(!Number.isFinite(amount)||amount<=0||!Number.isInteger(installments)||installments<1||installments>36)return;
       c.purchases.push({id:'compra-'+Date.now(),description:buy.elements.description.value.trim(),date:buy.elements.date.value,amountCents:centavos(amount),installments:installments,installmentMode:buy.elements.mode.value});
+      marcarAlteracao();
       formulario='';cartaoAtual=null;render();
     }
   }
@@ -144,7 +143,7 @@
     const pu=e.target.closest('[data-cartao-compra]');if(pu){formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
     const de=e.target.closest('[data-cartao-excluir]');if(de){excluirId=de.dataset.cartaoExcluir;render();return;}
     if(e.target.closest('[data-cartao-cancelar]')){formulario='';excluirId=null;render();return;}
-    if(e.target.closest('[data-cartao-confirmar]')){const a=dados(),i=a.findIndex(function(x){return x.id===excluirId;});if(i>=0)a.splice(i,1);formulario='';excluirId=null;render();}
+    if(e.target.closest('[data-cartao-confirmar]')){const a=dados(),i=a.findIndex(function(x){return x.id===excluirId;});if(i>=0)a.splice(i,1);marcarAlteracao();formulario='';excluirId=null;render();}
   }
   function abrir(){tela=window.TelaInterna.abrir('Cartões','cartoes');if(!tela)return;tela.el.addEventListener('click',click);tela.el.addEventListener('submit',submit);formulario='';cartaoAtual=null;excluirId=null;render();}
   document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();});

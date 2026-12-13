@@ -59,19 +59,7 @@
   }
 
   function dados() {
-    const raiz = window.DADOS_FICTICIOS || (window.DADOS_FICTICIOS = {});
-    raiz.recursos = raiz.recursos || {};
-    if (!Array.isArray(raiz.recursos.contas)) {
-      raiz.recursos.contas = [
-        { id: 'conta-demo-01', nome: 'Conta principal', tipo: 'banco', cor: 'verde', tonalidade: 45, arquivada: false, rendaFixa: [], rendaVariavel: [] },
-        { id: 'conta-demo-02', nome: 'Carteira do dia a dia', tipo: 'carteira', cor: 'azul', tonalidade: 50, arquivada: false, rendaFixa: [], rendaVariavel: [] }
-      ];
-    }
-    raiz.recursos.contas.forEach(function (c) {
-      if (!Array.isArray(c.rendaFixa)) c.rendaFixa = [];
-      if (!Array.isArray(c.rendaVariavel)) c.rendaVariavel = [];
-    });
-    return raiz.recursos.contas;
+    return window.MotorContas ? window.MotorContas.listar() : [];
   }
 
   function cor(id) { return CORES.find(function (c) { return c.id === id; }) || CORES[0]; }
@@ -159,7 +147,8 @@
   }
 
   function formularioRendaFixa(c) {
-    const edit = rfEditId ? c.rendaFixa.find(function (x) { return x.id === rfEditId; }) : null;
+    const listaRendaFixa = window.MotorContas ? window.MotorContas.rendaFixa(c.id) : (c.rendaFixa || []);
+    const edit = rfEditId ? listaRendaFixa.find(function (x) { return x.id === rfEditId; }) : null;
     const mod = edit ? edit.modalidade : 'Pós-fixado CDI';
     const opts = MODALIDADES_RF.map(function (m) {
       return '<option value="' + esc(m) + '"' + (m === mod ? ' selected' : '') + '>' + esc(m) + '</option>';
@@ -180,7 +169,7 @@
   }
 
   function blocoRendaFixa(c) {
-    const lista = c.rendaFixa || [];
+    const lista = window.MotorContas ? window.MotorContas.rendaFixa(c.id) : (c.rendaFixa || []);
     const totalAplicado = lista.reduce(function (s, x) { return s + (Number(x.valor) || 0); }, 0);
     const rendimentoBruto = totalAplicado * 0.012; // estimativa fictícia
     const saldoLiquido = totalAplicado + rendimentoBruto * 0.825;
@@ -215,7 +204,8 @@
 
 
   function formularioRendaVariavel(c) {
-    const edit = rvEditId ? c.rendaVariavel.find(function (x) { return x.id === rvEditId; }) : null;
+    const listaRendaVariavel = window.MotorContas ? window.MotorContas.rendaVariavel(c.id) : (c.rendaVariavel || []);
+    const edit = rvEditId ? listaRendaVariavel.find(function (x) { return x.id === rvEditId; }) : null;
     const classeAtual = edit ? edit.classe : '';
     const classes = [
       ['acao', 'Ação'],
@@ -238,7 +228,7 @@
   }
 
   function blocoRendaVariavel(c) {
-    const lista = c.rendaVariavel || [];
+    const lista = window.MotorContas ? window.MotorContas.rendaVariavel(c.id) : (c.rendaVariavel || []);
     const valorAtual = lista.reduce(function (s, x) { return s + (Number(x.valorAtual) || 0); }, 0);
     const valorInvestido = lista.reduce(function (s, x) { return s + (Number(x.valorInvestido) || 0); }, 0);
     const resultadoAberto = lista.reduce(function (s, x) {
@@ -345,7 +335,7 @@
       const id = rvExc.dataset.rvExcluir;
       pedirConfirmacao('rv:' + id, function () {
         const c = dados().find(function (x) { return x.id === contaAbertaId; });
-        if (c) c.rendaVariavel = c.rendaVariavel.filter(function (x) { return x.id !== id; });
+        if (window.MotorContas) window.MotorContas.excluirRendaVariavel(contaAbertaId, id);
         render();
       });
       return;
@@ -360,7 +350,7 @@
       const id = rfExc.dataset.rfExcluir;
       pedirConfirmacao('rf:' + id, function () {
         const c = dados().find(function (x) { return x.id === contaAbertaId; });
-        if (c) c.rendaFixa = c.rendaFixa.filter(function (x) { return x.id !== id; });
+        if (window.MotorContas) window.MotorContas.excluirRendaFixa(contaAbertaId, id);
         render();
       });
       return;
@@ -368,14 +358,13 @@
 
     const novo = e.target.closest('[data-conta-nova]'); if (novo) { abrirFormulario('novo'); return; }
     const editar = e.target.closest('[data-conta-editar]'); if (editar) { abrirFormulario('editar', editar.dataset.contaEditar); return; }
-    const arquivar = e.target.closest('[data-conta-arquivar]'); if (arquivar) { const c = dados().find(function (x) { return x.id === arquivar.dataset.contaArquivar; }); if (c) c.arquivada = true; render(); return; }
-    const reativar = e.target.closest('[data-conta-reativar]'); if (reativar) { const c = dados().find(function (x) { return x.id === reativar.dataset.contaReativar; }); if (c) c.arquivada = false; render(); return; }
+    const arquivar = e.target.closest('[data-conta-arquivar]'); if (arquivar) { if (window.MotorContas) window.MotorContas.arquivar(arquivar.dataset.contaArquivar); render(); return; }
+    const reativar = e.target.closest('[data-conta-reativar]'); if (reativar) { if (window.MotorContas) window.MotorContas.reativar(reativar.dataset.contaReativar); render(); return; }
     const excluir = e.target.closest('[data-conta-excluir]');
     if (excluir) {
       const id = excluir.dataset.contaExcluir;
       pedirConfirmacao('conta:' + id, function () {
-        const lista = dados(), idx = lista.findIndex(function (x) { return x.id === id; });
-        if (idx >= 0) lista.splice(idx, 1);
+        if (window.MotorContas) window.MotorContas.excluir(id);
         render();
       });
       return;
@@ -407,9 +396,7 @@
         taxa: fRf.elements.taxa.value.trim() || '100',
         vencimento: (fRf.elements.vencimento && fRf.elements.vencimento.value) || ''
       };
-      const atual = rfEditId ? c.rendaFixa.find(function (x) { return x.id === rfEditId; }) : null;
-      if (atual) Object.assign(atual, item);
-      else c.rendaFixa.push(Object.assign({ id: 'rf-' + Date.now() }, item));
+      if (window.MotorContas) window.MotorContas.salvarRendaFixa(c.id, item, rfEditId);
       rfModo = ''; rfEditId = null; render();
       return;
     }
@@ -425,9 +412,7 @@
       const nomesClasse = { acao:'Ação', fii:'Fundo imobiliário (FII)', etf:'ETF', bdr:'BDR' };
       if (!ticker || !nome || !nomesClasse[classe]) return;
       const item = { ticker:ticker, nome:nome, classe:classe, classeNome:nomesClasse[classe] };
-      const atual = rvEditId ? c.rendaVariavel.find(function (x) { return x.id === rvEditId; }) : null;
-      if (atual) Object.assign(atual, item);
-      else c.rendaVariavel.push(Object.assign({ id:'rv-' + Date.now() }, item));
+      if (window.MotorContas) window.MotorContas.salvarRendaVariavel(c.id, item, rvEditId);
       rvModo = ''; rvEditId = null; render();
       return;
     }
@@ -435,8 +420,7 @@
     const f = e.target.closest('[data-conta-form]'); if (!f) return; e.preventDefault();
     const nome = f.elements.nome.value.trim(); if (!nome) return;
     const item = { nome: nome, tipo: rascunho.tipo, cor: rascunho.cor, tonalidade: Number(f.elements.tonalidade.value), arquivada: false };
-    const lista = dados(), atual = lista.find(function (c) { return c.id === contaId; });
-    if (atual) Object.assign(atual, item); else lista.push(Object.assign({ id: 'conta-' + Date.now(), rendaFixa: [], rendaVariavel: [] }, item));
+    if (window.MotorContas) window.MotorContas.salvar(item, contaId);
     modo = ''; contaId = null; rascunho = null; render();
   }
 

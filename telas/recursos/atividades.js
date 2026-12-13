@@ -17,7 +17,7 @@
   function labelTipo(key){const found=filtros.find(function(x){return x[1]===key;});return found?found[0]:'Saída';}
   function periodo(){
     const iso=window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():new Date().toISOString().slice(0,10));
-    const p=String(iso).split('-').map(Number),meses=window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.meses||[];
+    const p=String(iso).split('-').map(Number),meses=window.MotorPrincipal?window.MotorPrincipal.obterMeses():((window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.meses)||[]);
     const mes=meses.find(function(m){return m.ano===p[0]&&m.mes===p[1];});
     return {mes:mes||null,rotulo:new Date(p[0],p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
   }
@@ -38,7 +38,7 @@
     const d=periodo(),rows=movimentos(),entradas=rows.filter(function(r){return Number(r.valor)>0;}).reduce(function(s,r){return s+Number(r.valor);},0);
     const saidas=rows.filter(function(r){return Number(r.valor)<0;}).reduce(function(s,r){return s+Math.abs(Number(r.valor));},0);
     const total=rows.reduce(function(s,r){return s+Number(r.valor||0);},0);
-    const lixeira=(window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.historicoAtividades)||[];
+    const raiz=window.MotorPrincipal?window.MotorPrincipal.obterDados():(window.DADOS_FICTICIOS||{}),lixeira=raiz.historicoAtividades||[];
     const history=lixeira.slice().sort(function(a,b){return String(b.data||b.at||'').localeCompare(String(a.data||a.at||''));});
     const body=rows.slice(0,limite);
     const countLabel=rows.length+' '+(rows.length===1?'movimentação':'movimentações');

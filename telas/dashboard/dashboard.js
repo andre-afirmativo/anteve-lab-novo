@@ -1,5 +1,5 @@
 (function(){
- const DASH=(window.DADOS_FICTICIOS||{}).dashboard||{};
+ const DASH=window.MotorPrincipal?window.MotorPrincipal.dashboard():((window.DADOS_FICTICIOS||{}).dashboard||{});
  const MOEDA=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
  const ROTULOS=['Alim.','Moradia','Transp.','Saúde','Serv.','Lazer'];
  function escapar(valor){return String(valor).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

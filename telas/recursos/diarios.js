@@ -4,7 +4,7 @@
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   function hoje(){return window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():window.CampoData.dataISO(new Date()));}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function raiz(){const d=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});d.recursos=d.recursos||{};if(!d.recursos.diarios)d.recursos.diarios={limite:180};return d;}
+  function raiz(){const d=window.MotorPrincipal?window.MotorPrincipal.obterDados():(window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={}));d.recursos=d.recursos||{};if(!d.recursos.diarios)d.recursos.diarios=window.MotorPrincipal?window.MotorPrincipal.diarios():{limite:180};return d;}
   function mensal(data){
     const p=String(data).split('-').map(Number),d=raiz();
     d.meses=Array.isArray(d.meses)?d.meses:[];
@@ -34,7 +34,8 @@
     const nome=f.elements.nome.value.trim(),categoria=f.elements.categoria.value.trim(),valor=Number(f.elements.valor.value),data=f.elements.data.value;
     if(!nome||!categoria||!Number.isFinite(valor)||valor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data))return;
     const p=data.split('-').map(Number);
-    mensal(data).movimentacoes.push({id:'diario-'+Date.now(),data:data,nome:nome,categoria:categoria,tipo:'saida',tipoLancamento:'diarios',valor:-valor});
+    const registro={id:'diario-'+Date.now(),data:data,nome:nome,categoria:categoria,tipo:'saida',tipoLancamento:'diarios',valor:-valor};
+    if(window.MotorPrincipal)window.MotorPrincipal.adicionarMovimentacao(registro);else mensal(data).movimentacoes.push(registro);
     formulario=false;render(data);
     document.dispatchEvent(new CustomEvent('movimentacoes-atualizadas',{detail:{data:data}}));
   }

@@ -7,12 +7,12 @@
   function cent(value){return Math.round((Number(value)||0)*100);}
   function periodo(){
     const iso=window.PeriodoApp?window.PeriodoApp.dataISO():(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():new Date().toISOString().slice(0,10));
-    const p=String(iso).split('-').map(Number),months=window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.meses||[];
+    const p=String(iso).split('-').map(Number),months=window.MotorPrincipal?window.MotorPrincipal.obterMeses():((window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.meses)||[]);
     return{iso:iso,ano:p[0],mes:p[1],registro:months.find(function(m){return m.ano===p[0]&&m.mes===p[1];})||null,
       label:new Date(p[0],p[1]-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
   }
   function tipoLinha(item){return window.LinhaMovimentacao?window.LinhaMovimentacao.tipo(item):(item.tipo==='entrada'?'entrada':'saida');}
-  function recursos(){const root=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});root.recursos=root.recursos||{};return root.recursos;}
+  function recursos(){if(window.MotorPrincipal)return window.MotorPrincipal.obterRecursos();const root=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});root.recursos=root.recursos||{};return root.recursos;}
   function economiaDados(){
     const r=recursos().economia||{totalGuardado:4250,goalPercent:10,rendimentoLiquido:75,aportes:[
       {id:'aporte-01',descricao:'Aporte inicial',valor:500,data:'2026-12-02'},

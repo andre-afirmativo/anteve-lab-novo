@@ -121,6 +121,7 @@
   }
   function localizarMes(dados,iso,criar){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||Number.isNaN(new Date(iso+'T00:00:00').getTime()))return null;
+    if(window.MotorPrincipal)return window.MotorPrincipal.obterMes(iso,!!criar);
     const p=iso.split('-').map(Number),ano=p[0],mesN=p[1];let mes=(dados.meses||[]).find(function(m){return m.ano===ano&&m.mes===mesN;});
     if(!mes&&criar){dados.meses=Array.isArray(dados.meses)?dados.meses:[];mes={ano:ano,mes:mesN,resumo:{inicial:0,saldo:0,previsto:0},serieSaldo:[],movimentacoes:[]};dados.meses.push(mes);}
     if(mes&&!Array.isArray(mes.movimentacoes))mes.movimentacoes=[];
@@ -162,7 +163,15 @@
     if(tipoAtual==='diarios')registro.orcamento=form.elements.orcamento.value;
     const antigo=idEdicao?localizarItem(dados,idEdicao):null,mesDestino=localizarMes(dados,data,true);
     if(!mesDestino){erro.textContent='A data informada não é válida.';return;}
-    if(antigo){
+    if(window.MotorPrincipal){
+      if(antigo&&antigo.mes===mesDestino){
+        ['parcelas','modalidade','cartao','contaEconomia','orcamento'].forEach(function(chave){delete antigo.item[chave];});
+        window.MotorPrincipal.atualizarMovimentacao(idEdicao,registro);
+      }else{
+        if(antigo)window.MotorPrincipal.excluirMovimentacao(idEdicao);
+        window.MotorPrincipal.adicionarMovimentacao(registro);
+      }
+    }else if(antigo){
       if(antigo.mes===mesDestino){
         ['parcelas','modalidade','cartao','contaEconomia','orcamento'].forEach(function(chave){delete antigo.item[chave];});
         Object.assign(antigo.item,registro);

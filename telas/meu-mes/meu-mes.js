@@ -3,7 +3,7 @@
    Miolo isolado: resumos, gráfico, seleção semanal/mensal e movimentações.
    ========================================================================== */
 (function () {
-  const DADOS = window.DADOS_FICTICIOS || { meses: [] };
+  const DADOS = window.MotorPrincipal ? window.MotorPrincipal.obterDados() : (window.DADOS_FICTICIOS || { meses: [] });
   const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const CABECALHO_MES = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];

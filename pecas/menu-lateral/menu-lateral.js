@@ -167,6 +167,11 @@
         mostrarSobre(true);
         return;
       }
+      if (it.dataset.menuItem === 'sair') {
+        fechar();
+        if (window.AcessoApp && typeof window.AcessoApp.sair === 'function') window.AcessoApp.sair();
+        return;
+      }
       if (window.MenuLateralTelas && typeof window.MenuLateralTelas.abrir === 'function' && window.MenuLateralTelas.abrir(it.dataset.menuItem)) {
         fechar();
         return;

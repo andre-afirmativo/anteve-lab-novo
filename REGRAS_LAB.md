@@ -78,3 +78,9 @@ As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o
 - **Regra 13 (Folha inferior única para seletores):** Calendário (incluindo o seletor do Cabeçalho), Menu suspenso e Seletor de Emojis devem abrir em uma folha inferior própria, fixa à viewport e acima do Menu inferior, com fundo escurecido atrás. A camada usa `position: fixed`, ocupa a largura disponível, fica ancorada em `bottom: 0` e usa `z-index: 65`. A folha deve permanecer integralmente na tela, respeitar a área segura do aparelho, permitir rolagem somente dentro de seu conteúdo e fechar ao tocar fora, pressionar Escape ou acionar o botão `✕`. As peças únicas continuam sendo `base/campo-data.js` + `pecas/calendario/`, `base/campo-selecao.js` e `pecas/seletor-emoji/`; não criar cópias por tela.
 
 - **Regra 14 (Anti-quebra de linha e adaptação de tela):** Em larguras a partir de 360px, valores monetários, datas, botões, abas, rótulos de métricas e títulos do Cabeçalho não podem quebrar linha. Usar `white-space: nowrap` e tamanhos responsivos com `clamp(...)` nos elementos de conteúdo curto. Rótulos e nomes longos devem respeitar `min-width: 0`, `overflow: hidden` e `text-overflow: ellipsis`, sem aumentar a largura dos cards ou da página. O documento e o `body` devem impedir rolagem horizontal; áreas internas que precisem de navegação horizontal devem fazê-lo dentro do próprio componente.
+
+
+### Regra 15 — Motores independentes e sincronização
+- `motor/principal.js` centraliza movimentações, resumos, Cartões, Diários, Economia e alertas sobre `window.DADOS_FICTICIOS`.
+- `motor/contas.js` administra exclusivamente Contas, Renda Fixa e Renda Variável, sem dependência do MotorPrincipal.
+- `motor/sync.js` mantém cache local em `localStorage`, debounce de 1500 ms e estados `ocioso / salvando / salvo`, preparado para `/api/v49/` sem chamadas externas nesta etapa.

@@ -8,7 +8,7 @@
   function mesAtual(){return selecionado().slice(0,7);}
   function nomeTipo(item){const k=window.LinhaMovimentacao.tipo(item);return ({entrada:'Entrada',saida:'Saída',diarios:'Diários',cartao:'Cartão',economia:'Economias'})[k]||'Saída';}
   function montarPacote(periodMode,values,types){
-    const root=window.DADOS_FICTICIOS||{},all=root.meses||[];
+    const root=window.MotorPrincipal?window.MotorPrincipal.obterDados():(window.DADOS_FICTICIOS||{}),all=window.MotorPrincipal?window.MotorPrincipal.obterMeses():(root.meses||[]);
     let months=[];
     if(periodMode==='current')months=[mesAtual()];
     else if(periodMode==='month'){
