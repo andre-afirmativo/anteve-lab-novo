@@ -66,6 +66,12 @@
     }
     return '';
   }
+  const IC={
+    reabrir:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    encerrar:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
+    editar:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    excluir:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'
+  };
   function render(){
     if(!tela)return;
     const list=dados(),count={};abas.forEach(function(a){count[a[0]]=list.filter(function(g){return status(g)===a[0];}).length;});
@@ -75,7 +81,14 @@
       const events=(g.events||[]).filter(function(e){return !e.voided;}).slice().reverse();
       const squares=g.slots.map(function(s,i){const st=slotStatus(s);return'<button type="button" class="rf__slot" data-slot="'+s.id+'" data-status="'+st+'" '+(g.closedAt?'disabled':'')+'><small>#'+(i+1)+'</small><strong>'+(s.targetCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</strong>'+(st==='done'?'✓':'')+'</button>';}).join('');
       const selectedSlot=selected&&selected.goalId===g.id?g.slots.find(function(s){return s.id===selected.slotId;}):null;
-      return '<article class="rf__card rf__desafio"><div class="rf__nota-topo"><strong>'+esc(g.name)+'</strong><div class="rf__inline-acoes"><button type="button" class="rf__texto-botao" data-desafio-close="'+g.id+'">'+(g.closedAt?'Reabrir':'Encerrar')+'</button><button type="button" class="rf__texto-botao" data-desafio-edit="'+g.id+'">Editar</button><button type="button" class="rf__texto-botao" data-desafio-delete="'+g.id+'">Excluir</button></div></div>'
+      const acaoTopo=g.closedAt?'Reabrir':'Encerrar';
+      return '<article class="rf__card rf__desafio"><div class="rf__nota-topo"><strong>'+esc(g.name)+'</strong><div class="rf__inline-acoes">'
+        +'<button type="button" class="rf__icone-acao" data-desafio-close="'+g.id+'" aria-label="'+acaoTopo+'" title="'+acaoTopo+'">'+(g.closedAt?IC.reabrir:IC.encerrar)+'</button>'
+        +'<button type="button" class="rf__icone-acao" data-desafio-edit="'+g.id+'" aria-label="Editar" title="Editar">'+IC.editar+'</button>'
+        +'<button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-desafio-delete="'+g.id+'" aria-label="Excluir" title="Excluir">'+IC.excluir+'</button>'
+        +'</div></div>'
+        +(confirmId===g.id?'<div class="rf__confirmar"><p>Excluir desafio?</p><button type="button" class="rf__texto-botao" data-desafio-cancelar>Cancelar</button><button type="button" class="rf__texto-botao" data-desafio-confirmar>Confirmar exclusão</button></div>':'')
+        +(formMode==='edit'&&editingId===g.id?formHTML(g):'')
         +'<div class="rf__hero-pair"><strong>'+moeda.format(saved/100)+'</strong><span>/ '+moeda.format(g.targetCents/100)+'</span></div><div class="rf__trilho"><span style="width:'+pct.toFixed(1)+'%"></span></div>'
         +'<p class="rf__nota">'+pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% · Prazo '+window.CampoData.dataBR(g.end)+' · Falta '+moeda.format(missing/100)+(left<0?' · Prazo vencido':'')+'</p>'
         +(show?'<div class="rf__guidance"><h4>Ritmo sugerido</h4><div><span>Por dia</span><strong>'+moeda.format(Math.ceil(missing/left)/100)+'</strong></div><div><span>Por semana</span><strong>'+moeda.format(Math.ceil(missing/Math.max(1,left/7))/100)+'</strong></div><div><span>Por mês</span><strong>'+moeda.format(Math.ceil(missing/Math.max(1,left/30))/100)+'</strong></div></div>':'')
@@ -87,10 +100,10 @@
           +(slotStatus(selectedSlot)!=='done'?'<button type="button" class="rf__texto-botao" data-slot-partial="'+selectedSlot.id+'">Aporte parcial</button><button type="button" class="rf__texto-botao" data-slot-adjust="'+selectedSlot.id+'">Ajustar valor do quadrado</button>'+(formMode==='partial'||formMode==='adjust'?formHTML(g):''):'')+'</section>':'')
         +'<details class="rf__manage"><summary>Histórico de aportes · '+events.length+'</summary><div class="rf__manage-body"><ul class="rf__lista">'+(events.map(function(ev){return'<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:ev.id,nome:'Aporte · '+g.name+' · quadrado #'+(g.slots.findIndex(function(s){return s.id===ev.slotId;})+1),data:ev.date,tipo:'saida',tipoLancamento:'economia',valor:ev.amountCents/100},{clicavel:false})+'</div><button type="button" class="rf__texto-botao" data-event-void="'+ev.id+'">Reverter</button></li>';}).join('')||'<li class="rf__vazio">Nenhum aporte registrado.</li>')+'</ul></div></details></article>';
     }).join('');
-    const g=dados().find(function(x){return x.id===editingId;});
-    tela.corpo.innerHTML='<section class="rf"><button type="button" class="rf__botao" data-desafio-novo>+ Criar desafio</button><nav class="rf__filtros rf__filtros--quatro">'+abas.map(function(a){return'<button type="button" data-desafio-filter="'+a[0]+'" class="'+(filter===a[0]?'rf__filtro--ativo':'')+'">'+a[1]+(count[a[0]]?' · '+count[a[0]]:'')+'</button>';}).join('')+'</nav>'
-      +(cards||'<p class="rf__vazio">Nenhum desafio nesta aba.</p>')+(formMode?formHTML(formMode==='edit'?g:null):'')
-      +(confirmId?'<div class="rf__confirmar"><p>Excluir desafio?</p><button type="button" class="rf__texto-botao" data-desafio-cancelar>Cancelar</button><button type="button" class="rf__texto-botao" data-desafio-confirmar>Confirmar exclusão</button></div>':'')
+    tela.corpo.innerHTML='<section class="rf"><button type="button" class="rf__botao" data-desafio-novo>+ Criar desafio</button>'
+      +(formMode==='create'?formHTML(null):'')
+      +'<nav class="rf__filtros rf__filtros--quatro">'+abas.map(function(a){return'<button type="button" data-desafio-filter="'+a[0]+'" class="'+(filter===a[0]?'rf__filtro--ativo':'')+'">'+a[1]+(count[a[0]]?' · '+count[a[0]]:'')+'</button>';}).join('')+'</nav>'
+      +(cards||'<p class="rf__vazio">Nenhum desafio nesta aba.</p>')
       +'</section>';
     window.CampoData.iniciar(tela.corpo);
   }

@@ -325,8 +325,11 @@
 .ct__faixa{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:var(--radius-md);font-weight:700;max-width:100%}
 .ct__faixa-icone{display:inline-flex;width:20px;height:20px;flex-shrink:0}
 .ct__faixa-icone svg{width:20px;height:20px}
-.ct__item--coluna{display:flex;flex-direction:column;gap:10px}
-.ct__item-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ct__item--coluna{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ct__item-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap}
+.rf__icone-acao{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:var(--radius-md);background:transparent;color:var(--color-text-muted);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.rf__icone-acao:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.rf__icone-acao--perigo:hover{color:var(--negative)}
 .ct__acessar{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:var(--font-size-sm);font-weight:600;padding:7px 12px;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap}
 .ct__acessar:hover{background:var(--color-surface-muted)}
 .ct__barra-icones{display:flex;align-items:center;justify-content:flex-end;gap:6px;border-top:1px solid var(--color-border);padding-top:8px}

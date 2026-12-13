@@ -15,8 +15,8 @@
 .cab__mes .cab__icon-btn svg{width:17px;height:17px}
 .cab__mes-btn{position:relative;flex:1 1 auto;min-width:0;max-width:100%;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 0;border-radius:var(--radius-md);font-family:inherit;overflow:visible}
 .cab__mes-btn:hover,.cab__mes-btn:focus-visible{background:var(--cab-hover);outline:none}
-.cab__mes-nome{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(1rem,4.5vw,1.35rem);font-weight:700;line-height:1.1;white-space:nowrap}
-.cab__mes-nome--dia{font-size:clamp(.82rem,3.4vw,1rem)}
+.cab__mes-nome{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.95rem,3.8vw,1.15rem);font-weight:700;line-height:1.15;white-space:nowrap}
+.cab__mes-nome--dia{font-size:clamp(.95rem,3.8vw,1.15rem)}
 .cab__mes-seta{position:absolute;top:calc(100% - 4px);left:50%;display:flex;flex:0 0 14px;width:14px;height:14px;margin:0;transform:translateX(-50%);transition:transform .2s ease;color:var(--action)}
 .cab__mes-btn[aria-expanded=true] .cab__mes-seta{transform:translateX(-50%) rotate(180deg)}
 .cab__seletor-overlay{position:fixed;inset:0;z-index:65;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.48);overscroll-behavior:contain}
