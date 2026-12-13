@@ -489,3 +489,6 @@
 .mm__semana-mes strong{font-size:clamp(.72rem,3vw,.86rem);font-weight:600;white-space:nowrap}
 .mm__semana-mes--ativa{border-color:var(--color-border);background:var(--color-surface-muted);color:var(--color-text)}
 .mm__semana-mes:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:2px}
+
+.mm__grafico-semana{overflow:visible}
+.mm__grafico{margin-inline:calc(var(--space-4) * -1);width:calc(100
