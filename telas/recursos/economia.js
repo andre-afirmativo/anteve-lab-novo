@@ -50,7 +50,7 @@
     const historyDeposit=r.registros.filter(function(x){return x.tipo==='deposito';});
     const historyWithdraw=r.registros.filter(function(x){return x.tipo==='retirada';});
     tela.corpo.innerHTML='<section class="rf">'
-      +'<section class="rf__meta-economia"><div class="rf__meta-percent"><strong>'+r.percentual+'%</strong><button class="rf__meta-lock" type="button" data-economia-meta aria-label="'+(locked?'Desbloquear meta':'Salvar e bloquear meta')+'">'+iconeCadeado(!locked)+'<span>'+(locked?'Desbloquear meta':'Salvar e bloquear meta')+'</span></button></div>'
+      +'<section class="rf__meta-economia"><button class="rf__meta-toggle" type="button" data-economia-meta aria-label="'+(locked?'Desbloquear meta':'Bloquear meta')+'" aria-pressed="'+(!locked)+'"><strong>'+r.percentual+'%</strong><span class="rf__meta-toggle-icone">'+iconeCadeado(!locked)+'</span></button>'
       +'<p class="rf__apoio">Percentual aplicado às entradas do mês.</p><input class="rf__slider" type="range" min="10" max="100" step="1" value="'+r.percentual+'" '+(locked?'disabled':'')+' data-economia-slider>'
       +'<p class="rf__nota">Progresso da meta: <strong>'+r.pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</strong></p><small class="rf__nota">A meta ideal é guardar 25% ou mais do seu orçamento</small></section>'
       +'<div class="rf__resumo rf__resumo--consultas"><div><span>Entradas do mês</span><strong>'+moeda.format(r.entrada/100)+'</strong></div><div><span>Meta estimada</span><strong>'+moeda.format(r.meta/100)+'</strong></div><div><span>Líquido do mês</span><strong>'+moeda.format(r.net/100)+'</strong></div><div><span>Falta para a meta</span><strong>'+moeda.format(Math.max(0,r.faltam)/100)+'</strong></div></div>'

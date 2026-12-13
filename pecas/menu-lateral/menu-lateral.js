@@ -60,6 +60,22 @@
     raiz.querySelector('.menu__sobre').classList.toggle('menu__sobre--aberto', sim);
   }
 
+  function atualizarPerfil() {
+    if (!raiz) return;
+    let perfil = null;
+    try { perfil = JSON.parse(localStorage.getItem('anteve-lab-demo-profile-v1') || 'null'); } catch (_) {}
+    const nome = perfil && typeof perfil.firstName === 'string' ? perfil.firstName : 'Usuário';
+    const sobrenome = perfil && typeof perfil.lastName === 'string' ? perfil.lastName : 'Lab';
+    const foto = perfil && typeof perfil.photo === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(perfil.photo) ? perfil.photo : '';
+    const avatar = raiz.querySelector('.menu__avatar');
+    const nomeEl = raiz.querySelector('.menu__nome');
+    if (avatar) {
+      if (foto) avatar.innerHTML = '<img src="' + foto + '" alt="Foto do perfil">';
+      else avatar.textContent = (nome.trim().charAt(0) + sobrenome.trim().charAt(0)).toUpperCase();
+    }
+    if (nomeEl) nomeEl.textContent = (nome + ' ' + sobrenome).trim();
+  }
+
   function iniciar() {
     if (raiz) return;
     const lab = window.ANTEVE_LAB || {};
@@ -130,6 +146,7 @@
     `;
 
     document.body.appendChild(raiz);
+    atualizarPerfil();
 
     raiz.addEventListener('click', (e) => {
       const acao = e.target.closest('[data-menu-acao]');
@@ -150,6 +167,10 @@
         mostrarSobre(true);
         return;
       }
+      if (window.MenuLateralTelas && typeof window.MenuLateralTelas.abrir === 'function' && window.MenuLateralTelas.abrir(it.dataset.menuItem)) {
+        fechar();
+        return;
+      }
       document.dispatchEvent(new CustomEvent('menu-item-selecionado', { detail: { id: it.dataset.menuItem } }));
       fechar();
     });
@@ -159,5 +180,5 @@
     });
   }
 
-  window.MenuLateral = { iniciar, abrir, fechar };
+  window.MenuLateral = { iniciar, abrir, fechar, atualizarPerfil };
 })();

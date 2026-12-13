@@ -95,3 +95,10 @@ body.tc-bloqueio { overflow: hidden; }
   inset: 0;
   z-index: 55;
 }
+
+/* Subtelas de Recursos: retirar título da barra e introduções repetidas. */
+.tc.tc--recurso-sem-topo .tc__titulo,.tc.tc--recurso-sem-topo .tc__barra>span{display:none}
+.tc.tc--recurso-sem-topo .tc__barra{grid-template-columns:1fr;justify-items:end;padding-bottom:0;background:transparent;border-bottom:0}
+.tc.tc--recurso-sem-topo .tc__btn{justify-self:end}
+.tc.tc--recurso-sem-topo .tc__corpo{padding-top:0}
+.tc.tc--recurso-sem-topo .rf__apoio{display:none}

@@ -266,3 +266,13 @@
   background-position: right 12px center;
   background-size: 16px 16px;
 }
+
+/* Subtelas de Recursos sem topo redundante nem texto introdutório. */
+.tela-interna--recurso .tela-interna__topo,.tela-interna--sem-topo .tela-interna__topo{display:none}
+.tela-interna--recurso .rf__apoio{display:none}
+.rf__meta-percent{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.rf__meta-toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:100px;min-height:74px;padding:4px 10px;border:0;background:transparent;color:var(--color-text);font:inherit;cursor:pointer}
+.rf__meta-toggle strong{font-size:2rem;line-height:1.15;font-weight:750}
+.rf__meta-toggle-icone{display:flex;align-items:center;justify-content:center;color:var(--color-text-muted)}
+.rf__meta-toggle-icone svg{display:block;width:21px;height:21px}
+.rf__meta-toggle:focus-visible{outline:2px solid var(--color-text-muted);outline-offset:3px;border-radius:var(--radius-md)}

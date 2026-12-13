@@ -28,8 +28,9 @@
   /** Cria uma tela cheia. Retorna { el, corpo, abrir, fechar } */
   function criar(id, titulo) {
     const excecaoCasca = id === 'ia';
+    const recursoSemTopo = String(id).indexOf('recurso-') === 0;
     const el = document.createElement('section');
-    el.className = 'tc';
+    el.className = 'tc' + (recursoSemTopo ? ' tc--recurso-sem-topo' : '');
       if (excecaoCasca) el.classList.add('tc--casca-excecao');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', titulo);
