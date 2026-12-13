@@ -39,8 +39,12 @@
   function agendarBloqueio(){limparTemporizador();if(percentualRascunho===null)return;temporizadorBloqueio=window.setTimeout(function(){percentualRascunho=null;temporizadorBloqueio=null;if(window.TelaInterna&&window.TelaInterna.estaAtiva('economia'))render();},5000);}
   function formularioHTML(r){
     const titulo=r==='deposito'?'Guardar':'Retirar';
+    const contasAtivas=r==='deposito'&&window.MotorContas&&typeof window.MotorContas.ativas==='function'?window.MotorContas.ativas():[];
+    const campoConta=contasAtivas.length>=2
+      ?'<label>Conta de destino<select name="contaDestino" required><option value="">Selecione a conta</option>'+contasAtivas.map(function(c){return'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>';}).join('')+'</select></label>'
+      :(contasAtivas.length===1?'<input type="hidden" name="contaDestino" value="'+esc(contasAtivas[0].id)+'">':'');
     return '<form class="rf__form" data-economia-form><label>Descrição<input type="text" name="descricao" maxlength="80" placeholder="Ex.: '+(r==='deposito'?'Aporte mensal':'Retirada')+'" required></label>'
-      +'<label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required></label>'+window.CampoData.html('data','Data',hoje())
+      +'<label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required></label>'+campoConta+window.CampoData.html('data','Data',hoje())
       +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-economia-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+titulo+'</button></div></form>';
   }
   const IC_EXCLUIR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
@@ -77,22 +81,30 @@
     const f=e.target.closest('[data-economia-form]');if(!f)return;
     e.preventDefault();
     const descricao=f.elements.descricao.value.trim(),valor=Number(f.elements.valor.value),data=f.elements.data.value;
+    const contaDestino=f.elements.contaDestino?f.elements.contaDestino.value:'';
     if(!descricao||!Number.isFinite(valor)||valor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data))return;
     const d=dados(),c=centavos(valor);
     if(formulario==='retirada'&&c>centavos(d.totalGuardado))return;
+    const recId='economia-'+Date.now();
     if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
       window.MotorSync.mutarLedger(function(l){
         if(!Array.isArray(l.records))l.records=[];
         if(formulario==='retirada'){
           l.records.push({id:'economias-resgate-'+Date.now(),type:'Entrada',description:'Retirada de Economias',date:data,amountCents:c,frequency:'unico'});
         }else{
-          l.records.push({id:'economia-'+Date.now(),type:'Economias',description:descricao,date:data,amountCents:c,frequency:'unico'});
+          l.records.push({id:recId,type:'Economias',description:descricao,date:data,amountCents:c,frequency:'unico'});
         }
       });
+      if(formulario!=='retirada'&&window.MotorContas&&typeof window.MotorContas.registrarEconomia==='function'){
+        window.MotorContas.registrarEconomia(contaDestino||null,c,descricao,data,recId);
+      }
       formulario='';render();return;
     }
-    if(formulario==='retirada'){d.totalGuardado=Math.max(0,d.totalGuardado-valor);d.registros.push({id:'economia-'+Date.now(),descricao:descricao,valorCents:c,data:data,tipo:'retirada'});}
-    else{d.totalGuardado+=valor;d.registros.push({id:'economia-'+Date.now(),descricao:descricao,valorCents:c,data:data,tipo:'deposito'});}
+    if(formulario==='retirada'){d.totalGuardado=Math.max(0,d.totalGuardado-valor);d.registros.push({id:recId,descricao:descricao,valorCents:c,data:data,tipo:'retirada'});}
+    else{
+      d.totalGuardado+=valor;d.registros.push({id:recId,descricao:descricao,valorCents:c,data:data,tipo:'deposito'});
+      if(window.MotorContas&&typeof window.MotorContas.registrarEconomia==='function')window.MotorContas.registrarEconomia(contaDestino||null,c,descricao,data,recId);
+    }
     formulario='';render();
   }
   function alterar(e){

@@ -4,7 +4,8 @@
   let tela = null, modo = '', contaId = null, rascunho = null;
   let contaAbertaId = null, abaInvest = 'variavel';
   let rfModo = '', rfEditId = null;
-  let rvModo = '', rvEditId = null;
+  let rvModo = '', rvEditId = null, rvVenderId = null;
+  let acaoConta = '', erroConta = '', b3Timer = null;
   let confirmarExcluir = null, confirmarTimer = null;
 
   const CORES = [
@@ -183,6 +184,7 @@
         + '</div>'
         + '<div class="ct__barra-icones">'
         + '<span class="ct-rf__data">' + dataBR(ap.data) + (ap.vencimento ? ' → ' + dataBR(ap.vencimento) : '') + '</span>'
+        + '<button type="button" class="rf__texto-botao" data-rf-resgatar="' + id + '">Resgatar</button>'
         + '<button type="button" class="ct__btn-icone" data-rf-editar="' + id + '" aria-label="Editar aplicação" title="Editar">' + IC_ACAO.editar + '</button>'
         + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-rf-excluir="' + id + '" aria-label="' + (conf ? 'Confirmar exclusão' : 'Excluir aplicação') + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
         + '</div></article>';
@@ -196,12 +198,12 @@
       + '<hr class="ct-det__divisoria" />'
       + '<h3 class="ct-det__secao">Renda Fixa</h3>'
       + '<button type="button" class="rf__botao ct-det__adicionar" data-rf-nova>+ Nova aplicação</button>'
+      + (erroConta && rfModo ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
       + (rfModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rfEditId ? 'Editar aplicação' : 'Nova aplicação de renda fixa') + '</h3>' + formularioRendaFixa(c) + '</section>' : '')
       + (lista.length
         ? '<div class="ct__lista">' + itensHtml + '</div>'
         : '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Nenhuma aplicação cadastrada</strong><p>Cadastre CDB, CDI, Tesouro Selic, poupança, LCI/LCA ou IPCA+ nesta conta.</p></div>');
   }
-
 
   function formularioRendaVariavel(c) {
     const listaRendaVariavel = window.MotorContas ? window.MotorContas.rendaVariavel(c.id) : (c.rendaVariavel || []);
@@ -218,62 +220,114 @@
         return '<option value="' + item[0] + '"' + (item[0] === classeAtual ? ' selected' : '') + '>' + item[1] + '</option>';
       }).join('');
     return '<form class="ct__form ct-rv__form" data-rv-form>'
-      + '<label class="ct__campo">Buscar na B3 por ticker ou nome<input type="text" name="busca" placeholder="Ex.: PETR4 ou Petrobras" autocomplete="off"></label>'
+      + (!edit ? '<label class="ct__campo">Buscar na B3 por ticker ou nome<input type="text" name="busca" data-b3-busca placeholder="Ex.: PETR4 ou Petrobras" autocomplete="off"></label><div class="ct-b3-lista" data-b3-lista hidden></div>' : '')
       + '<label class="ct__campo">Ticker<input type="text" name="ticker" required maxlength="16" placeholder="Ex.: PETR4, HGLG11, BOVA11" value="' + esc(edit ? edit.ticker : '') + '" autocomplete="off"></label>'
       + '<label class="ct__campo">Nome do ativo<input type="text" name="nome" required maxlength="100" placeholder="Ex.: Petrobras PN" value="' + esc(edit ? edit.nome : '') + '"></label>'
       + '<label class="ct__campo">Classe<select name="classe" required aria-label="Classe do ativo">' + opcoes + '</select></label>'
+      + (!edit ? '<div class="ct__acoes"><label class="ct__campo">Quantidade<input type="number" inputmode="decimal" name="quantidade" min="0.0001" step="any" required placeholder="Ex.: 1"></label>'
+        + '<label class="ct__campo">Preço unitário (R$)<input type="text" inputmode="decimal" name="preco" required placeholder="Ex.: 10,90"></label></div>' : '')
+      + (erroConta ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
       + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rv-cancelar>Cancelar</button>'
-      + '<button type="submit" class="rf__botao">' + (edit ? 'Salvar alterações' : 'Adicionar à carteira') + '</button></div>'
+      + '<button type="submit" class="rf__botao">' + (edit ? 'Salvar alterações' : 'Comprar ativo') + '</button></div>'
       + '</form>';
   }
 
   function blocoRendaVariavel(c) {
     const lista = window.MotorContas ? window.MotorContas.rendaVariavel(c.id) : (c.rendaVariavel || []);
-    const valorAtual = lista.reduce(function (s, x) { return s + (Number(x.valorAtual) || 0); }, 0);
-    const valorInvestido = lista.reduce(function (s, x) { return s + (Number(x.valorInvestido) || 0); }, 0);
-    const resultadoAberto = lista.reduce(function (s, x) {
-      const atual = Number(x.valorAtual) || 0, investido = Number(x.valorInvestido) || 0;
-      return s + (x.resultadoAberto == null ? atual - investido : Number(x.resultadoAberto) || 0);
+    const valorInvestido = lista.reduce(function (s, x) {
+      const q = Number(x.quantidade) || 0, pm = (Number(x.precoMedioCents) || 0) / 100;
+      return s + (q > 0 && pm > 0 ? q * pm : (Number(x.valorInvestido) || 0));
     }, 0);
-    const realizado = lista.reduce(function (s, x) { return s + (Number(x.resultadoRealizado) || 0); }, 0);
-    const irEstimado = lista.reduce(function (s, x) { return s + (Number(x.irEstimado) || 0); }, 0);
-    const realizadoTexto = (realizado >= 0 ? '+' : '−') + MOEDA.format(Math.abs(realizado));
+    const valorAtual = lista.reduce(function (s, x) {
+      const q = Number(x.quantidade) || 0, pm = (Number(x.precoMedioCents) || 0) / 100;
+      return s + (Number(x.valorAtual) || (q * pm));
+    }, 0);
+    const resultadoAberto = valorAtual - valorInvestido;
 
     const itensHtml = lista.map(function (ativo) {
       const id = esc(ativo.id), chave = 'rv:' + ativo.id, conf = confirmarExcluir === chave;
-      return '<article class="ct-rv__item">'
+      const q = Number(ativo.quantidade) || 0, pm = (Number(ativo.precoMedioCents) || 0) / 100;
+      const tot = q * pm;
+      const vendendo = rvVenderId === ativo.id;
+      return '<article class="ct-rv__item" style="flex-direction:column;align-items:stretch;gap:8px">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
         + '<div class="ct-rv__identidade"><strong>' + esc(ativo.ticker) + '</strong>'
-        + '<span>' + esc(ativo.nome) + ' · ' + esc(ativo.classeNome || ativo.classe) + '</span></div>'
+        + '<span>' + esc(ativo.nome) + ' · ' + esc(ativo.classeNome || ativo.classe) + '</span>'
+        + (q > 0 ? '<span>' + q + ' un · PM ' + MOEDA.format(pm) + ' · Total ' + MOEDA.format(tot) + '</span>' : '') + '</div>'
         + '<div class="ct-rv__acoes">'
+        + (q > 0 ? '<button type="button" class="rf__texto-botao" data-rv-vender="' + id + '">Vender</button>' : '')
         + '<button type="button" class="ct__btn-icone" data-rv-editar="' + id + '" aria-label="Editar ativo ' + esc(ativo.ticker) + '" title="Editar">' + IC_ACAO.editar + '</button>'
         + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-rv-excluir="' + id + '" aria-label="' + (conf ? 'Toque novamente para confirmar exclusão' : 'Excluir ativo ' + esc(ativo.ticker)) + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
-        + '</div></article>';
+        + '</div></div>'
+        + (vendendo ? '<form class="ct__form" data-rv-venda-form="' + id + '"><div class="ct__acoes"><label class="ct__campo">Qtd (máx ' + q + ')<input type="number" inputmode="decimal" name="quantidade" min="0.0001" max="' + q + '" step="any" required value="' + q + '"></label><label class="ct__campo">Preço venda (R$)<input type="text" inputmode="decimal" name="preco" required value="' + pm.toFixed(2).replace('.', ',') + '"></label></div>'
+          + (erroConta ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
+          + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rv-venda-cancelar>Cancelar</button><button type="submit" class="rf__botao">Confirmar venda</button></div></form>' : '')
+        + '</article>';
     }).join('');
 
     return '<div class="ct-det__metricas ct-rv__metricas">'
-      + '<div class="ct-det__metrica"><span>Valor atual</span><strong>' + MOEDA.format(valorAtual) + '</strong></div>'
       + '<div class="ct-det__metrica"><span>Valor investido</span><strong>' + MOEDA.format(valorInvestido) + '</strong></div>'
+      + '<div class="ct-det__metrica"><span>Valor atual</span><strong>' + MOEDA.format(valorAtual) + '</strong></div>'
       + '<div class="ct-det__metrica"><span>Resultado aberto</span><strong>' + MOEDA.format(resultadoAberto) + '</strong></div>'
       + '</div>'
-      + '<div class="ct-rv__linhas"><p>Resultado realizado: <strong>' + realizadoTexto + '</strong></p>'
-      + '<p>IR estimado das vendas no mês: <strong>' + MOEDA.format(irEstimado) + '</strong></p></div>'
       + '<hr class="ct-det__divisoria" />'
       + '<div class="ct-rv__titulo"><h3 class="ct-det__secao">Renda Variável</h3>'
-      + '<button type="button" class="rf__botao" data-rv-novo>+ Adicionar ativo</button></div>'
-      + (rvModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rvEditId ? 'Editar ativo' : 'Adicionar ativo') + '</h3>' + formularioRendaVariavel(c) + '</section>' : '')
+      + '<button type="button" class="rf__botao" data-rv-novo>+ Comprar ativo</button></div>'
+      + (rvModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rvEditId ? 'Editar ativo' : 'Comprar / adicionar ativo') + '</h3>' + formularioRendaVariavel(c) + '</section>' : '')
       + (lista.length
         ? '<div class="ct-rv__lista">' + itensHtml + '</div>'
-        : '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Nenhum ativo cadastrado</strong><p>Adicione ações, FIIs, ETFs ou BDRs nesta conta.</p></div>');
+        : '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Nenhum ativo cadastrado</strong><p>Busque ações, FIIs, ETFs ou BDRs da B3 e compre usando o saldo disponível desta conta.</p></div>');
+  }
+
+  function blocoExtrato(c) {
+    const itens = (window.MotorContas ? window.MotorContas.extrato(c.id) : (c.extrato || [])).slice().reverse();
+    if (!itens.length) return '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Sem movimentações internas</strong><p>Depósitos de Economia, transferências, compras, vendas e resgates desta conta aparecerão aqui.</p></div>';
+    return '<ul class="lm__lista">' + itens.map(function (ev) {
+      const pos = ev.sinal !== '-';
+      const cor = pos ? 'var(--positive)' : 'var(--negative)';
+      return '<li class="lm__item" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--color-border)">'
+        + '<div style="min-width:0"><strong style="display:block;font-size:var(--font-size-sm)">' + esc(ev.descricao || 'Movimentação') + '</strong><span style="font-size:var(--font-size-xs);color:var(--color-text-muted)">' + dataBR(ev.data) + '</span></div>'
+        + '<strong style="color:' + cor + ';white-space:nowrap">' + (pos ? '+' : '−') + ' ' + MOEDA.format((Number(ev.valorCents) || 0) / 100) + '</strong></li>';
+    }).join('') + '</ul>';
   }
 
   function telaAcessoConta(c) {
+    const saldoCents = window.MotorContas ? window.MotorContas.saldoLivreCents(c.id) : 0;
+    const ativas = window.MotorContas ? window.MotorContas.ativas() : dados().filter(function (x) { return !x.arquivada; });
+    const outras = ativas.filter(function (x) { return x.id !== c.id; });
+    const podeTransf = outras.length > 0;
+    const icTransf = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>';
+
+    let formAcao = '';
+    if (acaoConta === 'transf' && podeTransf) {
+      formAcao = '<section class="ct__editor"><h3 class="rf__titulo-secao">Transferir entre contas</h3><form class="ct__form" data-conta-transf-form>'
+        + '<label class="ct__campo">Conta de destino<select name="destino" required>' + outras.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.nome) + '</option>'; }).join('') + '</select></label>'
+        + '<label class="ct__campo">Valor (R$)<input type="text" inputmode="decimal" name="valor" required placeholder="Ex.: 50,00"></label>'
+        + (erroConta ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
+        + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-acao-conta-cancelar>Cancelar</button><button type="submit" class="rf__botao">Transferir</button></div></form></section>';
+    } else if (acaoConta === 'resgate') {
+      formAcao = '<section class="ct__editor"><h3 class="rf__titulo-secao">Resgatar para o app (Entrada)</h3><form class="ct__form" data-conta-resgate-form>'
+        + '<label class="ct__campo">Valor (R$) — disponível: ' + MOEDA.format(saldoCents / 100) + '<input type="text" inputmode="decimal" name="valor" required placeholder="Ex.: 50,00"></label>'
+        + '<label class="ct__campo">Descrição (opcional)<input type="text" name="descricao" maxlength="80" placeholder="Resgate — ' + esc(c.nome) + '"></label>'
+        + (erroConta ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
+        + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-acao-conta-cancelar>Cancelar</button><button type="submit" class="rf__botao">Enviar para o app</button></div></form></section>';
+    }
+
     return '<section class="rf ct-det">'
       + '<div class="ct-det__topo">' + faixaIdentidade(c, false) + '</div>'
+      + '<div class="ct-saldo">'
+      + '<div class="ct-saldo__info"><span>Saldo disponível</span><strong>' + MOEDA.format(saldoCents / 100) + '</strong></div>'
+      + '<div class="ct-saldo__acoes">'
+      + '<button type="button" class="ct-saldo__btn" data-conta-transf' + (podeTransf ? '' : ' disabled') + ' aria-label="Transferir entre contas" title="' + (podeTransf ? 'Transferir para outra conta' : 'Cadastre outra conta para transferir') + '">' + icTransf + '</button>'
+      + '<button type="button" class="rf__botao rf__botao--secundario" data-conta-resgate' + (saldoCents > 0 ? '' : ' disabled') + '>↗ Resgatar</button>'
+      + '</div></div>'
+      + formAcao
       + '<div class="ct-det__abas" role="tablist">'
       + '<button type="button" class="ct-det__aba' + (abaInvest === 'variavel' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="variavel">Renda Variável</button>'
       + '<button type="button" class="ct-det__aba' + (abaInvest === 'fixa' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="fixa">Renda Fixa</button>'
+      + '<button type="button" class="ct-det__aba' + (abaInvest === 'extrato' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="extrato">Extrato</button>'
       + '</div>'
-      + (abaInvest === 'fixa' ? blocoRendaFixa(c) : blocoRendaVariavel(c))
+      + (abaInvest === 'fixa' ? blocoRendaFixa(c) : (abaInvest === 'extrato' ? blocoExtrato(c) : blocoRendaVariavel(c)))
       + '</section>';
   }
 
@@ -319,37 +373,101 @@
     rolarParaFormulario();
   }
 
+  function mapClasseB3(raw) {
+    const t = String(raw || '').toLowerCase();
+    if (t.indexOf('fii') >= 0 || t.indexOf('imob') >= 0) return 'fii';
+    if (t.indexOf('etf') >= 0) return 'etf';
+    if (t.indexOf('bdr') >= 0) return 'bdr';
+    return 'acao';
+  }
+
+  function buscarB3(input) {
+    const q = String(input.value || '').trim();
+    const box = tela && tela.corpo.querySelector('[data-b3-lista]');
+    if (!box) return;
+    clearTimeout(b3Timer);
+    if (q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    b3Timer = setTimeout(function () {
+      box.hidden = false;
+      box.innerHTML = '<div class="ct-b3-vazio">Buscando na B3...</div>';
+      fetch('/api/v49/notes?resource=investment-search-v1&q=' + encodeURIComponent(q), { credentials: 'include' })
+        .then(function (r) { if (!r.ok) throw new Error('Busca indisponível'); return r.json(); })
+        .then(function (data) {
+          const list = Array.isArray(data && data.candidates) ? data.candidates : [];
+          if (!list.length) { box.innerHTML = '<div class="ct-b3-vazio">Nenhum ativo encontrado. Preencha manualmente abaixo.</div>'; return; }
+          box.innerHTML = list.slice(0, 12).map(function (c) {
+            const tk = esc(c.ticker || c.symbol || '');
+            const nm = esc(c.name || c.shortName || tk);
+            const cl = esc(c.assetClass || c.class || 'Ação');
+            return '<button type="button" class="ct-b3-item" data-b3-item data-ticker="' + tk + '" data-nome="' + nm + '" data-classe="' + esc(mapClasseB3(cl)) + '">'
+              + '<div><strong>' + tk + '</strong><span>' + nm + '</span></div><em>' + cl + '</em></button>';
+          }).join('');
+        })
+        .catch(function () {
+          box.innerHTML = '<div class="ct-b3-vazio">Não foi possível consultar a B3 agora. Preencha manualmente abaixo.</div>';
+        });
+    }, 280);
+  }
+
   function clicar(e) {
+    const b3Item = e.target.closest('[data-b3-item]');
+    if (b3Item) {
+      const form = tela && tela.corpo.querySelector('[data-rv-form]');
+      if (form) {
+        if (form.elements.ticker) form.elements.ticker.value = b3Item.dataset.ticker || '';
+        if (form.elements.nome) form.elements.nome.value = b3Item.dataset.nome || '';
+        if (form.elements.classe) form.elements.classe.value = b3Item.dataset.classe || 'acao';
+        if (form.elements.busca) form.elements.busca.value = b3Item.dataset.ticker || '';
+      }
+      const box = tela && tela.corpo.querySelector('[data-b3-lista]');
+      if (box) { box.hidden = true; box.innerHTML = ''; }
+      return;
+    }
+
     const acessar = e.target.closest('[data-conta-acessar]');
-    if (acessar) { const id = acessar.dataset.contaAcessar; const abrirConta = function(){ contaAbertaId = id; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; render(); }; if (window.SegurancaApp && typeof window.SegurancaApp.autorizarConta === 'function') { window.SegurancaApp.autorizarConta().then(function(ok){ if(ok) abrirConta(); }); } else abrirConta(); return; }
+    if (acessar) { const id = acessar.dataset.contaAcessar; const abrirConta = function(){ contaAbertaId = id; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; acaoConta = ''; erroConta = ''; render(); }; if (window.SegurancaApp && typeof window.SegurancaApp.autorizarConta === 'function') { window.SegurancaApp.autorizarConta().then(function(ok){ if(ok) abrirConta(); }); } else abrirConta(); return; }
+
+    if (e.target.closest('[data-conta-transf]')) { acaoConta = acaoConta === 'transf' ? '' : 'transf'; erroConta = ''; render(); return; }
+    if (e.target.closest('[data-conta-resgate]')) { acaoConta = acaoConta === 'resgate' ? '' : 'resgate'; erroConta = ''; render(); return; }
+    if (e.target.closest('[data-acao-conta-cancelar]')) { acaoConta = ''; erroConta = ''; render(); return; }
 
     const aba = e.target.closest('[data-inv-aba]');
-    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; confirmarExcluir = null; clearTimeout(confirmarTimer); render(); return; }
+    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; erroConta = ''; confirmarExcluir = null; clearTimeout(confirmarTimer); render(); return; }
 
-    if (e.target.closest('[data-rv-novo]')) { rvModo = 'novo'; rvEditId = null; rfModo = ''; rfEditId = null; render(); rolarParaFormulario(); return; }
+    if (e.target.closest('[data-rv-novo]')) { rvModo = 'novo'; rvEditId = null; rvVenderId = null; rfModo = ''; rfEditId = null; erroConta = ''; render(); rolarParaFormulario(); return; }
     const rvEdit = e.target.closest('[data-rv-editar]');
-    if (rvEdit) { rvModo = 'editar'; rvEditId = rvEdit.dataset.rvEditar; rfModo = ''; rfEditId = null; render(); rolarParaFormulario(); return; }
-    if (e.target.closest('[data-rv-cancelar]')) { rvModo = ''; rvEditId = null; render(); return; }
+    if (rvEdit) { rvModo = 'editar'; rvEditId = rvEdit.dataset.rvEditar; rvVenderId = null; rfModo = ''; rfEditId = null; erroConta = ''; render(); rolarParaFormulario(); return; }
+    if (e.target.closest('[data-rv-cancelar]')) { rvModo = ''; rvEditId = null; erroConta = ''; render(); return; }
+    const rvVend = e.target.closest('[data-rv-vender]');
+    if (rvVend) { rvVenderId = rvVenderId === rvVend.dataset.rvVender ? null : rvVend.dataset.rvVender; erroConta = ''; render(); return; }
+    if (e.target.closest('[data-rv-venda-cancelar]')) { rvVenderId = null; erroConta = ''; render(); return; }
     const rvExc = e.target.closest('[data-rv-excluir]');
     if (rvExc) {
       const id = rvExc.dataset.rvExcluir;
       pedirConfirmacao('rv:' + id, function () {
-        const c = dados().find(function (x) { return x.id === contaAbertaId; });
         if (window.MotorContas) window.MotorContas.excluirRendaVariavel(contaAbertaId, id);
         render();
       });
       return;
     }
 
-    if (e.target.closest('[data-rf-nova]')) { rfModo = 'novo'; rfEditId = null; render(); rolarParaFormulario(); return; }
+    if (e.target.closest('[data-rf-nova]')) { rfModo = 'novo'; rfEditId = null; erroConta = ''; render(); rolarParaFormulario(); return; }
     const rfEdit = e.target.closest('[data-rf-editar]');
-    if (rfEdit) { rfModo = 'editar'; rfEditId = rfEdit.dataset.rfEditar; render(); rolarParaFormulario(); return; }
-    if (e.target.closest('[data-rf-cancelar]')) { rfModo = ''; rfEditId = null; render(); return; }
+    if (rfEdit) { rfModo = 'editar'; rfEditId = rfEdit.dataset.rfEditar; erroConta = ''; render(); rolarParaFormulario(); return; }
+    if (e.target.closest('[data-rf-cancelar]')) { rfModo = ''; rfEditId = null; erroConta = ''; render(); return; }
+    const rfResg = e.target.closest('[data-rf-resgatar]');
+    if (rfResg) {
+      const id = rfResg.dataset.rfResgatar;
+      if (window.MotorContas && typeof window.MotorContas.resgatarRendaFixa === 'function') {
+        window.MotorContas.resgatarRendaFixa(contaAbertaId, id, null, hojeISO());
+      }
+      render();
+      return;
+    }
     const rfExc = e.target.closest('[data-rf-excluir]');
     if (rfExc) {
       const id = rfExc.dataset.rfExcluir;
       pedirConfirmacao('rf:' + id, function () {
-        const c = dados().find(function (x) { return x.id === contaAbertaId; });
         if (window.MotorContas) window.MotorContas.excluirRendaFixa(contaAbertaId, id);
         render();
       });
@@ -376,9 +494,43 @@
     if (e.target.closest('[data-conta-cancelar]')) { modo = ''; contaId = null; rascunho = null; render(); }
   }
 
-  function entrada(e) { if (e.target.closest('[data-conta-form]') && (e.target.name === 'nome' || e.target.name === 'tonalidade')) atualizarPreview(); }
+  function entrada(e) {
+    if (e.target && e.target.matches('[data-b3-busca]')) { buscarB3(e.target); return; }
+    if (e.target.closest('[data-conta-form]') && (e.target.name === 'nome' || e.target.name === 'tonalidade')) atualizarPreview();
+  }
 
   function submit(e) {
+    const fTransf = e.target.closest('[data-conta-transf-form]');
+    if (fTransf) {
+      e.preventDefault();
+      const dest = fTransf.elements.destino.value;
+      const val = parseValor(fTransf.elements.valor.value);
+      const res = window.MotorContas.transferir(contaAbertaId, dest, Math.round(val * 100), hojeISO());
+      if (!res.ok) { erroConta = res.erro; render(); return; }
+      acaoConta = ''; erroConta = ''; render(); return;
+    }
+
+    const fResg = e.target.closest('[data-conta-resgate-form]');
+    if (fResg) {
+      e.preventDefault();
+      const val = parseValor(fResg.elements.valor.value);
+      const desc = fResg.elements.descricao ? fResg.elements.descricao.value.trim() : '';
+      const res = window.MotorContas.resgatarParaApp(contaAbertaId, Math.round(val * 100), hojeISO(), desc);
+      if (!res.ok) { erroConta = res.erro; render(); return; }
+      acaoConta = ''; erroConta = ''; render(); return;
+    }
+
+    const fVenda = e.target.closest('[data-rv-venda-form]');
+    if (fVenda) {
+      e.preventDefault();
+      const ativoId = fVenda.dataset.rvVendaForm;
+      const q = Number(fVenda.elements.quantidade.value);
+      const p = parseValor(fVenda.elements.preco.value);
+      const res = window.MotorContas.venderAtivo(contaAbertaId, ativoId, q, p, hojeISO());
+      if (!res.ok) { erroConta = res.erro; render(); return; }
+      rvVenderId = null; erroConta = ''; render(); return;
+    }
+
     const fRf = e.target.closest('[data-rf-form]');
     if (fRf) {
       e.preventDefault();
@@ -392,12 +544,19 @@
         emissor: fRf.elements.emissor.value.trim(),
         modalidade: fRf.elements.modalidade.value,
         valor: valor,
+        valorAplicado: valor,
         data: (fRf.elements.data && fRf.elements.data.value) || hojeISO(),
+        dataAplicacao: (fRf.elements.data && fRf.elements.data.value) || hojeISO(),
         taxa: fRf.elements.taxa.value.trim() || '100',
         vencimento: (fRf.elements.vencimento && fRf.elements.vencimento.value) || ''
       };
-      if (window.MotorContas) window.MotorContas.salvarRendaFixa(c.id, item, rfEditId);
-      rfModo = ''; rfEditId = null; render();
+      if (rfEditId) {
+        if (window.MotorContas) window.MotorContas.salvarRendaFixa(c.id, item, rfEditId);
+      } else if (window.MotorContas && typeof window.MotorContas.aplicarRendaFixa === 'function') {
+        const res = window.MotorContas.aplicarRendaFixa(c.id, item);
+        if (!res.ok) { erroConta = res.erro; render(); return; }
+      }
+      rfModo = ''; rfEditId = null; erroConta = ''; render();
       return;
     }
 
@@ -411,9 +570,16 @@
       const classe = fRv.elements.classe.value;
       const nomesClasse = { acao:'Ação', fii:'Fundo imobiliário (FII)', etf:'ETF', bdr:'BDR' };
       if (!ticker || !nome || !nomesClasse[classe]) return;
-      const item = { ticker:ticker, nome:nome, classe:classe, classeNome:nomesClasse[classe] };
-      if (window.MotorContas) window.MotorContas.salvarRendaVariavel(c.id, item, rvEditId);
-      rvModo = ''; rvEditId = null; render();
+      if (rvEditId) {
+        const item = { ticker:ticker, nome:nome, classe:classe, classeNome:nomesClasse[classe] };
+        if (window.MotorContas) window.MotorContas.salvarRendaVariavel(c.id, item, rvEditId);
+      } else {
+        const qtd = Number(fRv.elements.quantidade && fRv.elements.quantidade.value);
+        const preco = parseValor(fRv.elements.preco && fRv.elements.preco.value);
+        const res = window.MotorContas.comprarAtivo(c.id, { ticker: ticker, nome: nome, classe: nomesClasse[classe], quantidade: qtd, preco: preco, data: hojeISO() });
+        if (!res.ok) { erroConta = res.erro; render(); return; }
+      }
+      rvModo = ''; rvEditId = null; erroConta = ''; render();
       return;
     }
 
@@ -427,7 +593,7 @@
   function abrir() {
     tela = window.TelaInterna.abrir('Contas', 'contas'); if (!tela) return;
     tela.el.addEventListener('click', clicar); tela.el.addEventListener('input', entrada); tela.el.addEventListener('submit', submit);
-    modo = ''; contaId = null; rascunho = null; contaAbertaId = null; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; render();
+    modo = ''; contaId = null; rascunho = null; contaAbertaId = null; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; acaoConta = ''; erroConta = ''; render();
   }
 
   window.SubtelaContas = { abrir: abrir };

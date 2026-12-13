@@ -68,8 +68,15 @@
     const listaCartoes=cartoesReais.length?cartoesReais:CARTOES;
     const cartao=tipoAtual==='cartao'?
       '<label class="flf__campo"><span>Cartão</span>'+opcoesSelect('cartao',listaCartoes,atual.cartao||listaCartoes[0][0])+'</label>':'';
-    const conta=tipoAtual==='economia'?
-      '<label class="flf__campo"><span>Conta de economia</span>'+opcoesSelect('contaEconomia',CONTAS_ECONOMIA,atual.contaEconomia||CONTAS_ECONOMIA[0][0])+'</label>':'';
+    const contasAtivas=window.MotorContas&&typeof window.MotorContas.ativas==='function'?window.MotorContas.ativas():[];
+    let conta='';
+    if(tipoAtual==='economia'&&contasAtivas.length>=2){
+      const opcoesContas=[['','Selecione a conta']].concat(contasAtivas.map(function(c){return[c.id,c.nome];}));
+      const selConta=atual.contaEconomia&&contasAtivas.some(function(c){return c.id===atual.contaEconomia;})?atual.contaEconomia:'';
+      conta='<label class="flf__campo"><span>Conta de destino</span>'+opcoesSelect('contaEconomia',opcoesContas,selConta)+'</label>';
+    }else if(tipoAtual==='economia'&&contasAtivas.length===1){
+      conta='<input type="hidden" name="contaEconomia" value="'+escapar(contasAtivas[0].id)+'">';
+    }
     const ymData=String(data||'').slice(0,7);
     const budgetsTodos=(window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.recursos&&window.DADOS_FICTICIOS.recursos.diarios&&Array.isArray(window.DADOS_FICTICIOS.recursos.diarios.budgets))?window.DADOS_FICTICIOS.recursos.diarios.budgets:[];
     const budgetsMes=budgetsTodos.filter(function(b){return b&&b.period===ymData;}).map(function(b){return [b.id,b.description||b.name||'Orçamento'];});
@@ -155,6 +162,7 @@
     const dataOk=function(iso){return /^\d{4}-\d{2}-\d{2}$/.test(iso)&&!Number.isNaN(new Date(iso+'T00:00:00').getTime());};
     const erro=form.querySelector('[data-flf-erro]');
     if(!descricao||!dataOk(data)||!Number.isFinite(valor)||valor<=0){erro.textContent='Preencha todos os campos obrigatórios (descrição, valor e data).';return;}
+    if(tipoAtual==='economia'&&form.elements.contaEconomia&&!form.elements.contaEconomia.value){erro.textContent='Selecione a conta de destino para sua Economia.';return;}
     if(tipoAtual==='diarios'&&form.elements.orcamento&&!form.elements.orcamento.value){erro.textContent='Selecione um orçamento de Diários antes de salvar.';return;}
     if(tipoAtual==='cartao'&&(!form.elements.cartao||!form.elements.cartao.value)){erro.textContent='Selecione um cartão antes de salvar.';return;}
     if(exigeParcelas&&(!Number.isInteger(parcelas)||parcelas<1||parcelas>600)){erro.textContent='Informe uma quantidade de parcelas entre 1 e 600.';return;}
@@ -179,7 +187,13 @@
     if(!mesDestino){erro.textContent='A data informada não é válida.';return;}
     if(window.MotorPrincipal){
       if(antigo){const atualizado=window.MotorPrincipal.atualizarMovimentacao(idEdicao,registro);if(!atualizado){erro.textContent='Não foi possível localizar e atualizar o lançamento original. Nenhuma alteração foi confirmada.';return;}}
-      else{const criado=window.MotorPrincipal.adicionarMovimentacao(registro);if(!criado){erro.textContent='Não foi possível salvar o lançamento. Tente novamente.';return;}}
+      else{
+        const criado=window.MotorPrincipal.adicionarMovimentacao(registro);
+        if(!criado){erro.textContent='Não foi possível salvar o lançamento. Tente novamente.';return;}
+        if(tipoAtual==='economia'&&window.MotorContas&&typeof window.MotorContas.registrarEconomia==='function'){
+          window.MotorContas.registrarEconomia(registro.contaEconomia||null,Math.round(valor*100),descricao,data,criado.id||registro.id);
+        }
+      }
     }else if(antigo){
       if(antigo.mes===mesDestino){
         ['parcelas','modalidade','cartao','contaEconomia','orcamento'].forEach(function(chave){delete antigo.item[chave];});

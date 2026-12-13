@@ -507,3 +507,21 @@
 .rf__cartao[class*="rf__cartao--"] .rf__trilho span{background:currentColor!important}
 .rf__botao{background:var(--action)!important;color:var(--on-action)!important;border-color:var(--action)!important}
 .rf__botao--secundario{background:var(--color-surface-muted)!important;color:var(--color-text)!important;border-color:var(--color-border)!important}
+
+/* Contas v0.98: Saldo livre, transferência, busca B3 e erros */
+.ct-saldo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:var(--radius-lg);background:var(--color-surface);border:1px solid var(--color-border)}
+.ct-saldo__info{display:flex;flex-direction:column;gap:2px}
+.ct-saldo__info span{font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.ct-saldo__info strong{font-size:var(--font-size-xl);font-weight:800;font-variant-numeric:tabular-nums}
+.ct-saldo__acoes{display:flex;align-items:center;gap:8px}
+.ct-saldo__btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-muted);color:var(--action);cursor:pointer}
+.ct-saldo__btn:disabled{opacity:.35;cursor:not-allowed;color:var(--color-text-muted)}
+.ct-b3-lista{display:flex;flex-direction:column;max-height:220px;overflow-y:auto;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);margin-top:-4px}
+.ct-b3-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--color-border);background:transparent;color:var(--color-text);text-align:left;cursor:pointer;font:inherit}
+.ct-b3-item:last-child{border-bottom:0}
+.ct-b3-item:hover{background:var(--color-surface-muted)}
+.ct-b3-item strong{display:block;font-size:var(--font-size-sm)}
+.ct-b3-item span{display:block;font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.ct-b3-item em{font-style:normal;font-size:var(--font-size-xs);font-weight:700;color:var(--color-text-muted);flex-shrink:0}
+.ct-b3-vazio{padding:10px 12px;font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.ct-erro{margin:0;padding:8px 10px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--negative) 14%,transparent);color:var(--negative);font-size:var(--font-size-xs);font-weight:600}
