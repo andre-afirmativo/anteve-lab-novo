@@ -1,5 +1,5 @@
 #app-header{position:fixed;top:0;left:0;right:0;z-index:35}
-#app-main{padding-top:60px}
+#app-main{padding-top:72px}
 .cab{position:relative;background:var(--cab-bg);color:var(--cab-text);box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .cab__inner{position:relative;max-width:var(--container-max);margin:0 auto;padding:var(--space-2) 8px;display:flex;align-items:center;justify-content:space-between;min-height:60px}
 .cab__icon-btn{position:relative;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:var(--radius-full);background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .15s ease}
@@ -7,7 +7,7 @@
 .cab__icon-btn svg{width:24px;height:24px}
 .cab__inner>:first-child{flex:0 0 44px;margin-right:auto}
 .cab__acoes{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:2px}.cab__acoes .cab__icon-btn{flex:0 0 36px;width:36px;height:36px}
-.cab__icon-btn--ia{color:var(--cab-ia)}
+.cab__icon-btn--ia{color:var(--action)}
 .cab__badge:empty{display:none}
 .cab__badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-full);background:var(--action);color:var(--on-action);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--cab-bg)}
 .cab__mes{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,calc(100% - 176px));display:flex;align-items:center;justify-content:center;gap:0;min-width:0;padding:0}

@@ -111,15 +111,21 @@
     const seguintes=meses.filter(function(m){return(m.ano*100+m.mes)>chaveNumero;});
     return seguintes.length?Number(seguintes[0].resumo&&seguintes[0].resumo.inicial)||0:0;
   }
+  const CORES_FAIXA = {
+    'vermelho-intenso': '#c62828',
+    'vermelho-claro': '#f05252',
+    'amarelo-muito-claro': '#f59e0b',
+    'amarelo-forte': '#e5cf46',
+    'verde-claro': '#72c96b',
+    'verde-escuro': '#16a34a'
+  };
+  function corDaFaixa(v) { return CORES_FAIXA[faixaSaldo(v)] || '#e5cf46'; }
   function escalarPontosGrafico(itens) {
-    const resumo = resumoMensal();
-    const inicial = Number(resumo.inicial) || 0;
-    const previsto = Number(resumo.previsto) || 0;
-    const valores = [inicial, previsto].concat(itens.map(function (p) { return Number(p.saldo) || 0; }));
-    const minimo = Math.min.apply(null, valores), maximo = Math.max.apply(null, valores), amplitude = maximo - minimo || 1;
-    function y(valor) { return 18 + (maximo - valor) / amplitude * 54; }
+    const valores = itens.map(function (p) { return Number(p.saldo) || 0; });
+    const minimo = Math.min.apply(null, valores), maximo = Math.max.apply(null, valores), amplitude = maximo - minimo;
+    function y(valor) { return amplitude > 0 ? (24 + (maximo - valor) / amplitude * 52) : 50; }
     itens.forEach(function (p) { p.y = y(Number(p.saldo) || 0); });
-    return { inicialY:y(inicial), previstoY:y(previsto) };
+    return { inicialY: itens.length ? itens[0].y : 50, previstoY: itens.length ? itens[itens.length - 1].y : 50 };
   }
   function dadosDaSemana(){
     const inicio=inicioDaSemana(estado.data),itens=[];
@@ -131,11 +137,18 @@
     return { pontos:itens, inicialY:escala.inicialY, previstoY:escala.previstoY };
   }
   function desenharGrafico(){
-    const serie=dadosDaSemana(),pontos=serie.pontos;
+    const serie=dadosDaSemana(),pontos=serie.pontos,selIso=dataISO(estado.data);
+    let tooltipHtml='';
     const marcadores=pontos.map(function(p,i){
-      return '<button type="button" class="mm__grafico-ponto'+(p.data===dataISO(estado.data)?' mm__grafico-ponto--ativo':'')+'" data-mm-graf-dia="'+p.data+'" data-mm-graf-col="'+i+'" data-mm-graf-y="'+p.y.toFixed(2)+'" aria-pressed="'+(p.data===dataISO(estado.data))+'" aria-label="'+formatarData(dataLocal(p.data))+' · Saldo '+MOEDA.format(p.saldo)+'" style="left:'+((i+.5)/7*100)+'%;top:'+p.y+'%"></button>';
+      const cor=corDaFaixa(p.saldo),ativo=p.data===selIso;
+      if(ativo){
+        const ddmm=p.data.slice(8,10)+'/'+p.data.slice(5,7);
+        const valStr=(p.saldo<0?'− ':'')+MOEDA.format(Math.abs(p.saldo));
+        tooltipHtml='<div class="mm__grafico-tooltip" data-mm-graf-tooltip style="left:'+((i+.5)/7*100)+'%;top:'+p.y+'%"><span>'+ddmm+'</span> · <strong style="color:'+cor+'">'+valStr+'</strong></div>';
+      }
+      return '<button type="button" class="mm__grafico-ponto'+(ativo?' mm__grafico-ponto--ativo':'')+'" data-mm-graf-dia="'+p.data+'" data-mm-graf-col="'+i+'" data-mm-graf-y="'+p.y.toFixed(2)+'" data-mm-graf-cor="'+cor+'" aria-pressed="'+ativo+'" aria-label="'+formatarData(dataLocal(p.data))+' · Saldo '+MOEDA.format(p.saldo)+'" style="left:'+((i+.5)/7*100)+'%;top:'+p.y+'%;--ponto-cor:'+cor+'"></button>';
     }).join('');
-    return '<div class="mm__grafico" data-mm-graf-inicial-y="'+serie.inicialY.toFixed(2)+'" data-mm-graf-previsto-y="'+serie.previstoY.toFixed(2)+'" aria-label="Evolução semanal do saldo"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gráfico semanal com sete dias"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+'</div>';
+    return '<div class="mm__grafico" data-mm-graf-inicial-y="'+serie.inicialY.toFixed(2)+'" data-mm-graf-previsto-y="'+serie.previstoY.toFixed(2)+'" aria-label="Evolução semanal do saldo"><svg class="mm__grafico-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gráfico semanal com sete dias"><path data-mm-graf-area d=""></path><path data-mm-graf-linha d=""></path></svg>'+marcadores+tooltipHtml+'</div>';
   }
   function desenharSemana() {
     const inicio = inicioDaSemana(estado.data), dias = [];
@@ -267,6 +280,15 @@
       conector.style.transform='translateX(-50%)';
       conector.style.top=yTopo+'px';
       conector.style.height=Math.max(0,yBase-yTopo)+'px';
+      const corAtiva=selecionado.dataset.mmGrafCor||'';
+      if(corAtiva)conector.style.borderLeftColor=corAtiva;
+      const tip=grafico.querySelector('[data-mm-graf-tooltip]');
+      if(tip){
+        const idxSel=pontos.indexOf(selecionado);
+        const xPct=idxSel>=0?Math.max(18,Math.min(82,xs[idxSel])):50;
+        tip.style.left=xPct+'%';
+        tip.style.top=(Number(selecionado.dataset.mmGrafY)||50)+'%';
+      }
     }
   }
   function desenharMovimentacoes() {

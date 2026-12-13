@@ -58,7 +58,7 @@
 .mi__item svg { width: 24px; height: 24px; }
 
 .mi__item--ativo {
-  color: var(--color-text);
+  color: var(--action);
   font-weight: 700;
 }
 
