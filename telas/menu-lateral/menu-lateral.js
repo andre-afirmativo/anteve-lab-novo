@@ -34,7 +34,7 @@ function aplicarAparencia(value){
  const tema=a.theme==='sistema'?'sistema':a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
  root.setAttribute('data-tema',tema);
  if(['blue','green','purple'].includes(a.accent))root.setAttribute('data-destaque',a.accent);else root.removeAttribute('data-destaque');
- root.setAttribute('data-icones',['outline','bold'].includes(a.icons)?a.icons:'standard');
+ root.setAttribute('data-icones',a.icons==='soft'||a.icons==='outline'?'outline':a.icons==='bold'?'bold':'standard');
  root.setAttribute('data-indicadores',['compact','comfortable'].includes(a.indicators)?a.indicators:'standard');
  root.setAttribute('data-icones-lancamentos',a.customIcons===false?'off':'on');
  root.setAttribute('data-resumo-padrao',['day','week','month'].includes(a.summary)?a.summary:'day');
@@ -157,8 +157,8 @@ function appearancePage(){
  return head('Aparência','Personalize o visual do ANTEVÊ. As mudanças são aplicadas em tempo real e salvas neste aparelho.')+
  section('Tema','<p class="ml__help">Escolha uma apresentação oficial para todo o aplicativo.</p>'+choices('theme',[['original','Original'],['escuro','Escuro'],['claro','Claro'],['sistema','Sistema']],theme))+
  section('Cor de destaque',choices('accent',[['default','Padrão do tema'],['blue','Azul'],['green','Verde'],['purple','Roxo']],a.accent))+
- section('Estilo dos ícones',choices('icons',[['standard','Padrão'],['outline','Contorno'],['bold','Marcado']],a.icons))+
- section('Indicadores',choices('indicators',[['compact','Compacto'],['standard','Padrão'],['comfortable','Amplo']],a.indicators))+
+ section('Estilo dos ícones',choices('icons',[['standard','Original'],['soft','Fino e leve'],['bold','Marcante']],a.icons==='outline'?'soft':a.icons))+
+ section('Indicadores',choices('indicators',[['standard','Padrão'],['compact','Compacta'],['comfortable','Ampla']],a.indicators))+
  section('Resumo no Meu Mês',choices('summary',[['day','Dia'],['week','Semana'],['month','Mês']],a.summary))+
  section('Prévia','<div class="ml__preview"><span>Saldo</span><strong>R$ 1.250,00</strong><span>Diários</span><strong>R$ 85,00</strong><span>Economia</span><strong>R$ 400,00</strong></div>')+
  section('Elementos visuais',toggle('customIcons','Ícones nos lançamentos','Exibir símbolos ao lado das descrições.',a.customIcons)+toggle('motion','Animações','Controla transições, gráficos e movimentos em todo o app.',a.motion))+
@@ -256,7 +256,7 @@ save();
 
 function click(event){
 const choice=event.target.closest('[data-ml-choice]');
-if(choice){const group=choice.dataset.mlChoice,value=choice.dataset.mlValue;if(group==='startup'){const p=Object.assign({},V,read(K.privacy,V));p.startup=value;write(K.privacy,p);if(value==='hide')applyDiscreet(true);else if(value==='show')applyDiscreet(false);else applyDiscreet(!!p.discreet);}else{const a=Object.assign({},A,read(K.appearance,A));a[group]=value;write(K.appearance,a);if(group==='theme'||group==='accent')aplicarAparencia(a);}render();return;}
+if(choice){const group=choice.dataset.mlChoice,value=choice.dataset.mlValue;if(group==='startup'){const p=Object.assign({},V,read(K.privacy,V));p.startup=value;write(K.privacy,p);if(value==='hide')applyDiscreet(true);else if(value==='show')applyDiscreet(false);else applyDiscreet(!!p.discreet);}else{const a=Object.assign({},A,read(K.appearance,A));a[group]=value;write(K.appearance,a);aplicarAparencia(a);}render();return;}
 const b=event.target.closest('[data-ml-action]');if(!b)return;const act=b.dataset.mlAction;
 if(act==='photo'){const f=view.corpo.querySelector('[data-ml-photo-file]');if(f)f.click();}
 else if(act==='appearance-reset'){write(K.appearance,A);aplicarAparencia(A);setNotice('Padrão visual restaurado.');render();}
