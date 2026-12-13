@@ -38,3 +38,23 @@
 .rf__form input:focus{outline:2px solid var(--color-text-muted);outline-offset:2px}
 .rf__vazio{padding:var(--space-3) 0;color:var(--color-text-muted);font-size:var(--font-size-sm)}
 @media(max-width:390px){.rf__dados{grid-template-columns:repeat(2,minmax(0,1fr))}.rf__resumo{gap:6px}.rf__resumo div{padding:10px 7px}}
+
+
+/* FERRAMENTAS — calculadora e campos de simulação. */
+.rf__calculadora{display:flex;flex-direction:column;gap:var(--space-3)}
+.rf__calc-visor{min-height:76px;display:flex;align-items:center;justify-content:flex-end;padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-muted);overflow:hidden}
+.rf__calc-visor output{max-width:100%;font-size:clamp(1.8rem,8vw,2.5rem);font-weight:650;line-height:1.2;text-align:right;overflow-wrap:anywhere}
+.rf__calc-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rf__calc-tecla{min-height:56px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:var(--font-size-lg);font-weight:650;cursor:pointer}
+.rf__calc-tecla:hover{background:var(--color-surface-muted)}
+.rf__calc-tecla--operador,.rf__calc-tecla--acao{background:var(--color-surface-muted)}
+.rf__calc-tecla--igual{grid-column:1/-1;background:var(--color-text);color:var(--color-bg);border-color:var(--color-text)}
+.rf__campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);width:100%}
+.rf__campos label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:var(--font-size-sm);font-weight:600}
+.rf__campos input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-weight:400}
+.rf__campos input:focus{outline:2px solid var(--color-text-muted);outline-offset:2px}
+.rf__calc-resultado{display:flex;flex-direction:column;gap:5px;padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-muted)}
+.rf__calc-resultado span{color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.rf__calc-resultado strong{font-size:1.35rem;font-weight:700;overflow-wrap:anywhere}
+.rf__resumo--duplo{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:390px){.rf__campos{grid-template-columns:1fr}}

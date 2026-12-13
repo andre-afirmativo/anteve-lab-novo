@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TELA: RECURSOS — catálogo V2, sem subtelas nesta etapa.
+   TELA: RECURSOS — catálogo com subtelas financeiras e ferramentas.
    ========================================================================== */
 (function () {
   const SECOES = [
@@ -42,14 +42,19 @@
           'Economia': window.SubtelaEconomia,
           'Objetivos': window.SubtelaObjetivos,
           'Desafios': window.SubtelaDesafios,
-          'Cashback': window.SubtelaCashback
+          'Cashback': window.SubtelaCashback,
+          'Calculadora': window.SubtelaCalculadora,
+          'Porcentagem': window.SubtelaPorcentagem,
+          'Juros compostos': window.SubtelaJurosCompostos,
+          'Parcelas': window.SubtelaParcelas,
+          'Metas': window.SubtelaMetas
         };
         if (subtelas[nome] && typeof subtelas[nome].abrir === 'function') {
           subtelas[nome].abrir();
           return;
         }
         const aviso = container.querySelector('.rec__aviso');
-        if (aviso) aviso.textContent = nome + ' — Em breve';
+        if (aviso) aviso.textContent = nome === 'Contas' ? 'Em breve' : nome + ' — Em breve';
         if (aviso) aviso.classList.add('rec__aviso--visivel');
       });
       container._recursosDelegado = true;

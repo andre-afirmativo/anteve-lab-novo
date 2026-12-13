@@ -1,4 +1,4 @@
-window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.12',previousVersion:'v0.11',updatedAt:'12/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.13',previousVersion:'v0.12',updatedAt:'12/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 function renderAppShell(activeId){
  const appName=window.ANTEVE_LAB.appName;
  if(window.MenuLateral&&typeof window.MenuLateral.iniciar==='function')window.MenuLateral.iniciar();
