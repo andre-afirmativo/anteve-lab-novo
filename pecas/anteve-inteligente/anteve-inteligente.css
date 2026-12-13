@@ -139,11 +139,11 @@
   color: var(--color-surface);
   border-color: var(--color-text);
 }
-.ia__chip[data-ia-chip-value="entrada"] { color: #34d399; border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.1); }
-.ia__chip[data-ia-chip-value="saida"] { color: #f87171; border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.1); }
-.ia__chip[data-ia-chip-value="diarios"] { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); }
-.ia__chip[data-ia-chip-value="cartao"] { color: #a78bfa; border-color: rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.1); }
-.ia__chip[data-ia-chip-value="economia"] { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.1); }
+.ia__chip[data-ia-chip-value="entrada"] { color: var(--positive); border-color: color-mix(in srgb, var(--positive) 45%, transparent); background: color-mix(in srgb, var(--positive) 12%, transparent); }
+.ia__chip[data-ia-chip-value="saida"] { color: var(--negative); border-color: color-mix(in srgb, var(--negative) 45%, transparent); background: color-mix(in srgb, var(--negative) 12%, transparent); }
+.ia__chip[data-ia-chip-value="diarios"] { color: var(--daily); border-color: color-mix(in srgb, var(--daily) 45%, transparent); background: color-mix(in srgb, var(--daily) 12%, transparent); }
+.ia__chip[data-ia-chip-value="cartao"] { color: var(--credit-card); border-color: color-mix(in srgb, var(--credit-card) 45%, transparent); background: color-mix(in srgb, var(--credit-card) 12%, transparent); }
+.ia__chip[data-ia-chip-value="economia"] { color: var(--savings); border-color: color-mix(in srgb, var(--savings) 45%, transparent); background: color-mix(in srgb, var(--savings) 12%, transparent); }
 .ia__chip[data-ia-chip-action="cancel"] { color: var(--color-text-muted); border-color: var(--color-border); background: transparent; }
 
 /* Ondas de voz em tempo real */

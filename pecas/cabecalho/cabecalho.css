@@ -9,7 +9,7 @@
 .cab__acoes{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:2px}.cab__acoes .cab__icon-btn{flex:0 0 36px;width:36px;height:36px}
 .cab__icon-btn--ia{color:var(--cab-ia)}
 .cab__badge:empty{display:none}
-.cab__badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-full);background:var(--color-danger);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--cab-bg)}
+.cab__badge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-full);background:var(--action);color:var(--on-action);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--cab-bg)}
 .cab__mes{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,calc(100% - 176px));display:flex;align-items:center;justify-content:center;gap:0;min-width:0;padding:0}
 .cab__mes .cab__icon-btn{flex:0 0 28px;width:28px;height:28px}
 .cab__mes .cab__icon-btn svg{width:17px;height:17px}

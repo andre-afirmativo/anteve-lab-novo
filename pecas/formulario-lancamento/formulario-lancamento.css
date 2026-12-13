@@ -2,10 +2,10 @@
 .flf__form{display:flex;flex-direction:column;gap:var(--space-4)}
 .flf__campo{display:flex;flex-direction:column;gap:7px;color:var(--color-text);font-size:var(--font-size-sm);font-weight:600}
 .flf__campo input{width:100%;min-height:48px;padding:11px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-weight:400;font-size:var(--font-size-base)}
-.flf__campo input:focus{outline:2px solid var(--color-text-muted);outline-offset:2px}
+.flf__campo input:focus{outline:none}
 .flf__erro{min-height:18px;color:var(--color-text-muted);font-size:var(--font-size-xs)}
-.flf__salvar{width:100%;min-height:50px;padding:12px 16px;border:1px solid var(--color-text);border-radius:var(--radius-md);background:var(--color-text);color:var(--color-bg);font:inherit;font-weight:700;cursor:pointer}
-.flf__salvar:hover{opacity:.88}
+.flf__salvar{width:100%;min-height:50px;padding:12px 16px;border:1px solid var(--action);border-radius:var(--radius-md);background:var(--action);color:var(--on-action);font:inherit;font-weight:700;cursor:pointer}
+.flf__salvar:hover{opacity:.9}
 
 .flf__tipo-opcoes[hidden]{display:none}
 
@@ -18,11 +18,11 @@
 .flf__tipo-icone{width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;color:var(--color-text-muted)}
 .flf__tipo-atual .flf__tipo-icone svg,.flf__tipo-opcao .flf__tipo-icone svg{display:block;width:20px!important;height:20px!important;max-width:20px;max-height:20px;flex:0 0 20px}
 .flf__tipo-chevron{width:16px;height:16px;flex:0 0 16px;display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-muted)}
-.flf__tipo-atual[data-tipo="entrada"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="entrada"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="entrada"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="entrada"] .flf__tipo-copia strong{color:#34d399}
-.flf__tipo-atual[data-tipo="saida"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="saida"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="saida"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="saida"] .flf__tipo-copia strong{color:#f87171}
-.flf__tipo-atual[data-tipo="diarios"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="diarios"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="diarios"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="diarios"] .flf__tipo-copia strong{color:#38bdf8}
-.flf__tipo-atual[data-tipo="cartao"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="cartao"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="cartao"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="cartao"] .flf__tipo-copia strong{color:#a78bfa}
-.flf__tipo-atual[data-tipo="economia"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="economia"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="economia"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="economia"] .flf__tipo-copia strong{color:#fbbf24}
+.flf__tipo-atual[data-tipo="entrada"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="entrada"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="entrada"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="entrada"] .flf__tipo-copia strong{color:var(--positive)}
+.flf__tipo-atual[data-tipo="saida"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="saida"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="saida"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="saida"] .flf__tipo-copia strong{color:var(--negative)}
+.flf__tipo-atual[data-tipo="diarios"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="diarios"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="diarios"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="diarios"] .flf__tipo-copia strong{color:var(--daily)}
+.flf__tipo-atual[data-tipo="cartao"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="cartao"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="cartao"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="cartao"] .flf__tipo-copia strong{color:var(--credit-card)}
+.flf__tipo-atual[data-tipo="economia"] .flf__tipo-icone,.flf__tipo-atual[data-tipo="economia"] .flf__tipo-valor strong,.flf__tipo-opcao[data-flf-tipo-opcao="economia"] .flf__tipo-icone,.flf__tipo-opcao[data-flf-tipo-opcao="economia"] .flf__tipo-copia strong{color:var(--savings)}
 .flf__tipo-opcoes{display:flex;flex-direction:column;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border)}
 .flf__tipo-opcoes[hidden]{display:none}
 .flf__tipo-opcao{width:100%;min-height:60px;display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:11px;padding:9px 7px;border:0;border-bottom:1px solid var(--color-border);border-radius:0;background:transparent;color:var(--color-text);font:inherit;text-align:left;cursor:pointer}

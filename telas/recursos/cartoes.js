@@ -61,7 +61,7 @@
     return {compras:compras,usada:usada,fatura:fatura,disponivel:c.limitCents===undefined?null:limite-usada,percentual:limite>0?Math.min(100,usada/limite*100):0};
   }
   const CORES_V2=[['grafite','Grafite'],['preto','Preto'],['vermelho','Vermelho'],['verde','Verde'],['roxo','Roxo'],['azul','Azul'],['laranja','Laranja'],['amarelo','Amarelo'],['dourado','Dourado'],['prata','Prata'],['rosa','Rosa'],['azul-marinho','Azul-marinho']];
-  const CHIP_SVG='<svg class="rf__cartao-chip" viewBox="0 0 36 26" width="34" height="24" aria-hidden="true"><rect x="1" y="1" width="34" height="24" rx="5" fill="#d4b872" stroke="#8a7238" stroke-width="1.2"/><path d="M1 9h10M25 9h10M1 17h10M25 17h10M12 1v24M24 1v24" stroke="#8a7238" stroke-width="1"/></svg>';
+  const CHIP_SVG='<svg class="rf__cartao-chip" viewBox="0 0 36 26" width="34" height="24" aria-hidden="true"><rect x="1" y="1" width="34" height="24" rx="5" fill="#cdbb87" stroke="#8a7956" stroke-width="1.2"/><path d="M1 9h10M25 9h10M1 17h10M25 17h10M12 1v24M24 1v24" stroke="#8a7956" stroke-width="1"/></svg>';
   function formCartao(c) {
     const data=c&&c.history&&c.history.length?c.history[c.history.length-1].effectiveDate:hoje();
     const corAtual=(c&&c.color)||'grafite';

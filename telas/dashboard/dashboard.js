@@ -20,11 +20,19 @@
   if(!container)return false;
   ultimoContainer=container;
   const DASH=dadosDash();
-  const cards=[{n:'Receitas',v:DASH.receitas},{n:'Despesas',v:DASH.despesas},{n:'Saldo',v:DASH.saldo},{n:'Economia',v:DASH.economia}];
+  const faixa=function(v){const c=Math.round((Number(v)||0)*100);return c<-50000?'vermelho-intenso':c<0?'vermelho-claro':c===0?'amarelo-muito-claro':c<100000?'amarelo-forte':c<200000?'verde-claro':'verde-escuro';};
+  const fmtNeg=function(v){const n=Number(v)||0;return n>0?'− '+MOEDA.format(n):MOEDA.format(n);};
+  const fmtSaldo=function(v){const n=Number(v)||0;return (n<0?'− ':'')+MOEDA.format(Math.abs(n));};
+  const cards=[
+   {n:'Receitas',v:MOEDA.format(Number(DASH.receitas)||0),cls:'val--pos'},
+   {n:'Despesas',v:fmtNeg(DASH.despesas),cls:'val--neg'},
+   {n:'Saldo',v:fmtSaldo(DASH.saldo),cls:'band-txt--'+faixa(DASH.saldo)},
+   {n:'Economia',v:MOEDA.format(Number(DASH.economia)||0),cls:'val--savings'}
+  ];
   container.innerHTML='<section class="dashboard" aria-label="Dashboard"><div class="dash__resumos">'
-   +cards.map(function(i){return '<article class="dash__card"><span>'+i.n+'</span><strong>'+MOEDA.format(Number(i.v)||0)+'</strong></article>';}).join('')
+   +cards.map(function(i){return '<article class="dash__card"><span>'+i.n+'</span><strong class="'+i.cls+'">'+i.v+'</strong></article>';}).join('')
    +'</div><section class="dash__categorias"><div class="dash__secao-titulo"><h2>Maiores gastos</h2><span>Por descrição</span></div>'+desenharBarras(DASH)
-   +'<ul class="dash__lista-categorias">'+(DASH.categorias||[]).map(function(i){return '<li><span>'+escapar(i.nome)+'</span><strong>'+MOEDA.format(i.valor)+'</strong></li>';}).join('')+'</ul></section></section>';
+   +'<ul class="dash__lista-categorias">'+(DASH.categorias||[]).map(function(i){return '<li><span>'+escapar(i.nome)+'</span><strong class="val--neg">− '+MOEDA.format(Math.abs(Number(i.valor)||0))+'</strong></li>';}).join('')+'</ul></section></section>';
   return true;
  }
  function atualizar(){if(ultimoContainer&&ultimoContainer.querySelector('.dashboard'))render(ultimoContainer);}

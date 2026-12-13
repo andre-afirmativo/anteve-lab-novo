@@ -29,8 +29,8 @@
   function desenhar() {
     const cards = MESES.map(function (nome, indice) {
       const mes = indice + 1, item = previsao(estado.ano, mes);
-      const cls = item ? ' class="band-txt--' + faixaSaldo(item.previsto) + '"' : '';
-      return '<button type="button" class="persp__mes' + (mes === estado.mes ? ' persp__mes--ativo' : '') + '" data-persp-mes="' + mes + '"><span class="persp__mes-nome">' + nome + '</span><strong' + cls + '>' + (item ? MOEDA.format(item.previsto) : 'Sem previsão') + '</strong></button>';
+      const bandCls = item ? ' band-bg--' + faixaSaldo(item.previsto) : '';
+      return '<button type="button" class="persp__mes' + bandCls + (mes === estado.mes ? ' persp__mes--ativo' : '') + '" data-persp-mes="' + mes + '"><span class="persp__mes-nome">' + nome + '</span><strong>' + (item ? MOEDA.format(item.previsto) : 'Sem previsão') + '</strong></button>';
     }).join('');
     return '<section class="perspectiva" aria-label="Perspectiva anual"><div class="persp__grade">' + cards + '</div></section>';
   }

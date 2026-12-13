@@ -11,7 +11,7 @@
 .dash__secao-titulo span{color:var(--color-text-muted);font-size:var(--font-size-xs)}
 .dash__grafico{display:block;width:100%;height:auto;margin-top:var(--space-3);overflow:visible}
 .dash__grade{stroke:var(--color-border);stroke-width:1;stroke-dasharray:3 4}
-.dash__barra{fill:var(--color-text-muted)}
+.dash__barra{fill:var(--color-negative)}
 .dash__rotulo{fill:var(--color-text-muted);font-family:var(--font-sans);font-size:9px;text-anchor:middle}
 .dash__lista-categorias{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:var(--space-3)}
 .dash__lista-categorias li{display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:8px;border-top:1px solid var(--color-border)}
