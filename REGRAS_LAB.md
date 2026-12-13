@@ -59,3 +59,5 @@ Campos de texto devem usar `type="text"` e abrir o teclado de texto. Campos de v
 O Cabeçalho superior e o Menu inferior são peças permanentes da aplicação e devem continuar visíveis ao abrir qualquer tela ou formulário interno. O conteúdo interno deve ocupar o espaço entre as duas peças, sem criar uma segunda casca nem um overlay que as cubra.
 
 As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o Menu lateral (drawer) e o Antevê Inteligente. Alertas financeiros não é uma exceção: deve permanecer abaixo do Cabeçalho e acima do Menu inferior. Enquanto Alertas estiver aberto, o botão de menu no extremo esquerdo do Cabeçalho deve ser substituído por `✕`, no mesmo lugar, para fechar Alertas.
+
+- **Regra 5 (Ações por ícone):** Todo **Editar**, **Excluir** e **Arquivar/Armazenar** no app deve ser representado com **ícone** (não texto), mantendo `aria-label` e `title`.

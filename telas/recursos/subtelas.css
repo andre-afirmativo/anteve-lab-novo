@@ -320,3 +320,36 @@
 .ct__preview strong{font-size:var(--font-size-sm);font-weight:650;overflow-wrap:anywhere}
 .ct__acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:360px){.ct__acoes-item{gap:8px}.ct__paleta{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 5px}}
+
+/* Contas v0.24: faixa colorida, ações por ícone (Regra 5) e tela Acessar conta */
+.ct__faixa{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:var(--radius-md);font-weight:700;max-width:100%}
+.ct__faixa-icone{display:inline-flex;width:20px;height:20px;flex-shrink:0}
+.ct__faixa-icone svg{width:20px;height:20px}
+.ct__item--coluna{display:flex;flex-direction:column;gap:10px}
+.ct__item-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ct__acessar{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:var(--font-size-sm);font-weight:600;padding:7px 12px;border-radius:var(--radius-md);cursor:pointer;white-space:nowrap}
+.ct__acessar:hover{background:var(--color-surface-muted)}
+.ct__barra-icones{display:flex;align-items:center;justify-content:flex-end;gap:6px;border-top:1px solid var(--color-border);padding-top:8px}
+.ct__btn-icone{width:34px;height:34px;border:none;border-radius:var(--radius-full);background:transparent;color:var(--color-text-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ct__btn-icone:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.ct__btn-icone svg{width:18px;height:18px}
+.ct-det{display:flex;flex-direction:column;gap:16px}
+.ct-det__topo{display:flex;align-items:center;gap:10px}
+.ct-det__abas{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:var(--radius-full);background:var(--color-surface-muted);border:1px solid var(--color-border)}
+.ct-det__aba{border:none;background:transparent;color:var(--color-text-muted);font:inherit;font-size:var(--font-size-sm);font-weight:600;padding:8px 12px;border-radius:var(--radius-full);cursor:pointer}
+.ct-det__aba--ativa{background:var(--color-surface);color:var(--color-text);box-shadow:var(--shadow-sm)}
+.ct-det__metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0}
+.ct-det__metrica{display:flex;flex-direction:column;gap:4px;padding-right:8px;border-right:1px solid var(--color-border)}
+.ct-det__metrica:last-child{border-right:none;padding-right:0}
+.ct-det__metrica span{font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.ct-det__metrica strong{font-size:var(--font-size-base);font-weight:700}
+.ct-det__linhas{display:flex;flex-direction:column;gap:6px;font-size:var(--font-size-sm);color:var(--color-text-muted)}
+.ct-det__linhas strong{color:var(--color-text)}
+.ct-det__divisoria{border:none;border-top:1px solid var(--color-border);margin:2px 0}
+.ct-det__secao{font-size:var(--font-size-lg);font-weight:700}
+.ct-det__adicionar{width:100%}
+.ct-det__operacoes{display:inline-flex;align-items:center;gap:8px;border:none;background:transparent;color:var(--color-text);font:inherit;font-size:var(--font-size-sm);font-weight:500;cursor:pointer;padding:4px 0;align-self:flex-start}
+.ct-det__operacoes svg{width:18px;height:18px;color:var(--color-text-muted)}
+.ct-det__vazio{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 16px;color:var(--color-text-muted);text-align:center}
+.ct-det__vazio svg{width:28px;height:28px}
+.ct-det__vazio strong{color:var(--color-text);font-size:var(--font-size-base)}
