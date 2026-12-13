@@ -94,7 +94,7 @@ async function saveCloud(){
 }
 async function carregarDados(s){
  if(!REAL||!s||!uidOk(s.uid))return false;const cached=readCache(s.uid),cachedView=cached&&cached.viewHash;
- try{const remote=await api('sync'),rev=Number(remote.revision),gen=Number(remote.generation);if(!Number.isSafeInteger(rev)||rev<0||!Number.isSafeInteger(gen)||gen<0)throw Error('Revisão oficial inválida.');
+ try{const remote=await api('sync'),rev=Number(remote.revision),gen=remote.generation==null?0:Number(remote.generation);if(!Number.isSafeInteger(rev)||rev<0||!Number.isSafeInteger(gen)||gen<0)throw Error('Revisão oficial inválida.');
   const incoming=rev===0?emptyLedger():await parseBackup(typeof remote.data==='string'?remote.data:JSON.stringify(remote.data)),incomingResources=await getResources(s);if(user&&user.uid!==s.uid)throw Error('A conta mudou durante a sincronização.');
   const remoteHash=await hash({ledger:incoming,resources:incomingResources}),remoteChanged=!!cached&&(rev!==cached.revision||gen!==cached.generation||remoteHash!==cached.baseHash),localChanged=!!cached&&ready&&(await hash(view())!==cachedView);
   if(localChanged&&remoteChanged)throw Error('A base oficial mudou enquanto você estava usando o aplicativo. Seus dados locais foram preservados.');
