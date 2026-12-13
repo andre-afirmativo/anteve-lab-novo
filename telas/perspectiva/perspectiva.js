@@ -21,10 +21,16 @@
     window.scrollTo(0, 0);
   }
 
+  function faixaSaldo(v) {
+    const c = Math.round((Number(v) || 0) * 100);
+    return c < -50000 ? 'vermelho-intenso' : c < 0 ? 'vermelho-claro' : c === 0 ? 'amarelo-muito-claro' : c < 100000 ? 'amarelo-forte' : c < 200000 ? 'verde-claro' : 'verde-escuro';
+  }
+
   function desenhar() {
     const cards = MESES.map(function (nome, indice) {
       const mes = indice + 1, item = previsao(estado.ano, mes);
-      return '<button type="button" class="persp__mes' + (mes === estado.mes ? ' persp__mes--ativo' : '') + '" data-persp-mes="' + mes + '"><span class="persp__mes-nome">' + nome + '</span><strong>' + (item ? MOEDA.format(item.previsto) : 'Sem previsão') + '</strong></button>';
+      const cls = item ? ' class="band-txt--' + faixaSaldo(item.previsto) + '"' : '';
+      return '<button type="button" class="persp__mes' + (mes === estado.mes ? ' persp__mes--ativo' : '') + '" data-persp-mes="' + mes + '"><span class="persp__mes-nome">' + nome + '</span><strong' + cls + '>' + (item ? MOEDA.format(item.previsto) : 'Sem previsão') + '</strong></button>';
     }).join('');
     return '<section class="perspectiva" aria-label="Perspectiva anual"><div class="persp__grade">' + cards + '</div></section>';
   }

@@ -44,7 +44,7 @@
       +'</div>'
       +'<section class="rf__card"><h3 class="rf__titulo-secao">Acompanhamento de Diários</h3>'
       +'<p class="rf__apoio">Diários cadastrados: <strong class="val--daily">'+moeda.format(cadastrado)+'</strong></p>'
-      +'<div class="rf__progresso"><div class="rf__trilho rf__trilho--diarios"><span style="width:'+pct.toFixed(1)+'%"></span></div></div>'
+      +'<div class="rf__progresso"><div class="rf__trilho '+(pct>=100?'rf__trilho--danger':pct>=80?'rf__trilho--warn':'rf__trilho--diarios')+'"><span style="width:'+pct.toFixed(1)+'%"></span></div></div>'
       +'<p class="rf__apoio"><strong class="val--daily">'+pct.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</strong> de Diários usado · Gasto em Diários: <strong class="val--neg">'+moeda.format(gastoMes)+'</strong> de <strong class="val--daily">'+moeda.format(cadastrado)+'</strong></p>'
       +'</section>'
       +'<button class="rf__botao" type="button" data-diario-novo>Adicionar Diários</button>'

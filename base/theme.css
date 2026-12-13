@@ -36,3 +36,31 @@ input,textarea{user-select:text;-webkit-user-select:text}
  :root[data-tema="sistema"][data-destaque="green"]{--action:#14704b;--on-action:#fff;--focus:#14704b}
  :root[data-tema="sistema"][data-destaque="purple"]{--action:#6740a3;--on-action:#fff;--focus:#6740a3}
 }
+
+/* Faixas oficiais V2 de cor de saldo (indicators.js band()) */
+.band-txt--vermelho-intenso{color:#e04752!important}
+.band-txt--vermelho-claro{color:#f06c74!important}
+.band-txt--amarelo-muito-claro{color:#ffe88a!important}
+.band-txt--amarelo-forte{color:#ffd24a!important}
+.band-txt--verde-claro{color:#34cb85!important}
+.band-txt--verde-escuro{color:#1ea866!important}
+:root[data-tema="claro"] .band-txt--amarelo-muito-claro,:root[data-tema="claro"] .band-txt--amarelo-forte{color:#8a6209!important}
+:root[data-tema="claro"] .band-txt--vermelho-intenso,:root[data-tema="claro"] .band-txt--vermelho-claro{color:#b43d49!important}
+:root[data-tema="claro"] .band-txt--verde-claro,:root[data-tema="claro"] .band-txt--verde-escuro{color:#19734f!important}
+/* Quadradinhos do calendário mensal (1-31) */
+.mm__cal-dia.band-bg--vermelho-intenso{background:#c5303b;color:#fff;border-color:transparent}
+.mm__cal-dia.band-bg--vermelho-claro{background:#d95b64;color:#fff;border-color:transparent}
+.mm__cal-dia.band-bg--amarelo-muito-claro{background:#e8cf6b;color:#17181d;border-color:transparent}
+.mm__cal-dia.band-bg--amarelo-forte{background:#d9be4c;color:#17181d;border-color:transparent}
+.mm__cal-dia.band-bg--verde-claro{background:#2eb876;color:#101113;border-color:transparent}
+.mm__cal-dia.band-bg--verde-escuro{background:#1d8a55;color:#fff;border-color:transparent}
+.mm__cal-dia--ativo{box-shadow:0 0 0 2px var(--color-text)!important;z-index:2}
+.mm__cal-dia--fds{text-decoration:underline;text-underline-offset:3px}
+.mm__cal-dia--feriado{position:relative}
+.mm__cal-dia--feriado::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:999px;border:1.5px solid currentColor;background:transparent}
+.mm__feriados{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mm__feriado-chip{display:inline-flex;align-items:center;gap:6px;font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.mm__feriado-chip b{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--color-negative) 28%,transparent);color:var(--color-text);font-weight:600}
+/* Barra de progresso de Diários (Ciano <80%, Amarelo 80-99%, Vermelho >=100%) */
+.rf__trilho--warn span{background:var(--color-warning)!important}
+.rf__trilho--danger span{background:var(--color-negative)!important}

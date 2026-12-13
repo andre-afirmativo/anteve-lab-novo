@@ -122,6 +122,10 @@
     return '<div class="mm__semana"><button type="button" class="mm__semana-nav" data-mm-deslocamento="-7" aria-label="Semana anterior">‹</button>'
       + '<div class="mm__dias">' + dias.join('') + '</div><button type="button" class="mm__semana-nav" data-mm-deslocamento="7" aria-label="Próxima semana">›</button></div>';
   }
+  function faixaSaldo(v) {
+    const c = Math.round((Number(v) || 0) * 100);
+    return c < -50000 ? 'vermelho-intenso' : c < 0 ? 'vermelho-claro' : c === 0 ? 'amarelo-muito-claro' : c < 100000 ? 'amarelo-forte' : c < 200000 ? 'verde-claro' : 'verde-escuro';
+  }
   function desenharCalendarioMensal() {
     const ano = estado.data.getFullYear(), mes = estado.data.getMonth();
     const primeiro = new Date(ano, mes, 1), total = new Date(ano, mes + 1, 0).getDate();
@@ -129,12 +133,16 @@
     const celulas = [];
     CABECALHO_MES.forEach(function (dia) { celulas.push('<span class="mm__cal-semana-dia" aria-hidden="true">' + dia + '</span>'); });
     for (let i = 0; i < deslocamento; i += 1) celulas.push('<span class="mm__cal-vazio" aria-hidden="true"></span>');
+    const feriado = FERIADOS_FICTICIOS[String(mes + 1).padStart(2, '0')];
     for (let dia = 1; dia <= total; dia += 1) {
       const data = new Date(ano, mes, dia), iso = dataISO(data), ativo = iso === dataISO(estado.data);
-      celulas.push('<button type="button" class="mm__cal-dia' + (ativo ? ' mm__cal-dia--ativo' : '') + '" data-mm-cal-dia="' + iso + '" aria-pressed="' + ativo + '" aria-label="' + dia + ' de ' + data.toLocaleDateString('pt-BR', { month: 'long' }) + '">' + dia + '</button>');
+      const band = faixaSaldo(saldoNoDia(data));
+      const fds = data.getDay() === 0 || data.getDay() === 6;
+      const ehFeriado = !!(feriado && feriado.dia === dia);
+      const cls = 'mm__cal-dia band-bg--' + band + (ativo ? ' mm__cal-dia--ativo' : '') + (fds ? ' mm__cal-dia--fds' : '') + (ehFeriado ? ' mm__cal-dia--feriado' : '');
+      celulas.push('<button type="button" class="' + cls + '" data-mm-cal-dia="' + iso + '" aria-pressed="' + ativo + '" aria-label="' + dia + ' de ' + data.toLocaleDateString('pt-BR', { month: 'long' }) + '">' + dia + '</button>');
     }
-    const feriado = FERIADOS_FICTICIOS[String(mes + 1).padStart(2, '0')];
-    const notaFeriado = feriado ? '<p class="mm__feriado">' + String(feriado.dia).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + ' · ' + feriado.nome + '</p>' : '';
+    const notaFeriado = feriado ? '<div class="mm__feriados"><span class="mm__feriado-chip"><b>' + String(feriado.dia).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + '</b> ' + escapar(feriado.nome) + '</span></div>' : '';
     return '<section class="mm__calendario" aria-label="Calendário mensal"><div class="mm__cal-grade">' + celulas.join('') + '</div>' + notaFeriado + '</section>';
   }
   function dadosDasSemanasDoMes() {
@@ -234,12 +242,13 @@
   }
   function desenhar() {
     const resumo = resumoMensal(), totais = somarPeriodo();
+    const corFaixa = function (v) { return v === null || v === undefined ? '' : 'band-txt--' + faixaSaldo(v); };
     const corSaldo = function (v) { return v === null || v === undefined ? '' : Number(v) < 0 ? 'val--neg' : Number(v) > 0 ? 'val--pos' : ''; };
     return '<section class="meu-mes" aria-label="Meu Mês">'
       + '<div class="mm__resumo" aria-label="Resumo de saldos">'
-      + '<article class="mm__saldo"><span>Inicial</span><strong class="' + corSaldo(resumo.inicial) + '">' + MOEDA.format(resumo.inicial) + '</strong></article>'
-      + '<article class="mm__saldo"><span>Saldo</span><strong class="' + corSaldo(resumo.saldo) + '">' + MOEDA.format(resumo.saldo) + '</strong></article>'
-      + '<article class="mm__saldo"><span>Previsto</span><strong class="' + corSaldo(resumo.previsto) + '">' + MOEDA.format(resumo.previsto) + '</strong></article></div>'
+      + '<article class="mm__saldo"><span>Inicial</span><strong class="' + corFaixa(resumo.inicial) + '">' + MOEDA.format(resumo.inicial) + '</strong></article>'
+      + '<article class="mm__saldo"><span>Saldo</span><strong class="' + corFaixa(resumo.saldo) + '">' + MOEDA.format(resumo.saldo) + '</strong></article>'
+      + '<article class="mm__saldo"><span>Previsto</span><strong class="' + corFaixa(resumo.previsto) + '">' + MOEDA.format(resumo.previsto) + '</strong></article></div>'
       + '<div class="mm__grafico-semana" aria-label="Gráfico e faixa semanal">' + (estado.simplificado?desenharGraficoSemanasMes():desenharGrafico()) + '<section class="mm__calendario" aria-label="' + (estado.simplificado?'Semanas do mês':'Dias da semana') + '">' + (estado.simplificado?desenharFaixaSemanasMes():desenharSemana()) + '</section><span class="mm__grafico-conector" data-mm-graf-conector aria-hidden="true"></span></div>'
       + (estado.simplificado ? '' : '<nav class="mm__visoes" aria-label="Visão das movimentações">'
       + '<button type="button" data-mm-visao="dia" class="' + (estado.visao === 'dia' ? 'mm__visao--ativa' : '') + '">Dia</button>'
