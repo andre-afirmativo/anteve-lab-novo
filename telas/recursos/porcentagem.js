@@ -1,54 +1,38 @@
-/* SUBTELA: PORCENTAGEM — resultados atualizados durante a digitação. */
+/* SUBTELA: PORCENTAGEM — cálculo local com valor monetário e taxa percentual. */
 (function () {
   let tela = null;
   const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-  const percentual = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  function ler(campo) {
-    const el = tela.corpo.querySelector('[name="' + campo + '"]');
-    return el && el.value.trim() !== '' ? Number(el.value) : NaN;
+  function numero(texto) {
+    const raw = String(texto || '').trim().replace(/R\$\s?/gi, '').replace(/\s/g, '');
+    const value = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
+    return value === '' ? NaN : Number(value);
   }
-
   function atualizar() {
-    const x = ler('percentual');
-    const base = ler('base');
-    const saida = tela.corpo.querySelector('[data-percentual-resultado]');
-    if (Number.isFinite(x) && Number.isFinite(base)) saida.textContent = moeda.format(x * base / 100);
-    else saida.textContent = '—';
-
-    const inicial = ler('inicial');
-    const final = ler('final');
-    const variacao = tela.corpo.querySelector('[data-variacao-resultado]');
-    if (Number.isFinite(inicial) && Number.isFinite(final) && inicial !== 0) {
-      const taxa = ((final - inicial) / Math.abs(inicial)) * 100;
-      const sinal = taxa > 0 ? '+' : '';
-      variacao.textContent = sinal + percentual.format(taxa) + '%';
-    } else {
-      variacao.textContent = '—';
+    const valor = numero(tela.corpo.querySelector('[name="valor"]').value);
+    const taxa = numero(tela.corpo.querySelector('[name="taxa"]').value);
+    const resultado = tela.corpo.querySelector('[data-percentual-resultado]');
+    const detalhe = tela.corpo.querySelector('[data-percentual-detalhe]');
+    if (!Number.isFinite(valor) || !Number.isFinite(taxa) || valor < 0 || taxa < 0 || taxa > 100000) {
+      resultado.textContent = '—';
+      detalhe.textContent = 'Preencha o valor e a porcentagem para calcular.';
+      return;
     }
+    const calculado = valor * taxa / 100;
+    resultado.textContent = moeda.format(calculado);
+    detalhe.textContent = taxa.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + '% de ' + moeda.format(valor);
   }
-
   function abrir() {
     if (!tela) {
       tela = window.TelaCheia.criar('recurso-porcentagem', 'Porcentagem');
       tela.corpo.addEventListener('input', atualizar);
     }
-    tela.corpo.innerHTML = '<section class="rf">'
-      + '<p class="rf__apoio">Calcule percentuais e compare a variação entre dois valores.</p>'
-      + '<article class="rf__card"><h3 class="rf__titulo-secao">X% de Y</h3>'
-      + '<div class="rf__campos">'
-      + '<label>Percentual (%)<input name="percentual" type="number" step="any" placeholder="Ex.: 15"></label>'
-      + '<label>Valor base (R$)<input name="base" type="number" step="any" placeholder="Ex.: 250"></label>'
-      + '</div><div class="rf__calc-resultado"><span>Resultado</span><strong data-percentual-resultado>—</strong></div></article>'
-      + '<article class="rf__card"><h3 class="rf__titulo-secao">Variação percentual</h3>'
-      + '<div class="rf__campos">'
-      + '<label>Valor inicial (R$)<input name="inicial" type="number" step="any" placeholder="Ex.: 200"></label>'
-      + '<label>Valor final (R$)<input name="final" type="number" step="any" placeholder="Ex.: 240"></label>'
-      + '</div><div class="rf__calc-resultado"><span>Variação</span><strong data-variacao-resultado>—</strong></div>'
-      + '<p class="rf__nota">A variação é calculada em relação ao valor inicial.</p></article>'
-      + '</section>';
+    tela.corpo.innerHTML = '<section class="rf"><p class="rf__apoio">Calcule a porcentagem de um valor, com atualização automática enquanto digita.</p>'
+      + '<div class="rf__form"><div class="rf__campos">'
+      + '<label>Valor (R$)<input name="valor" type="text" inputmode="decimal" placeholder="Ex.: 250,00" autocomplete="off"></label>'
+      + '<label>Porcentagem (%)<input name="taxa" type="text" inputmode="decimal" placeholder="Ex.: 15" autocomplete="off"></label>'
+      + '</div><p class="rf__nota">Informe o valor e a taxa percentual.</p></div>'
+      + '<section class="rf__calc-resultado" aria-live="polite"><span>Resultado</span><strong data-percentual-resultado>—</strong><small class="rf__nota" data-percentual-detalhe>Preencha os dois campos.</small></section></section>';
     tela.abrir();
   }
-
   window.SubtelaPorcentagem = { abrir: abrir };
 })();
