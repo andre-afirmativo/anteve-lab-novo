@@ -77,7 +77,7 @@ function collectLedger(){
  out.purchases=purchases;if(!Array.isArray(out.budgets))out.budgets=[];if(!Array.isArray(out.trash))out.trash=[];return out;
 }
 function view(){return {ledger:collectLedger(),resources:collectResources()};}
-async function getResources(s){const out={};for(const key of RES){const x=await api('notes','GET',undefined,{resource:key});if(x.uid!==s.uid||x.schema!==1||!Number.isSafeInteger(x.revision)||x.revision<0||!Array.isArray(x.items))throw Error('Estrutura incompatível no recurso '+key+'.');out[key]={schema:1,revision:x.revision,items:clone(x.items)};}return out;}
+async function getResources(s){const out={};for(const key of RES){try{const x=await api('notes','GET',undefined,{resource:key});if(x&&x.uid===s.uid&&Array.isArray(x.items)){out[key]={schema:1,revision:Number(x.revision)||0,items:clone(x.items)};continue;}}catch(_){}out[key]={schema:1,revision:0,items:[]};}return out;}
 function applyBundle(b,s){ledger=clone(b.ledger);resources=clone(b.resources);revision=b.revision;generation=b.generation;applyData(ledger,resources,s);}
 function restaurarConta(s){if(!REAL||!s||!uidOk(s.uid))return false;user=s;const c=readCache(s.uid);if(!c){ledger=emptyLedger();resources=emptyResources();revision=0;generation=0;ready=false;applyData(ledger,resources,s);return false;}applyBundle({ledger:c.ledger,resources:c.resources,revision:c.revision,generation:c.generation},s);baseHash=c.baseHash||'';viewHash=c.viewHash||'';ready=true;return true;}
 async function saveCloud(){
@@ -97,7 +97,7 @@ async function carregarDados(s){
   if(localChanged&&remoteChanged)throw Error('A base oficial mudou enquanto você estava usando o aplicativo. Seus dados locais foram preservados.');
   if(localChanged){ledger=clone(incoming);resources=clone(incomingResources);revision=rev;generation=gen;baseHash=remoteHash;await saveCloud();return true;}
   applyBundle({ledger:incoming,resources:incomingResources,revision:rev,generation:gen},s);baseHash=remoteHash;viewHash=await hash(view());ready=true;pending=false;error='';writeCache();notify('salvo');return true;
- }catch(e){error=fail(e,'Não foi possível carregar a base oficial. Os dados locais foram preservados.');notify('ocioso');throw e;}
+ }catch(e){error=(e&&e.message)?e.message:'Não foi possível carregar a base oficial.';notify('ocioso');throw Error(error);}
 }
 function saveDemo(){const d=appData();if(!d){pending=false;notify('ocioso');return false;}try{const p={v:1,data:clone(d),updatedAt:new Date().toISOString()};localStorage.setItem(DEMO,JSON.stringify(p));savedAt=p.updatedAt;pending=false;error='';notify('salvo');return true;}catch(_){error='Não foi possível salvar o cache demonstrativo.';pending=false;notify('ocioso');return false;}}
 async function salvarAgora(){if(timer!==null){clearTimeout(timer);timer=null;}pending=true;notify('salvando');return REAL?saveCloud():saveDemo();}
