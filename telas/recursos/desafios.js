@@ -159,6 +159,10 @@
       formMode='';render();
     }
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-desafios','Desafios');tela.el.addEventListener('click',click);tela.corpo.addEventListener('change',mudar);tela.corpo.addEventListener('submit',submit);}formMode='';editingId=null;render();tela.abrir();}
+  function abrir(){
+    tela=window.TelaInterna.abrir('Desafios','desafios');if(!tela)return;
+    tela.el.addEventListener('click',click);tela.corpo.addEventListener('change',mudar);tela.corpo.addEventListener('submit',submit);
+    formMode='';editingId=null;render();
+  }
   window.SubtelaDesafios={abrir:abrir};
 })();

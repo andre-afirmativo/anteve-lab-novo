@@ -97,6 +97,10 @@
     const step=e.target.closest('[data-objetivo-step]');if(step){e.preventDefault();const o=dados().find(function(x){return x.id===recordId;});if(o){o.steps.push({id:'step-'+Date.now(),label:step.elements.label.value.trim(),done:false});}formMode='';render();return;}
     const stepEditForm=e.target.closest('[data-objetivo-step-edit]');if(stepEditForm){e.preventDefault();const o=dados().find(function(x){return x.id===recordId;}),s=o&&o.steps.find(function(x){return x.id===editStep;});if(s)s.label=stepEditForm.elements.label.value.trim();formMode='';render();}
   }
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-objetivos','Objetivos');tela.corpo.addEventListener('click',click);tela.corpo.addEventListener('change',change);tela.corpo.addEventListener('submit',submit);}formMode='';recordId=null;deleteId=null;render();tela.abrir();}
+  function abrir(){
+    tela=window.TelaInterna.abrir('Objetivos','objetivos');if(!tela)return;
+    tela.corpo.addEventListener('click',click);tela.corpo.addEventListener('change',change);tela.corpo.addEventListener('submit',submit);
+    formMode='';recordId=null;deleteId=null;render();
+  }
   window.SubtelaObjetivos={abrir:abrir};
 })();

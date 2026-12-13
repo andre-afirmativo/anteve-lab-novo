@@ -63,8 +63,9 @@
     formulario=false;editando=null;render();
   }
   function abrir(){
-    if(!tela){tela=window.TelaCheia.criar('recurso-notas','Notas');tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('input',alterar);tela.corpo.addEventListener('submit',enviar);}
-    aba='ativas';busca='';formulario=false;editando=null;render();tela.abrir();
+    tela=window.TelaInterna.abrir('Notas','notas');if(!tela)return;
+    tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('input',alterar);tela.corpo.addEventListener('submit',enviar);
+    aba='ativas';busca='';formulario=false;editando=null;render();
   }
   window.SubtelaNotas={abrir:abrir};
 })();

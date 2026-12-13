@@ -86,9 +86,10 @@
     if(search){busca=search.value;const pos=busca.length;render();const input=tela.corpo.querySelector('[data-lixeira-busca]');if(input){input.focus();input.setSelectionRange(pos,pos);}}
   }
   function abrir(){
-    if(!tela){tela=window.TelaCheia.criar('recurso-lixeira','Lixeira');tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('change',alterar);tela.corpo.addEventListener('input',alterar);}
-    filtro='Todos';busca='';selecionados=[];acao=null;render();tela.abrir();
+    tela=window.TelaInterna.abrir('Lixeira','lixeira');if(!tela)return;
+    tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('change',alterar);tela.corpo.addEventListener('input',alterar);
+    filtro='Todos';busca='';selecionados=[];acao=null;render();
   }
-  document.addEventListener('lixeira-atualizada',function(){if(tela)render();});
+  document.addEventListener('lixeira-atualizada',function(){if(tela&&window.TelaInterna&&window.TelaInterna.estaAtiva('lixeira'))render();});
   window.SubtelaLixeira={abrir:abrir};
 })();
