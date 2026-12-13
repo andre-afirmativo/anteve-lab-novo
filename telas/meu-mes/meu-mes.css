@@ -517,9 +517,13 @@
 @media(prefers-reduced-motion:reduce){.mm__grafico-svg [data-mm-graf-linha]{transition:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}}
 
 /* Gráfico semanal V2: bolinhas coloridas por faixa, linha pontilhada colorida, pílula de detalhe e abas com Accent */
-.mm__grafico-ponto{background:var(--ponto-cor,var(--color-text))!important;border-color:var(--ponto-cor,var(--color-text))!important}
-.mm__grafico-ponto--ativo{box-shadow:0 0 0 5px color-mix(in srgb,var(--ponto-cor,var(--action)) 32%,transparent)!important}
-.mm__grafico-tooltip{position:absolute;transform:translate(-50%,calc(-100% - 12px));padding:4px 10px;border-radius:999px;background:var(--color-surface);border:1px solid var(--color-border);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.28);color:var(--color-text-muted)}
+.mm__grafico{position:relative}
+.mm__grafico-ponto{background:transparent!important;color:var(--ponto-cor,var(--color-text))!important}
+.mm__grafico-ponto:after{border-color:var(--ponto-cor,currentColor)!important;background:var(--ponto-cor,currentColor)!important}
+.mm__grafico-ponto--ativo{box-shadow:none!important}
+.mm__grafico-ponto--ativo:after{background:var(--ponto-cor,currentColor)!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--ponto-cor,var(--action)) 35%,transparent)!important}
+.mm__grafico-tooltip{position:absolute;transform:translate(-50%,calc(-100% - 14px));padding:4px 10px;border-radius:999px;background:var(--color-surface);border:1px solid var(--color-border);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.28);color:var(--color-text-muted)}
 .mm__grafico-tooltip strong{font-variant-numeric:tabular-nums;font-weight:700}
+.mm__semana-seta,.mm__nav-btn{color:var(--action)!important}
 .mm__aba--ativa{color:var(--action)!important;border-bottom-color:var(--action)!important}
 .md__acao-principal{background:var(--action)!important;color:var(--on-action)!important;border-color:var(--action)!important}

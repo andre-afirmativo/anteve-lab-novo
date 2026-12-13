@@ -141,7 +141,7 @@
     let tooltipHtml='';
     const marcadores=pontos.map(function(p,i){
       const cor=corDaFaixa(p.saldo),ativo=p.data===selIso;
-      if(ativo){
+      if(estado.tooltipDia&&p.data===estado.tooltipDia){
         const ddmm=p.data.slice(8,10)+'/'+p.data.slice(5,7);
         const valStr=(p.saldo<0?'− ':'')+MOEDA.format(Math.abs(p.saldo));
         tooltipHtml='<div class="mm__grafico-tooltip" data-mm-graf-tooltip style="left:'+((i+.5)/7*100)+'%;top:'+p.y+'%"><span>'+ddmm+'</span> · <strong style="color:'+cor+'">'+valStr+'</strong></div>';
@@ -414,9 +414,15 @@ function animarTracadoGrafico(container){
     const semanaMes=evento.target.closest('[data-mm-semana-mes]');
     if(estado.simplificado&&semanaMes&&estado.container.contains(semanaMes)){estado.data=dataLocal(semanaMes.dataset.mmSemanaMes);estado.limiteMovimentacoes=10;renderizar(estado.container);return;}
     const pontoGrafico=evento.target.closest('[data-mm-graf-dia]');
-    if(pontoGrafico&&estado.container.contains(pontoGrafico)){estado.data=dataLocal(pontoGrafico.dataset.mmGrafDia);estado.limiteMovimentacoes=10;renderizar(estado.container);return;}
+    if(pontoGrafico&&estado.container.contains(pontoGrafico)){
+      const isoDia=pontoGrafico.dataset.mmGrafDia;
+      estado.data=dataLocal(isoDia);estado.tooltipDia=isoDia;estado.limiteMovimentacoes=10;
+      clearTimeout(estado._tipTimer);
+      estado._tipTimer=setTimeout(function(){estado.tooltipDia=null;if(estado.container){const t=estado.container.querySelector('[data-mm-graf-tooltip]');if(t)t.remove();}},4000);
+      renderizar(estado.container);return;
+    }
     const botaoDia = evento.target.closest('[data-mm-dia]');
-    if (botaoDia && estado.container.contains(botaoDia)) { estado.data = dataLocal(botaoDia.dataset.mmDia); estado.limiteMovimentacoes = 10; renderizar(estado.container); return; }
+    if (botaoDia && estado.container.contains(botaoDia)) { estado.tooltipDia = null; estado.data = dataLocal(botaoDia.dataset.mmDia); estado.limiteMovimentacoes = 10; renderizar(estado.container); return; }
     const deslocamento = evento.target.closest('[data-mm-deslocamento]');
     if (deslocamento && estado.container.contains(deslocamento)) {
       const novaData = new Date(estado.data);

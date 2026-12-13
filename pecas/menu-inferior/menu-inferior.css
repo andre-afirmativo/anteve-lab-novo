@@ -71,8 +71,8 @@
   height: var(--mi-botao);
   border-radius: var(--radius-full);
   border: none;
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--action);
+  color: var(--on-action);
   display: flex;
   align-items: center;
   justify-content: center;
