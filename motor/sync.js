@@ -1,7 +1,7 @@
 /* MOTOR DE CONTA E SINCRONIZAÇÃO — /api/v49/ */
 (function(){
 'use strict';
-const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v2:',GOOGLE='anteve-lab-google-attempt-v1';
+const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v3:',GOOGLE='anteve-lab-google-attempt-v1';
 const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1'];
 let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='';
 const clone=v=>JSON.parse(JSON.stringify(v));
@@ -41,6 +41,13 @@ async function parseBackup(raw){
  const data=(x&&x.data&&typeof x.data==='object')?x.data:x;
  if(!data||typeof data!=='object')throw Error('Estrutura financeira oficial incompatível.');
  if(!Array.isArray(data.records))data.records=[];
+ data.records=data.records.filter(r=>{
+  if(!r||typeof r!=='object')return false;
+  const id=String(r.id||''),desc=String(r.description||'');
+  if(id.startsWith('["fatura",')||id.startsWith('["registro",'))return false;
+  if(r.type==='Saída'&&/^Fatura\s*[·•-]\s*/i.test(desc))return false;
+  return true;
+ });
  if(!Array.isArray(data.cards))data.cards=[];
  if(!Array.isArray(data.purchases))data.purchases=[];
  return clone(data);
