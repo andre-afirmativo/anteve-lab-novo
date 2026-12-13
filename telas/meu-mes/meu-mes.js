@@ -253,6 +253,17 @@
       + '<p class="mm__atividades-aviso" data-mm-atividades-aviso role="status" aria-live="polite"></p>'
       + '<ul class="mm__lista">' + desenharMovimentacoes() + '</ul></section></section>';
   }
+function animarTracadoGrafico(container){
+ const linhas=container&&container.querySelectorAll('[data-mm-graf-linha]');if(!linhas||!linhas.length)return;
+ const reduzir=document.documentElement.getAttribute('data-animacoes')==='off'||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ linhas.forEach(function(linha){
+  if(reduzir||typeof linha.getTotalLength!=='function'){linha.style.strokeDasharray='none';linha.style.strokeDashoffset='0';return;}
+  let length=0;try{length=linha.getTotalLength()}catch(_){}
+  if(!(length>0)){linha.style.strokeDasharray='none';linha.style.strokeDashoffset='0';return;}
+  linha.style.strokeDasharray=length+' '+length;linha.style.strokeDashoffset=String(length);
+  requestAnimationFrame(function(){linha.style.strokeDashoffset='0'});
+ });
+}
   function renderizar(container, opcoes) {
     if (!container) return false;
     if (opcoes && typeof opcoes === 'object') {
@@ -266,6 +277,7 @@
     if (estado.container !== container) { estado.container = container; container.addEventListener('click', aoClicar); }
     container.innerHTML = desenhar();
     alinharGrafico(container);
+    animarTracadoGrafico(container);
     const grafico=container.querySelector('.mm__grafico'),faixa=container.querySelector(estado.simplificado?'.mm__semanas-mes':'.mm__dias');
     if(window.ResizeObserver&&grafico&&faixa){observadorGrafico=new ResizeObserver(function(){alinharGrafico(container);});observadorGrafico.observe(grafico);observadorGrafico.observe(faixa);}
     return true;

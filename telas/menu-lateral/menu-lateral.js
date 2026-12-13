@@ -29,6 +29,16 @@ const FAQ=[
 function read(k,d){try{const x=localStorage.getItem(k);return x?JSON.parse(x):JSON.parse(JSON.stringify(d));}catch(_){return JSON.parse(JSON.stringify(d));}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}}
 
+function aplicarAparencia(value){
+ const a=Object.assign({},A,value||{}),root=document.documentElement;
+ const tema=a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
+ root.setAttribute('data-tema',tema);
+ if(['blue','green','purple'].includes(a.accent))root.setAttribute('data-destaque',a.accent);else root.removeAttribute('data-destaque');
+ root.setAttribute('data-animacoes',a.motion===false?'off':'on');
+ const meta=document.querySelector('meta[name="theme-color"]'),colors={original:'#222427',escuro:'#0e0f13',claro:'#f4f4f6'};
+ if(meta)meta.setAttribute('content',colors[tema]);
+ document.dispatchEvent(new Event('anteve-aparencia-alterada'));
+}
 const APP_PIN_KEY='anteve-lab-security-app-v1',ACCOUNT_PIN_KEY='anteve-lab-security-account-v1';
 const APP_ATTEMPTS_KEY='anteve-lab-security-app-attempts-v1',ACCOUNT_ATTEMPTS_KEY='anteve-lab-security-account-attempts-v1';
 const APP_BIO_KEY='anteve-lab-security-app-bio-v1',ACCOUNT_BIO_KEY='anteve-lab-security-account-bio-v1';
@@ -47,8 +57,29 @@ async function savePin(scope,pin,current){if(!/^\d{4}$/.test(pin))throw Error('O
 async function disablePin(scope,current){if(!(await verifyPin(scope,current||'')))throw Error('PIN atual incorreto.');localStorage.removeItem(scopePinKey(scope));localStorage.removeItem(scopeAttemptKey(scope));localStorage.removeItem(scopeBioKey(scope));}
 function bytesFromHex(value){const out=new Uint8Array(value.length/2);for(let i=0;i<out.length;i++)out[i]=parseInt(value.slice(i*2,i*2+2),16);return out;}
 async function platformAuthenticatorAvailable(){try{return !!(window.PublicKeyCredential&&navigator.credentials&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(_){return false;}}
-async function enableBiometric(scope){if(!await platformAuthenticatorAvailable())throw Error('Este aparelho não disponibiliza um autenticador biométrico de plataforma.');if(!window.isSecureContext)throw Error('A biometria exige uma conexão segura (HTTPS).');const challenge=crypto.getRandomValues(new Uint8Array(32)),userId=crypto.getRandomValues(new Uint8Array(16));const credential=await navigator.credentials.create({publicKey:{challenge:challenge,rp:{name:'Antevê Lab',id:location.hostname},user:{id:userId,name:'anteve-lab',displayName:'Antevê Lab'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});if(!credential)throw Error('A autenticação biométrica não foi concluída.');localStorage.setItem(scopeBioKey(scope),JSON.stringify({credentialId:bytesHex(new Uint8Array(credential.rawId)),createdAt:new Date().toISOString()}));}
-async function verifyBiometric(scope){const saved=JSON.parse(localStorage.getItem(scopeBioKey(scope))||'null');if(!saved||!/^[a-f0-9]+$/.test(saved.credentialId||''))return false;if(!await platformAuthenticatorAvailable())return false;const challenge=crypto.getRandomValues(new Uint8Array(32));const credential=await navigator.credentials.get({publicKey:{challenge:challenge,rpId:location.hostname,allowCredentials:[{type:'public-key',id:bytesFromHex(saved.credentialId)}],userVerification:'required',timeout:60000}});if(!credential)return false;const authData=new Uint8Array(credential.response.authenticatorData);return bytesHex(new Uint8Array(credential.rawId))===saved.credentialId&&authData.length>32&&(authData[32]&4)===4;}
+async function enableBiometric(scope){
+ if(window.AnteveCapacitor&&window.AnteveCapacitor.isAndroid()){
+  const native=await window.AnteveCapacitor.registerBiometric();
+  if(!native||!native.available)throw Error(native&&native.message||'O pacote Android ainda não inclui um autenticador biométrico nativo compatível.');
+  localStorage.setItem(scopeBioKey(scope),JSON.stringify({platform:'capacitor',provider:native.provider||'NativeBiometric',createdAt:new Date().toISOString()}));return;
+ }
+ if(!await platformAuthenticatorAvailable())throw Error('Este aparelho não disponibiliza um autenticador biométrico de plataforma.');
+ if(!window.isSecureContext)throw Error('A biometria exige uma conexão segura (HTTPS).');
+ const challenge=crypto.getRandomValues(new Uint8Array(32)),userId=crypto.getRandomValues(new Uint8Array(16));
+ const credential=await navigator.credentials.create({publicKey:{challenge:challenge,rp:{name:'Antevê Lab',id:location.hostname},user:{id:userId,name:'anteve-lab',displayName:'Antevê Lab'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+ if(!credential)throw Error('A autenticação biométrica não foi concluída.');
+ localStorage.setItem(scopeBioKey(scope),JSON.stringify({platform:'webauthn',credentialId:bytesHex(new Uint8Array(credential.rawId)),createdAt:new Date().toISOString()}));
+}
+async function verifyBiometric(scope){
+ const saved=JSON.parse(localStorage.getItem(scopeBioKey(scope))||'null');if(!saved)return false;
+ if(saved.platform==='capacitor'){if(!window.AnteveCapacitor||!window.AnteveCapacitor.isAndroid())return false;return await window.AnteveCapacitor.verifyBiometric();}
+ if(!/^[a-f0-9]+$/.test(saved.credentialId||''))return false;
+ if(!await platformAuthenticatorAvailable())return false;
+ const challenge=crypto.getRandomValues(new Uint8Array(32));
+ const credential=await navigator.credentials.get({publicKey:{challenge:challenge,rpId:location.hostname,allowCredentials:[{type:'public-key',id:bytesFromHex(saved.credentialId)}],userVerification:'required',timeout:60000}});
+ if(!credential)return false;const authData=new Uint8Array(credential.response.authenticatorData);
+ return bytesHex(new Uint8Array(credential.rawId))===saved.credentialId&&authData.length>32&&(authData[32]&4)===4;
+}
 function closeSecurityDialog(root){if(root&&root.parentNode)root.parentNode.removeChild(root);}
 function pinPrompt(scope,allowCancel){return new Promise(resolve=>{const title=scope==='app'?'Desbloquear aplicativo':'Autorizar acesso à conta';const root=document.createElement('div');root.className='seg__overlay';root.innerHTML='<section class="seg__dialog" role="dialog" aria-modal="true" aria-label="'+title+'"><h2>'+title+'</h2><p>Digite seu PIN de 4 dígitos para continuar.</p><form class="seg__form"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="PIN de 4 dígitos" required><p class="seg__feedback" role="status"></p><div class="seg__actions">'+(allowCancel?'<button type="button" data-seg-cancel>Cancelar</button>':'')+'<button type="submit">Desbloquear</button></div></form>'+(localStorage.getItem(scopeBioKey(scope))?'<button type="button" class="seg__bio" data-seg-bio>Usar biometria do aparelho</button>':'')+'</section>';document.body.appendChild(root);const form=root.querySelector('form'),input=form.elements.pin,feedback=root.querySelector('.seg__feedback');let done=false;function finish(value){if(done)return;done=true;closeSecurityDialog(root);resolve(value);}if(allowCancel)root.querySelector('[data-seg-cancel]').addEventListener('click',()=>finish(false));form.addEventListener('submit',async e=>{e.preventDefault();if(done)return;try{if(await verifyPin(scope,input.value)){finish(true);return;}input.value='';feedback.textContent='PIN incorreto.';input.focus();}catch(error){feedback.textContent=error instanceof Error?error.message:'Não foi possível validar o PIN.';}});const bio=root.querySelector('[data-seg-bio]');if(bio)bio.addEventListener('click',async()=>{bio.disabled=true;feedback.textContent='Aguardando autenticação do aparelho…';try{if(await verifyBiometric(scope)){finish(true);return;}feedback.textContent='Biometria não confirmada. Use seu PIN.';}catch(_){feedback.textContent='Biometria não confirmada. Use seu PIN.';}finally{bio.disabled=false;}});input.focus();});}
 function iniciarPrivacidade(){let discreet=false,prefs=Object.assign({},V,read(K.privacy,V));try{discreet=localStorage.getItem(PRIVACY_KEY)==='true';}catch(_){}if(prefs.startup==='hide')discreet=true;else if(prefs.startup==='show')discreet=false;document.body.classList.toggle('modo-discreto',discreet);if(prefs.startup==='hide'||prefs.startup==='show'){try{localStorage.setItem(PRIVACY_KEY,String(discreet));}catch(_){}}if(!document.body.dataset.antevePrivacyObserver){const observer=new MutationObserver(records=>{if(!document.body.classList.contains('modo-discreto'))return;records.forEach(record=>{if(record.type==='characterData')maskTextNode(record.target);else record.addedNodes.forEach(node=>scanText(node));});});observer.observe(document.body,{subtree:true,childList:true,characterData:true});document.body.dataset.antevePrivacyObserver='1';}scanText(document.body);}
@@ -99,20 +130,25 @@ return head('Perfil','Seus dados de demonstração neste aparelho.')+'<div class
 section('Dados do perfil','<form class="ml__form" data-ml-form="profile"><label>Nome<input name="firstName" type="text" maxlength="40" value="'+esc(p.firstName)+'" required></label><label>Sobrenome<input name="lastName" type="text" maxlength="40" value="'+esc(p.lastName)+'" required></label><label>Aniversário (opcional)<input name="birthday" type="text" inputmode="numeric" maxlength="5" placeholder="DD/MM" value="'+esc(p.birthday)+'"></label><p class="ml__hint">Informe apenas o dia e o mês. Exemplo: 08/12.</p><input type="file" accept="image/png,image/jpeg,image/webp" data-ml-photo-file hidden><button type="submit" class="ml__primary">Salvar perfil</button></form>')+note();
 }
 function appearancePage(){
-const a=Object.assign({},A,read(K.appearance,A));
-return head('Aparência','Preferências visuais reproduzidas do V2 em modo demonstrativo.')+
-section('Tema','<p class="ml__help">As escolhas são registradas localmente; a paleta geral do laboratório permanece neutra.</p>'+choices('theme',[['original','Original'],['dark','Escuro'],['light','Claro'],['system','Sistema']],a.theme))+
-section('Cor de destaque',choices('accent',[['default','Padrão'],['blue','Azul'],['green','Verde'],['purple','Roxo']],a.accent))+
-section('Estilo dos ícones',choices('icons',[['standard','Padrão'],['outline','Contorno'],['bold','Marcado']],a.icons))+
-section('Indicadores',choices('indicators',[['compact','Compacto'],['standard','Padrão'],['comfortable','Amplo']],a.indicators))+
-section('Resumo no Meu Mês',choices('summary',[['day','Dia'],['week','Semana'],['month','Mês']],a.summary))+
-section('Prévia','<div class="ml__preview"><span>Saldo</span><strong>R$ 1.250,00</strong><span>Diários</span><strong>R$ 85,00</strong><span>Economia</span><strong>R$ 400,00</strong></div>')+
-section('Elementos visuais',toggle('customIcons','Ícones nos lançamentos','Exibir símbolos ao lado das descrições.',a.customIcons)+toggle('motion','Animações','Transições suaves nos números, gráficos e menus.',a.motion))+
-'<button type="button" class="ml__secondary" data-ml-action="appearance-reset">Restaurar padrão visual</button>'+note();
+ const a=Object.assign({},A,read(K.appearance,A));
+ const theme=a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
+ return head('Aparência','Personalize o visual do ANTEVÊ. As mudanças são aplicadas em tempo real e salvas neste aparelho.')+
+ section('Tema','<p class="ml__help">Escolha uma das três apresentações oficiais para todo o aplicativo.</p>'+choices('theme',[['original','Original'],['escuro','Escuro'],['claro','Claro']],theme))+
+ section('Cor de destaque',choices('accent',[['default','Padrão do tema'],['blue','Azul'],['green','Verde'],['purple','Roxo']],a.accent))+
+ section('Estilo dos ícones',choices('icons',[['standard','Padrão'],['outline','Contorno'],['bold','Marcado']],a.icons))+
+ section('Indicadores',choices('indicators',[['compact','Compacto'],['standard','Padrão'],['comfortable','Amplo']],a.indicators))+
+ section('Resumo no Meu Mês',choices('summary',[['day','Dia'],['week','Semana'],['month','Mês']],a.summary))+
+ section('Prévia','<div class="ml__preview"><span>Saldo</span><strong>R$ 1.250,00</strong><span>Diários</span><strong>R$ 85,00</strong><span>Economia</span><strong>R$ 400,00</strong></div>')+
+ section('Elementos visuais',toggle('customIcons','Ícones nos lançamentos','Exibir símbolos ao lado das descrições.',a.customIcons)+toggle('motion','Animações','Controla transições, gráficos e movimentos em todo o app.',a.motion))+
+ '<button type="button" class="ml__secondary" data-ml-action="appearance-reset">Restaurar padrão visual</button>'+note();
 }
-function notificationsPage(){const v=read(K.notifications,N);return head('Notificações','Escolha quais alertas do aplicativo deseja manter ativos. As preferências ficam salvas neste navegador.')+
-section('Avisos no aplicativo',NI.slice(0,5).map((x,i)=>toggle('notice-'+i,x[0],x[1],!!v[i])).join(''))+
-section('Notificações do aparelho',toggle('notice-5',NI[5][0],NI[5][1],!!v[5])+'<p class="ml__help">No V2, o Android pode solicitar permissão nativa. Aqui não há pedido de permissão nem envio de notificações.</p>')+note();}
+function notificationsPage(){
+ const v=read(K.notifications,N),nativeReady=!!(window.AnteveCapacitor&&window.AnteveCapacitor.isAndroid());
+ return head('Notificações','Escolha quais alertas do aplicativo deseja manter ativos. As preferências ficam salvas neste navegador.')+
+ section('Avisos no aplicativo',NI.slice(0,5).map((x,i)=>toggle('notice-'+i,x[0],x[1],!!v[i])).join(''))+
+ section('Notificações do aparelho',toggle('notice-5',NI[5][0],NI[5][1],!!v[5])+
+ '<p class="ml__help">'+(nativeReady?'No Android, o Antevê solicita a permissão nativa quando esta opção é ativada.':'No navegador, a preferência fica salva localmente. A permissão nativa será solicitada somente quando instalado no Android com o plugin disponível.')+'</p>')+note();
+}
 function privacyPage(){const p=Object.assign({},V,read(K.privacy,V));let enabled=false;try{enabled=localStorage.getItem(PRIVACY_KEY)==='true';}catch(_){}return head('Privacidade','Os valores são ocultados em tempo real em todas as telas deste aplicativo.')+
 section('Valores financeiros',toggle('discreet','Modo discreto','Oculta valores financeiros em todo o app.',enabled))+
 section('Ao abrir o aplicativo','<p class="ml__help">Escolha a apresentação inicial dos valores.</p>'+choices('startup',[['remember','Lembrar última escolha'],['hide','Sempre ocultar'],['show','Sempre exibir']],p.startup))+note();}
@@ -167,9 +203,21 @@ view=window.TelaInterna&&window.TelaInterna.abrir(titles[id],'menu-'+id,{semTopo
 view.el.classList.add('tela-interna--menu');view.el.addEventListener('click',click);view.el.addEventListener('input',input);view.el.addEventListener('change',change);view.el.addEventListener('submit',submit);render();return true;
 }
 function changeToggle(id,checked){
-if(id.indexOf('notice-')===0){const n=read(K.notifications,N),i=Number(id.slice(7));if(i>=0&&i<6)n[i]=checked;write(K.notifications,n);window.dispatchEvent(new Event('alertas-preferencias-alteradas'));return;}
+if(id.indexOf('notice-')===0){
+ const n=read(K.notifications,N),i=Number(id.slice(7));if(i>=0&&i<6)n[i]=checked;write(K.notifications,n);window.dispatchEvent(new Event('alertas-preferencias-alteradas'));
+ if(id==='notice-5'&&checked){
+  if(window.AnteveCapacitor&&window.AnteveCapacitor.isAndroid()){
+   window.AnteveCapacitor.requestNotificationPermission().then(function(result){
+    if(!result.available){setNotice(result.message||'O plugin de notificações nativas ainda não está disponível neste pacote.');return;}
+    if(!result.granted){const latest=read(K.notifications,N);latest[5]=false;write(K.notifications,latest);render();setNotice('A permissão do aparelho não foi concedida. A opção ficou desativada.');return;}
+    setNotice('Permissão de notificações do aparelho concedida.');
+   }).catch(function(){setNotice('Não foi possível solicitar a permissão de notificações do aparelho.');});
+  }else setNotice('Preferência salva. O navegador não solicita a permissão nativa do Android.');
+ }
+ return;
+}
 if(id==='discreet'){applyDiscreet(checked);const p=Object.assign({},V,read(K.privacy,V));p.discreet=checked;p.startup='remember';write(K.privacy,p);return;}
-if(id==='customIcons'||id==='motion'){const a=Object.assign({},A,read(K.appearance,A));a[id]=checked;write(K.appearance,a);return;}
+if(id==='customIcons'||id==='motion'){const a=Object.assign({},A,read(K.appearance,A));a[id]=checked;write(K.appearance,a);aplicarAparencia(a);return;}
 }
 function downloadBackup(share){
 const payload={format:'anteve-lab-full-backup',version:1,generatedAt:new Date().toISOString(),data:cloneJSON(window.DADOS_FICTICIOS||{}),preferences:{appearance:read(K.appearance,A),notifications:read(K.notifications,N),privacy:read(K.privacy,V),devices:read(K.devices,D)}};
@@ -181,10 +229,10 @@ save();
 
 function click(event){
 const choice=event.target.closest('[data-ml-choice]');
-if(choice){const group=choice.dataset.mlChoice,value=choice.dataset.mlValue;if(group==='startup'){const p=Object.assign({},V,read(K.privacy,V));p.startup=value;write(K.privacy,p);if(value==='hide')applyDiscreet(true);else if(value==='show')applyDiscreet(false);else applyDiscreet(!!p.discreet);}else{const a=Object.assign({},A,read(K.appearance,A));a[group]=value;write(K.appearance,a);}render();return;}
+if(choice){const group=choice.dataset.mlChoice,value=choice.dataset.mlValue;if(group==='startup'){const p=Object.assign({},V,read(K.privacy,V));p.startup=value;write(K.privacy,p);if(value==='hide')applyDiscreet(true);else if(value==='show')applyDiscreet(false);else applyDiscreet(!!p.discreet);}else{const a=Object.assign({},A,read(K.appearance,A));a[group]=value;write(K.appearance,a);if(group==='theme'||group==='accent')aplicarAparencia(a);}render();return;}
 const b=event.target.closest('[data-ml-action]');if(!b)return;const act=b.dataset.mlAction;
 if(act==='photo'){const f=view.corpo.querySelector('[data-ml-photo-file]');if(f)f.click();}
-else if(act==='appearance-reset'){write(K.appearance,A);setNotice('Padrão visual restaurado.');render();}
+else if(act==='appearance-reset'){write(K.appearance,A);aplicarAparencia(A);setNotice('Padrão visual restaurado.');render();}
 else if(/^lock-(app|account)-(create|change|disable)$/.test(act)){const m=act.match(/^lock-(app|account)-(create|change|disable)$/);securityForm={scope:m[1],mode:m[2]};render();const field=view.corpo.querySelector('input[name="current"],input[name="pin"]');if(field){field.focus();field.scrollIntoView({behavior:'smooth',block:'nearest'});}}
 else if(act==='pin-cancel'){securityForm=null;render();}
 else if(act==='lock-app-now'){window.SegurancaApp.bloquearAgora();}
@@ -212,7 +260,7 @@ const validFormat=payload&&['anteve-lab-full-backup','anteve-lab-demo-backup'].i
 if(!validFormat||!validarBackupData(data))throw Error('O arquivo não passou na validação estrutural de uma cópia ANTEVÊ completa.');
 const safe=cloneJSON(data);if(!window.DADOS_FICTICIOS||typeof window.DADOS_FICTICIOS!=='object')throw Error('A estrutura de dados do aplicativo não está disponível.');
 updateInPlace(window.DADOS_FICTICIOS,safe);
-if(payload.preferences&&typeof payload.preferences==='object'){const prefs=payload.preferences;if(prefs.appearance&&typeof prefs.appearance==='object')write(K.appearance,prefs.appearance);if(Array.isArray(prefs.notifications))write(K.notifications,prefs.notifications.slice(0,6));if(prefs.privacy&&typeof prefs.privacy==='object'){write(K.privacy,prefs.privacy);applyDiscreet(prefs.privacy.startup==='hide'||(prefs.privacy.startup!=='show'&&prefs.privacy.discreet===true));}if(Array.isArray(prefs.devices))write(K.devices,prefs.devices);}
+if(payload.preferences&&typeof payload.preferences==='object'){const prefs=payload.preferences;if(prefs.appearance&&typeof prefs.appearance==='object'){write(K.appearance,prefs.appearance);aplicarAparencia(prefs.appearance);}if(Array.isArray(prefs.notifications))write(K.notifications,prefs.notifications.slice(0,6));if(prefs.privacy&&typeof prefs.privacy==='object'){write(K.privacy,prefs.privacy);applyDiscreet(prefs.privacy.startup==='hide'||(prefs.privacy.startup!=='show'&&prefs.privacy.discreet===true));}if(Array.isArray(prefs.devices))write(K.devices,prefs.devices);}
 if(window.MotorPrincipal&&typeof window.MotorPrincipal.marcarAlteracao==='function')window.MotorPrincipal.marcarAlteracao();else document.dispatchEvent(new Event('motor-principal-atualizado'));document.dispatchEvent(new Event('alertas-preferencias-alteradas'));
 const st=view.corpo.querySelector('[data-ml-backup-status]');if(st)st.textContent='Dados restaurados em '+new Date().toLocaleString('pt-BR')+'.';setNotice('Cópia validada e restaurada.');}).catch(error=>setNotice(error instanceof Error?error.message:'Não foi possível importar o arquivo.'));}
 }
@@ -224,6 +272,7 @@ else if(f.dataset.mlForm==='security-pin'){const scope=f.dataset.scope,mode=f.da
 }
 
 document.addEventListener('menu-item-selecionado',e=>{if(e.detail&&e.detail.id)open(e.detail.id);});
+aplicarAparencia(Object.assign({},A,read(K.appearance,A)));
 iniciarPrivacidade();
 window.MenuLateralTelas={abrir:open};
 })();

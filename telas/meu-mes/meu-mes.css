@@ -508,3 +508,8 @@
 /* REGRA 15 — métricas em colunas centralizadas. */
 .mm__resumo > .mm__saldo,.mm__metricas > .mm__metrica,.md__resumo > article{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .mm__resumo > .mm__saldo span,.mm__resumo > .mm__saldo strong,.mm__metricas > .mm__metrica span,.mm__metricas > .mm__metrica strong,.md__resumo > article span,.md__resumo > article strong{width:100%;text-align:center}
+
+/* Caminho SVG: traçado executado pelo compositor, sem loop JavaScript. */
+.mm__grafico-svg [data-mm-graf-linha]{transition:stroke-dashoffset 380ms ease-out}
+:root[data-animacoes="off"] .mm__grafico-svg [data-mm-graf-linha]{transition:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+@media(prefers-reduced-motion:reduce){.mm__grafico-svg [data-mm-graf-linha]{transition:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}}
