@@ -1,129 +1,240 @@
-/* SUBTELA: LISTA DE COMPRAS — categorias, quantidades e checklist em memória. */
+/* SUBTELA: LISTA DE COMPRAS — fiel ao V2 (Shopping.jsx), Regras 3, 5 e 7, em memória. */
 (function () {
-  let tela=null,busca='',mostrarMais=false,editando=null,editarCategoria=null,gerenciar=false;
-  const unidades=['un.','kg','g','L','ml','pacote','caixa','dúzia'];
-  function escapar(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function uid(){return 'item-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2));}
-  function normalizar(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');}
-  function dados(){
-    const raiz=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});raiz.recursos=raiz.recursos||{};
-    let list=raiz.recursos.listaCompras;
-    if(Array.isArray(list)){
-      list={id:'main',categories:[{id:'cat-horti',name:'Hortifruti',updatedAt:Date.now()},{id:'cat-mercearia',name:'Mercearia',updatedAt:Date.now()},{id:'cat-limpeza',name:'Limpeza',updatedAt:Date.now()}],
-        entries:list.map(function(row){return{id:row.id||uid(),name:row.nome||row.name||'',quantity:null,unit:null,categoryId:null,checked:!!row.concluido,updatedAt:Date.now()};})};
-      raiz.recursos.listaCompras=list;
-    }
-    if(!list||!Array.isArray(list.entries)||!Array.isArray(list.categories)){
-      list={id:'main',categories:[
-        {id:'cat-horti',name:'Hortifruti',updatedAt:Date.now()},{id:'cat-mercearia',name:'Mercearia',updatedAt:Date.now()},
-        {id:'cat-laticinios',name:'Laticínios',updatedAt:Date.now()},{id:'cat-limpeza',name:'Limpeza',updatedAt:Date.now()}
-      ],entries:[
-        {id:'demo-shop-01',name:'Banana',quantity:1,unit:'dúzia',categoryId:'cat-horti',checked:false,updatedAt:Date.now()},
-        {id:'demo-shop-02',name:'Arroz',quantity:2,unit:'kg',categoryId:'cat-mercearia',checked:false,updatedAt:Date.now()},
-        {id:'demo-shop-03',name:'Leite',quantity:2,unit:'L',categoryId:'cat-laticinios',checked:false,updatedAt:Date.now()},
-        {id:'demo-shop-04',name:'Detergente',quantity:1,unit:'un.',categoryId:'cat-limpeza',checked:true,updatedAt:Date.now()}
-      ]};
-      raiz.recursos.listaCompras=list;
+  let tela = null, busca = '', mostrarMais = false, editando = null, gerenciar = false;
+  let confirmarExcluir = null, confirmarTimer = null;
+
+  const UNIDADES = ['un.', 'kg', 'g', 'L', 'ml', 'pacote', 'caixa', 'dúzia'];
+  const SIMBOLOS = ['🛒', '🍎', '🥦', '🍞', '🥛', '🥩', '🧼', '☕', '🍚', '🧴'];
+
+  const IC = {
+    editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+    excluir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/></svg>'
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function norm(v) {
+    return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  }
+
+  function dados() {
+    const raiz = window.DADOS_FICTICIOS || (window.DADOS_FICTICIOS = {});
+    raiz.recursos = raiz.recursos || {};
+    let list = raiz.recursos.listaCompras;
+    if (!list || !Array.isArray(list.entries) || !Array.isArray(list.categories)) {
+      list = {
+        id: 'main',
+        categories: [
+          { id: 'cat-horti', name: 'Hortifruti' },
+          { id: 'cat-mercearia', name: 'Mercearia' },
+          { id: 'cat-laticinios', name: 'Laticínios' },
+          { id: 'cat-limpeza', name: 'Limpeza' }
+        ],
+        entries: [
+          { id: 'demo-shop-01', name: 'Banana', icon: '🍎', quantity: 1, unit: 'dúzia', categoryId: 'cat-horti', checked: false },
+          { id: 'demo-shop-02', name: 'Arroz', icon: '🍚', quantity: 2, unit: 'kg', categoryId: 'cat-mercearia', checked: false },
+          { id: 'demo-shop-03', name: 'Leite', icon: '🥛', quantity: 2, unit: 'L', categoryId: 'cat-laticinios', checked: false },
+          { id: 'demo-shop-04', name: 'Detergente', icon: '🧼', quantity: 1, unit: 'un.', categoryId: 'cat-limpeza', checked: true }
+        ]
+      };
+      raiz.recursos.listaCompras = list;
     }
     return list;
   }
-  function categoriaAutomatica(name,list){
-    const text=normalizar(name);
-    const rules={
-      'Hortifruti':['banana','maca','tomate','alface','batata','cenoura','laranja','cebola','fruta','verdura'],
-      'Mercearia':['arroz','feijao','macarrao','farinha','acucar','sal','aveia','cafe'],
-      'Laticínios':['leite','queijo','iogurte','manteiga','requeijao'],
-      'Limpeza':['detergente','desinfetante','amaciante','esponja','sabao'],
-      'Padaria':['pao','baguete','croissant']
-    };
-    const matches=list.categories.filter(function(c){const key=Object.keys(rules).find(function(k){return normalizar(k)===normalizar(c.name);});return key&&(rules[key].some(function(word){return text.includes(word);}));});
-    return matches.length===1?matches[0].id:'';
+
+  function pedirConfirmacao(chave, fn) {
+    if (confirmarExcluir === chave) {
+      clearTimeout(confirmarTimer);
+      confirmarExcluir = null;
+      fn();
+      return;
+    }
+    confirmarExcluir = chave;
+    clearTimeout(confirmarTimer);
+    confirmarTimer = setTimeout(function () { confirmarExcluir = null; render(); }, 4000);
+    render();
   }
-  function parseQuick(raw){
-    const text=raw.trim(),match=text.match(/^(\d+(?:[,.]\d+)?)\s*(kg|g|l|ml|un\.?|pacote|caixa|dúzia)\s+(?:de\s+)?(.+)$/i);
-    if(!match)return{name:text,quantity:null,unit:null};
-    return{name:match[3].trim(),quantity:Number(match[1].replace(',','.')),unit:match[2].toLowerCase()==='un'?'un.':match[2]};
+
+  function render() {
+    if (!tela) return;
+    const list = dados();
+    const filtro = norm(busca.trim());
+    const itens = list.entries.filter(function (i) { return !filtro || norm(i.name).includes(filtro); });
+    const comprados = list.entries.filter(function (i) { return i.checked; }).length;
+    const editItem = editando ? list.entries.find(function (x) { return x.id === editando; }) : null;
+
+    const catOpts = '<option value="">Sem categoria</option>' + list.categories.map(function (c) {
+      const sel = editItem && editItem.categoryId === c.id ? ' selected' : '';
+      return '<option value="' + esc(c.id) + '"' + sel + '>' + esc(c.name) + '</option>';
+    }).join('');
+    const unOpts = '<option value="">Unidade</option>' + UNIDADES.map(function (u) {
+      const sel = editItem && editItem.unit === u ? ' selected' : '';
+      return '<option value="' + esc(u) + '"' + sel + '>' + esc(u) + '</option>';
+    }).join('');
+    const simOpts = '<option value="">Símbolo</option>' + SIMBOLOS.map(function (s) {
+      const sel = editItem && editItem.icon === s ? ' selected' : '';
+      return '<option value="' + s + '"' + sel + '>' + s + '</option>';
+    }).join('');
+
+    // Agrupar por categoria
+    const grupos = {};
+    itens.forEach(function (it) {
+      const cat = list.categories.find(function (c) { return c.id === it.categoryId; });
+      const nomeCat = cat ? cat.name : 'Outros';
+      if (!grupos[nomeCat]) grupos[nomeCat] = [];
+      grupos[nomeCat].push(it);
+    });
+
+    const gruposHtml = Object.keys(grupos).map(function (nomeCat) {
+      const linhas = grupos[nomeCat].map(function (it) {
+        const id = esc(it.id), chave = 'shop:' + it.id, conf = confirmarExcluir === chave;
+        const qtd = it.quantity ? ' · ' + it.quantity + (it.unit ? ' ' + it.unit : '') : '';
+        return '<li class="lc__item' + (it.checked ? ' lc__item--ok' : '') + '">'
+          + '<label class="lc__check"><input type="checkbox" data-shop-check="' + id + '"' + (it.checked ? ' checked' : '') + '>'
+          + '<span>' + (it.icon ? it.icon + ' ' : '') + esc(it.name) + '<small>' + esc(qtd) + '</small></span></label>'
+          + '<div class="lc__acoes">'
+          + '<button type="button" class="ct__btn-icone" data-shop-editar="' + id + '" aria-label="Editar item" title="Editar">' + IC.editar + '</button>'
+          + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-shop-excluir="' + id + '" aria-label="' + (conf ? 'Confirmar exclusão' : 'Excluir item') + '" title="' + (conf ? 'Confirmar' : 'Excluir') + '">' + IC.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
+          + '</div></li>';
+      }).join('');
+      return '<div class="lc__grupo"><h4 class="lc__cat">' + esc(nomeCat) + '</h4><ul class="lc__lista">' + linhas + '</ul></div>';
+    }).join('');
+
+    const gerenciarHtml = gerenciar ? '<div class="lc__cats">'
+      + '<form class="lc__cat-form" data-shop-cat-form><input type="text" name="catNome" placeholder="Nova categoria" required><button type="submit" class="rf__botao">Adicionar</button></form>'
+      + '<ul class="lc__lista">' + list.categories.map(function (c) {
+        const id = esc(c.id), chave = 'cat:' + c.id, conf = confirmarExcluir === chave;
+        return '<li class="lc__item"><span>' + esc(c.name) + '</span><button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-shop-cat-excluir="' + id + '" aria-label="Excluir categoria">' + IC.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button></li>';
+      }).join('') + '</ul></div>' : '';
+
+    tela.corpo.innerHTML = '<section class="rf lc">'
+      + '<form class="lc__form" data-shop-form>'
+      + '<div class="lc__linha-add"><input type="text" name="nome" placeholder="Adicionar item na lista..." required value="' + esc(editItem ? editItem.name : '') + '">'
+      + '<button type="submit" class="rf__botao">' + (editItem ? 'Salvar' : 'Adicionar') + '</button></div>'
+      + '<div class="lc__extras-bar"><button type="button" class="lc__link" data-shop-mais>' + (mostrarMais || editItem ? 'Menos campos' : 'Mais campos') + '</button>'
+      + (editItem ? '<button type="button" class="lc__link" data-shop-cancelar>Cancelar edição</button>' : '') + '</div>'
+      + (mostrarMais || editItem
+        ? '<div class="lc__extras"><input type="text" inputmode="decimal" name="quantidade" placeholder="Qtd" value="' + esc(editItem && editItem.quantity != null ? editItem.quantity : '') + '">'
+          + '<select name="unidade">' + unOpts + '</select>'
+          + '<select name="categoria">' + catOpts + '</select>'
+          + '<select name="icone">' + simOpts + '</select></div>'
+        : '')
+      + '</form>'
+      + '<input type="text" class="lc__busca" data-shop-busca placeholder="Buscar na lista..." value="' + esc(busca) + '">'
+      + '<div class="lc__ferramentas">'
+      + '<button type="button" class="rf__botao rf__botao--secundario" data-shop-cats>' + (gerenciar ? 'Fechar categorias' : 'Categorias') + '</button>'
+      + (comprados ? '<button type="button" class="rf__botao rf__botao--secundario" data-shop-limpar>Limpar comprados (' + comprados + ')</button>' : '')
+      + '<button type="button" class="rf__botao rf__botao--secundario" data-shop-exportar>Exportar</button>'
+      + '</div>'
+      + gerenciarHtml
+      + (gruposHtml || '<p class="rf__vazio">Nenhum item na lista de compras.</p>')
+      + '</section>';
   }
-  function detalhe(row){return [row.quantity!==null&&row.quantity!==undefined?String(row.quantity).replace('.',','):'',row.unit||''].filter(Boolean).join(' ');}
-  function formEdicao(row,list){
-    return '<form class="rf__form" data-shop-edit><label>Item<input type="text" name="nome" maxlength="120" value="'+escapar(row.name)+'" required></label>'
-      +'<div class="rf__campos"><label>Qtde.<input type="text" name="quantidade" inputmode="decimal" value="'+(row.quantity==null?'':escapar(row.quantity))+'" placeholder="Ex.: 2"></label>'
-      +'<label>Unidade<select name="unidade">'+['<option value="">Nenhuma</option>'].concat(unidades.map(function(u){return '<option value="'+u+'" '+(row.unit===u?'selected':'')+'>'+u+'</option>';})).join('')+'</select></label>'
-      +'<label>Categoria<select name="categoria"><option value="">Sem categoria</option>'+list.categories.map(function(c){return '<option value="'+escapar(c.id)+'" '+(row.categoryId===c.id?'selected':'')+'>'+escapar(c.name)+'</option>';}).join('')+'</select></label></div>'
-      +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-shop-cancelar>Cancelar</button><button type="submit" class="rf__botao">Salvar item</button></div></form>';
+
+  function submit(e) {
+    const fCat = e.target.closest('[data-shop-cat-form]');
+    if (fCat) {
+      e.preventDefault();
+      const nome = fCat.elements.catNome.value.trim();
+      if (!nome) return;
+      dados().categories.push({ id: 'cat-' + Date.now(), name: nome });
+      render();
+      return;
+    }
+    const f = e.target.closest('[data-shop-form]');
+    if (!f) return;
+    e.preventDefault();
+    const nome = f.elements.nome.value.trim();
+    if (!nome) return;
+    const list = dados();
+    const qtd = f.elements.quantidade && f.elements.quantidade.value ? Number(String(f.elements.quantidade.value).replace(',', '.')) : null;
+    const unit = f.elements.unidade ? f.elements.unidade.value || null : null;
+    const catId = f.elements.categoria ? f.elements.categoria.value || null : null;
+    const icon = f.elements.icone ? f.elements.icone.value || '' : '';
+    const atual = editando ? list.entries.find(function (x) { return x.id === editando; }) : null;
+    if (atual) {
+      atual.name = nome; atual.quantity = qtd; atual.unit = unit; atual.categoryId = catId; atual.icon = icon;
+      editando = null;
+    } else {
+      list.entries.unshift({ id: 'shop-' + Date.now(), name: nome, icon: icon, quantity: qtd, unit: unit, categoryId: catId, checked: false });
+    }
+    render();
   }
-  function renderItem(row,list){
-    const editing=editando===row.id;
-    return '<li class="rf__compra-item"><label class="rf__compra-check"><input type="checkbox" data-shop-check="'+escapar(row.id)+'" '+(row.checked?'checked':'')+'><span class="'+(row.checked?'rf__compra-concluida':'')+'"><strong>'+escapar(row.name)+'</strong>'+(detalhe(row)?'<small>'+escapar(detalhe(row))+'</small>':'')+'</span></label>'
-      +'<div class="rf__item-actions"><button type="button" class="rf__texto-botao" data-shop-editar="'+escapar(row.id)+'">Editar</button><button type="button" class="rf__texto-botao" data-shop-remover="'+escapar(row.id)+'">Remover</button></div>'
-      +(editing?'<div class="rf__edit-wrap">'+formEdicao(row,list)+'</div>':'')+'</li>';
+
+  function clicar(e) {
+    if (e.target.closest('[data-shop-mais]')) { mostrarMais = !mostrarMais; render(); return; }
+    if (e.target.closest('[data-shop-cancelar]')) { editando = null; render(); return; }
+    if (e.target.closest('[data-shop-cats]')) { gerenciar = !gerenciar; render(); return; }
+    if (e.target.closest('[data-shop-limpar]')) {
+      const list = dados();
+      list.entries = list.entries.filter(function (x) { return !x.checked; });
+      render();
+      return;
+    }
+    if (e.target.closest('[data-shop-exportar]')) {
+      const texto = dados().entries.map(function (x) {
+        return (x.checked ? '[x] ' : '[ ] ') + (x.icon ? x.icon + ' ' : '') + x.name + (x.quantity ? ' (' + x.quantity + (x.unit ? ' ' + x.unit : '') + ')' : '');
+      }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).catch(function () {});
+      alert('Lista copiada!\n\n' + (texto || 'Lista vazia.'));
+      return;
+    }
+    const ed = e.target.closest('[data-shop-editar]');
+    if (ed) { editando = ed.dataset.shopEditar; mostrarMais = true; render(); return; }
+    const ex = e.target.closest('[data-shop-excluir]');
+    if (ex) {
+      const id = ex.dataset.shopExcluir;
+      pedirConfirmacao('shop:' + id, function () {
+        const list = dados();
+        list.entries = list.entries.filter(function (x) { return x.id !== id; });
+        render();
+      });
+      return;
+    }
+    const catEx = e.target.closest('[data-shop-cat-excluir]');
+    if (catEx) {
+      const id = catEx.dataset.shopCatExcluir;
+      pedirConfirmacao('cat:' + id, function () {
+        const list = dados();
+        list.categories = list.categories.filter(function (c) { return c.id !== id; });
+        list.entries.forEach(function (r) { if (r.categoryId === id) r.categoryId = null; });
+        render();
+      });
+    }
   }
-  function render(){
-    if(!tela)return;
-    const list=dados(),needle=normalizar(busca);
-    const visible=list.entries.filter(function(row){return !needle||normalizar(row.name).includes(needle);});
-    const pending=visible.filter(function(row){return !row.checked;}),bought=visible.filter(function(row){return row.checked;});
-    const categories=list.categories.map(function(category){return{category:category,items:pending.filter(function(item){return item.categoryId===category.id;})};}).filter(function(group){return group.items.length;});
-    const uncategorized=pending.filter(function(item){return !item.categoryId||!list.categories.some(function(c){return c.id===item.categoryId;});});
-    const checkedCount=list.entries.filter(function(row){return row.checked;}).length;
-    const quickForm='<form class="rf__form rf__shopping-quick" data-shop-add><div class="rf__shopping-add-row"><input type="text" name="nome" maxlength="120" placeholder="Ex.: 2 kg de arroz" aria-label="Adicionar item" required><button type="submit" class="rf__botao rf__shopping-add">Adicionar</button></div>'
-      +'<button type="button" class="rf__texto-botao" data-shop-mais>'+ (mostrarMais?'Ocultar opções':'Mais opções do item')+'</button>'
-      +(mostrarMais?'<div class="rf__campos"><label>Qtde.<input type="text" name="quantidade" inputmode="decimal" placeholder="Ex.: 2"></label><label>Unidade<select name="unidade"><option value="">Automática</option>'+unidades.map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join('')+'</select></label><label>Categoria<select name="categoria"><option value="">Automática</option>'+list.categories.map(function(c){return '<option value="'+escapar(c.id)+'">'+escapar(c.name)+'</option>';}).join('')+'</select></label></div>':'')+'</form>';
-    tela.corpo.innerHTML='<section class="rf"><p class="rf__apoio">Organize o que falta comprar, agrupe por categoria e marque os itens concluídos.</p>'+quickForm
-      +(list.entries.length>4?'<label class="rf__busca">Buscar na lista<input type="text" data-shop-busca value="'+escapar(busca)+'" placeholder="Buscar item na lista"></label>':'')
-      +'<div class="rf__compra-resumo"><span>'+checkedCount+' de '+list.entries.length+' concluídos</span><button type="button" class="rf__texto-botao" data-shop-limpar '+(checkedCount?'':'disabled')+'>Limpar comprados</button></div>'
-      +(editing?'': '')+(categories.map(function(group){return '<details class="rf__manage" open><summary>'+escapar(group.category.name)+' · '+group.items.length+'</summary><div class="rf__manage-body"><ul class="rf__compras">'+group.items.map(function(item){return renderItem(item,list);}).join('')+'</ul></div></details>';}).join(''))
-      +(uncategorized.length?'<details class="rf__manage" open><summary>Sem categoria · '+uncategorized.length+'</summary><div class="rf__manage-body"><ul class="rf__compras">'+uncategorized.map(function(item){return renderItem(item,list);}).join('')+'</ul></div></details>':'')
-      +(bought.length?'<details class="rf__manage"><summary>Comprados · '+bought.length+'</summary><div class="rf__manage-body"><ul class="rf__compras">'+bought.map(function(item){return renderItem(item,list);}).join('')+'</ul><button type="button" class="rf__texto-botao" data-shop-limpar>Limpar comprados</button></div></details>':'')
-      +(!visible.length?'<p class="rf__vazio">'+(needle?'Nenhum item encontrado.':'Sua lista está vazia — adicione o primeiro item acima.')+'</p>':'')
-      +'<div class="rf__shopping-actions"><button type="button" class="rf__botao rf__botao--secundario" data-shop-exportar '+(!list.entries.length?'disabled':'')+'>Compartilhar lista de compras (PDF)</button><button type="button" class="rf__botao rf__botao--secundario" data-shop-categorias>'+ (gerenciar?'Fechar categorias':'Gerenciar categorias')+'</button></div>'
-      +(gerenciar?renderCategorias(list):'')+'</section>';
+
+  function alterar(e) {
+    const chk = e.target.closest('[data-shop-check]');
+    if (chk) {
+      const row = dados().entries.find(function (x) { return x.id === chk.dataset.shopCheck; });
+      if (row) row.checked = chk.checked;
+      render();
+      return;
+    }
+    const b = e.target.closest('[data-shop-busca]');
+    if (b) {
+      busca = b.value;
+      const pos = busca.length;
+      render();
+      const inp = tela.corpo.querySelector('[data-shop-busca]');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    }
   }
-  function renderCategorias(list){
-    const form=editarCategoria?list.categories.find(function(c){return c.id===editarCategoria;}):null;
-    return '<section class="rf__card"><h3 class="rf__titulo-secao">Categorias</h3><ul class="rf__lista">'+list.categories.map(function(c){return '<li><span><strong>'+escapar(c.name)+'</strong></span><span class="rf__item-actions"><button type="button" class="rf__texto-botao" data-shop-cat-editar="'+escapar(c.id)+'">Editar</button><button type="button" class="rf__texto-botao" data-shop-cat-remover="'+escapar(c.id)+'">Excluir</button></span></li>';}).join('')+'</ul>'
-      +'<form class="rf__form" data-shop-cat-form><label>Nome da categoria<input type="text" name="nome" maxlength="60" value="'+escapar(form?form.name:'')+'" placeholder="Ex.: Padaria" required></label>'
-      +'<div class="rf__acoes-form">'+(form?'<button type="button" class="rf__botao rf__botao--secundario" data-shop-cat-cancelar>Cancelar</button>':'')+'<button type="submit" class="rf__botao">'+(form?'Salvar categoria':'Adicionar categoria')+'</button></div></form></section>';
+
+  function abrir() {
+    tela = window.TelaInterna.abrir('Lista de Compras', 'lista-compras');
+    if (!tela) return;
+    tela.corpo.addEventListener('submit', submit);
+    tela.corpo.addEventListener('click', clicar);
+    tela.corpo.addEventListener('change', alterar);
+    tela.corpo.addEventListener('input', alterar);
+    busca = ''; mostrarMais = false; editando = null; gerenciar = false;
+    render();
   }
-  function pdfAscii(value){return String(value||'').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\x20-\x7e]/g,' ').replace(/([()\\])/g,'\\$1');}
-  function exportPdf(){
-    const list=dados(),lines=['ANTEVE LAB - LISTA DE COMPRAS',new Date().toLocaleDateString('pt-BR'),''];
-    list.categories.forEach(function(cat){const items=list.entries.filter(function(row){return row.categoryId===cat.id;});if(!items.length)return;lines.push(cat.name);items.forEach(function(row){lines.push((row.checked?'[x] ':'[ ] ')+row.name+(detalhe(row)?' - '+detalhe(row):''));});lines.push('');});
-    const other=list.entries.filter(function(row){return !row.categoryId;});if(other.length){lines.push('Sem categoria');other.forEach(function(row){lines.push((row.checked?'[x] ':'[ ] ')+row.name);});}
-    const pages=[];for(let i=0;i<lines.length;i+=44)pages.push(lines.slice(i,i+44));if(!pages.length)pages.push(['Lista vazia.']);
-    const objects=['1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj','2 0 obj << /Type /Pages /Kids __KIDS__ /Count '+pages.length+' >> endobj','3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj'],kids=[];let next=4;
-    pages.forEach(function(page){const contentId=next++,pageId=next++,stream=['BT /F1 10 Tf 42 800 Td 15 TL',...page.map(function(line,i){return(i?'T* ':'')+'('+pdfAscii(line)+') Tj';}),'ET'].join('\n');objects.push(contentId+' 0 obj << /Length '+stream.length+' >> stream\n'+stream+'\nendstream endobj');objects.push(pageId+' 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >> endobj');kids.push(pageId+' 0 R');});
-    objects[1]=objects[1].replace('__KIDS__','['+kids.join(' ')+']');
-    let body='%PDF-1.4\n';const offsets=[0];objects.forEach(function(object){offsets.push(body.length);body+=object+'\n';});
-    const xref=body.length;body+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';for(let i=1;i<offsets.length;i++)body+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';body+='trailer << /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
-    const url=URL.createObjectURL(new Blob([body],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='ANTEVE_Lista_de_Compras.pdf';document.body.appendChild(a);a.click();a.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1500);
-  }
-  function submit(evento){
-    const add=evento.target.closest('[data-shop-add]');if(add){evento.preventDefault();const values=new FormData(add),list=dados(),parsed=parseQuick(values.get('nome')),quantity=String(values.get('quantidade')||'').trim();let q=quantity?Number(quantity.replace(',','.')):parsed.quantity;if(q!==null&&(!Number.isFinite(q)||q<=0)){return;}
-      const name=parsed.name||String(values.get('nome')||'').trim();if(!name)return;
-      list.entries.push({id:uid(),name:name,quantity:q,unit:String(values.get('unidade')||'')||parsed.unit,categoryId:String(values.get('categoria')||'')||categoriaAutomatica(name,list)||null,checked:false,updatedAt:Date.now()});
-      busca='';render();return;}
-    const edit=evento.target.closest('[data-shop-edit]');if(edit){evento.preventDefault();const list=dados(),row=list.entries.find(function(x){return x.id===editando;});if(!row)return;
-      const q=String(edit.elements.quantidade.value||'').trim(),amount=q?Number(q.replace(',','.')):null;if(q&&(!Number.isFinite(amount)||amount<=0))return;
-      row.name=edit.elements.nome.value.trim();row.quantity=amount;row.unit=edit.elements.unidade.value||null;row.categoryId=edit.elements.categoria.value||null;row.updatedAt=Date.now();editando=null;render();return;}
-    const cat=evento.target.closest('[data-shop-cat-form]');if(cat){evento.preventDefault();const name=cat.elements.nome.value.trim(),list=dados();if(!name)return;if(list.categories.some(function(c){return c.id!==editarCategoria&&normalizar(c.name)===normalizar(name);})){return;}
-      if(editarCategoria){const row=list.categories.find(function(c){return c.id===editarCategoria;});if(row){row.name=name;row.updatedAt=Date.now();}}
-      else list.categories.push({id:uid(),name:name,updatedAt:Date.now()});editarCategoria=null;render();}
-  }
-  function clicar(evento){
-    if(evento.target.closest('[data-shop-mais]')){mostrarMais=!mostrarMais;render();return;}
-    if(evento.target.closest('[data-shop-cancelar]')){editando=null;render();return;}
-    if(evento.target.closest('[data-shop-categorias]')){gerenciar=!gerenciar;editarCategoria=null;render();return;}
-    if(evento.target.closest('[data-shop-limpar]')){const list=dados();list.entries=list.entries.filter(function(row){return !row.checked;});render();return;}
-    if(evento.target.closest('[data-shop-exportar]')){exportPdf();return;}
-    const edit=evento.target.closest('[data-shop-editar]');if(edit){editando=edit.getAttribute('data-shop-editar');render();return;}
-    const remove=evento.target.closest('[data-shop-remover]');if(remove){const list=dados();list.entries=list.entries.filter(function(row){return row.id!==remove.getAttribute('data-shop-remover');});if(editando===remove.getAttribute('data-shop-remover'))editando=null;render();return;}
-    const catEdit=evento.target.closest('[data-shop-cat-editar]');if(catEdit){editarCategoria=catEdit.getAttribute('data-shop-cat-editar');render();return;}
-    if(evento.target.closest('[data-shop-cat-cancelar]')){editarCategoria=null;render();return;}
-    const catRemove=evento.target.closest('[data-shop-cat-remover]');if(catRemove){const list=dados(),id=catRemove.getAttribute('data-shop-cat-remover');list.categories=list.categories.filter(function(c){return c.id!==id;});list.entries.forEach(function(row){if(row.categoryId===id)row.categoryId=null;});render();}
-  }
-  function alterar(evento){const checkbox=evento.target.closest('[data-shop-check]');if(checkbox){const row=dados().entries.find(function(x){return x.id===checkbox.getAttribute('data-shop-check');});if(row){row.checked=checkbox.checked;row.updatedAt=Date.now();}render();return;}
-    const search=evento.target.closest('[data-shop-busca]');if(search){busca=search.value;const pos=busca.length;render();const input=tela.corpo.querySelector('[data-shop-busca]');if(input){input.focus();input.setSelectionRange(pos,pos);}}}
-  function abrir(){tela=window.TelaInterna.abrir('Lista de Compras','lista-compras');if(!tela)return;tela.corpo.addEventListener('submit',submit);tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('change',alterar);tela.corpo.addEventListener('input',alterar);busca='';mostrarMais=false;editando=null;editarCategoria=null;gerenciar=false;render();}
-  window.SubtelaListaCompras={abrir:abrir};
+
+  window.SubtelaListaCompras = { abrir: abrir };
 })();

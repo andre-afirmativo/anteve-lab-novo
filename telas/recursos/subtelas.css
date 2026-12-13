@@ -361,3 +361,28 @@
 .ct-rf__meta{font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:2px}
 .ct-rf__data{margin-right:auto;font-size:var(--font-size-xs);color:var(--color-text-muted)}
 .ct-det__vazio p{font-size:var(--font-size-sm);max-width:300px}
+
+/* Contas v0.30: Banco à esquerda e Acessar conta à direita com mesma altura e largura */
+.ct__item-topo{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:10px}
+.ct__faixa{width:100%;min-height:44px;justify-content:flex-start}
+.ct__acessar{width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* Lista de Compras v0.30 */
+.lc{display:flex;flex-direction:column;gap:12px}
+.lc__form{display:flex;flex-direction:column;gap:8px}
+.lc__linha-add{display:flex;gap:8px}
+.lc__linha-add input,.lc__busca,.lc__extras input,.lc__extras select,.lc__cat-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:var(--font-size-sm)}
+.lc__extras-bar{display:flex;gap:14px}
+.lc__link{border:none;background:transparent;color:var(--color-text-muted);font:inherit;font-size:var(--font-size-xs);font-weight:600;cursor:pointer;padding:2px 0}
+.lc__extras{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lc__ferramentas{display:flex;flex-wrap:wrap;gap:8px}
+.lc__grupo{display:flex;flex-direction:column;gap:6px}
+.lc__cat{font-size:var(--font-size-xs);text-transform:uppercase;letter-spacing:0.04em;color:var(--color-text-muted);margin-top:4px}
+.lc__lista{list-style:none;display:flex;flex-direction:column;gap:6px}
+.lc__item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+.lc__item--ok .lc__check span{text-decoration:line-through;color:var(--color-text-muted)}
+.lc__check{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;font-size:var(--font-size-sm)}
+.lc__check small{color:var(--color-text-muted);font-weight:400}
+.lc__acoes{display:flex;align-items:center;gap:2px}
+.lc__cats{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--color-surface-muted);border-radius:var(--radius-md)}
+.lc__cat-form{display:flex;gap:8px}
