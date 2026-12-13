@@ -48,7 +48,7 @@
   function render(item,opcoes){
     const c=opcoes||{},k=tipo(item),nome=escapar(item&&item.nome||'Movimentação'),id=escapar(item&&item.id||'');
     const texto='<span class="lm__icone" aria-hidden="true">'+window.ICONES[k]+'</span><span class="lm__texto"><strong>'+nome+'</strong><small>'+rotulos[k]+' · '+dataCurta(item&&item.data)+'</small></span><strong class="lm__valor">'+escapar(valor(item))+'</strong>';
-    return c.clicavel?'<button type="button" class="lm__linha lm__linha--clicavel" data-lm-movimento="'+id+'">'+texto+'</button>':'<div class="lm__linha">'+texto+'</div>';
+    return c.clicavel?'<button type="button" class="lm__linha lm__linha--clicavel" data-lm-tipo="'+k+'" data-lm-movimento="'+id+'">'+texto+'</button>':'<div class="lm__linha" data-lm-tipo="'+k+'">'+texto+'</div>';
   }
   window.LinhaMovimentacao=Object.freeze({tipo:tipo,rotulo:function(item){return rotulos[tipo(item)];},dataCurta:dataCurta,valor:valor,render:render});
 })();
