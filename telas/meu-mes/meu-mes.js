@@ -113,6 +113,21 @@
     return '<div class="mm__semana"><button type="button" class="mm__semana-nav" data-mm-deslocamento="-7" aria-label="Semana anterior">‹</button>'
       + '<div class="mm__dias">' + dias.join('') + '</div><button type="button" class="mm__semana-nav" data-mm-deslocamento="7" aria-label="Próxima semana">›</button></div>';
   }
+  function desenharCalendarioMensal() {
+    const ano = estado.data.getFullYear(), mes = estado.data.getMonth();
+    const primeiro = new Date(ano, mes, 1), total = new Date(ano, mes + 1, 0).getDate();
+    const deslocamento = (primeiro.getDay() + 6) % 7;
+    const celulas = [];
+    CABECALHO_MES.forEach(function (dia) { celulas.push('<span class="mm__cal-semana-dia" aria-hidden="true">' + dia + '</span>'); });
+    for (let i = 0; i < deslocamento; i += 1) celulas.push('<span class="mm__cal-vazio" aria-hidden="true"></span>');
+    for (let dia = 1; dia <= total; dia += 1) {
+      const data = new Date(ano, mes, dia), iso = dataISO(data), ativo = iso === dataISO(estado.data);
+      celulas.push('<button type="button" class="mm__cal-dia' + (ativo ? ' mm__cal-dia--ativo' : '') + '" data-mm-cal-dia="' + iso + '" aria-pressed="' + ativo + '" aria-label="' + dia + ' de ' + data.toLocaleDateString('pt-BR', { month: 'long' }) + '">' + dia + '</button>');
+    }
+    const feriado = FERIADOS_FICTICIOS[String(mes + 1).padStart(2, '0')];
+    const notaFeriado = feriado ? '<p class="mm__feriado">' + String(feriado.dia).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + ' · ' + feriado.nome + '</p>' : '';
+    return '<section class="mm__calendario" aria-label="Calendário mensal"><div class="mm__cal-grade">' + celulas.join('') + '</div>' + notaFeriado + '</section>';
+  }
   function alinharGrafico(container){
     const wrapper=container&&container.querySelector('.mm__grafico-semana');
     const grafico=wrapper&&wrapper.querySelector('.mm__grafico');
