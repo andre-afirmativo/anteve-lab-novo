@@ -255,11 +255,24 @@
     return linhas + mais;
   }
   function somarPeriodo() {
-    return movimentacoesDoPeriodo().reduce(function (total, item) {
+    const pref=(()=>{try{return JSON.parse(localStorage.getItem('anteve-lab-demo-appearance-v1')||'{}').summary||'day';}catch(_){return 'day';}})();
+    const inicio=new Date(estado.data.getFullYear(),estado.data.getMonth(),estado.data.getDate());
+    const fim=new Date(inicio);
+    if(pref==='week'){inicio.setDate(inicio.getDate()-((inicio.getDay()+6)%7));fim.setTime(inicio.getTime());fim.setDate(fim.getDate()+6);}
+    else if(pref==='month'){inicio.setDate(1);fim.setMonth(fim.getMonth()+1,0);}
+    const a=dataISO(inicio),b=dataISO(fim);
+    const itens=(mesFicticio(estado.data)?.movimentacoes||[]).filter(item=>item.data>=a&&item.data<=b);
+    return itens.reduce(function (total, item) {
       total.entradas += item.valor > 0 ? item.valor : 0;
       total.resultado += item.valor;
       return total;
     }, { entradas: 0, resultado: 0 });
+  }
+  function rotuloResumoConfigurado(){
+    let pref='day';try{pref=JSON.parse(localStorage.getItem('anteve-lab-demo-appearance-v1')||'{}').summary||'day';}catch(_){}
+    if(pref==='week'){const inicio=inicioDaSemana(estado.data),fim=new Date(inicio);fim.setDate(fim.getDate()+6);return 'Semana · '+formatarData(inicio)+' a '+formatarData(fim);}
+    if(pref==='month')return 'Mês · '+estado.data.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    return 'Dia · '+formatarData(estado.data,{day:'2-digit',month:'short',year:'numeric'});
   }
   function desenhar() {
     const resumo = resumoMensal(), totais = somarPeriodo();
