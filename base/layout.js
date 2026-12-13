@@ -1,4 +1,4 @@
-window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.35',previousVersion:'v0.34',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.36',previousVersion:'v0.35',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 
 (function(){
   function dataISO(value){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}

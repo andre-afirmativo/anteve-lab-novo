@@ -4,6 +4,7 @@
   let tela = null, modo = '', contaId = null, rascunho = null;
   let contaAbertaId = null, abaInvest = 'variavel';
   let rfModo = '', rfEditId = null;
+  let rvModo = '', rvEditId = null;
   let confirmarExcluir = null, confirmarTimer = null;
 
   const CORES = [
@@ -62,11 +63,14 @@
     raiz.recursos = raiz.recursos || {};
     if (!Array.isArray(raiz.recursos.contas)) {
       raiz.recursos.contas = [
-        { id: 'conta-demo-01', nome: 'Conta principal', tipo: 'banco', cor: 'verde', tonalidade: 45, arquivada: false, rendaFixa: [] },
-        { id: 'conta-demo-02', nome: 'Carteira do dia a dia', tipo: 'carteira', cor: 'azul', tonalidade: 50, arquivada: false, rendaFixa: [] }
+        { id: 'conta-demo-01', nome: 'Conta principal', tipo: 'banco', cor: 'verde', tonalidade: 45, arquivada: false, rendaFixa: [], rendaVariavel: [] },
+        { id: 'conta-demo-02', nome: 'Carteira do dia a dia', tipo: 'carteira', cor: 'azul', tonalidade: 50, arquivada: false, rendaFixa: [], rendaVariavel: [] }
       ];
     }
-    raiz.recursos.contas.forEach(function (c) { if (!Array.isArray(c.rendaFixa)) c.rendaFixa = []; });
+    raiz.recursos.contas.forEach(function (c) {
+      if (!Array.isArray(c.rendaFixa)) c.rendaFixa = [];
+      if (!Array.isArray(c.rendaVariavel)) c.rendaVariavel = [];
+    });
     return raiz.recursos.contas;
   }
 
@@ -209,6 +213,69 @@
         : '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Nenhuma aplicação cadastrada</strong><p>Cadastre CDB, CDI, Tesouro Selic, poupança, LCI/LCA ou IPCA+ nesta conta.</p></div>');
   }
 
+
+  function formularioRendaVariavel(c) {
+    const edit = rvEditId ? c.rendaVariavel.find(function (x) { return x.id === rvEditId; }) : null;
+    const classeAtual = edit ? edit.classe : '';
+    const classes = [
+      ['acao', 'Ação'],
+      ['fii', 'Fundo imobiliário (FII)'],
+      ['etf', 'ETF'],
+      ['bdr', 'BDR']
+    ];
+    const opcoes = '<option value=""' + (!classeAtual ? ' selected' : '') + ' disabled>Selecione uma classe</option>'
+      + classes.map(function (item) {
+        return '<option value="' + item[0] + '"' + (item[0] === classeAtual ? ' selected' : '') + '>' + item[1] + '</option>';
+      }).join('');
+    return '<form class="ct__form ct-rv__form" data-rv-form>'
+      + '<label class="ct__campo">Buscar na B3 por ticker ou nome<input type="text" name="busca" placeholder="Ex.: PETR4 ou Petrobras" autocomplete="off"></label>'
+      + '<label class="ct__campo">Ticker<input type="text" name="ticker" required maxlength="16" placeholder="Ex.: PETR4, HGLG11, BOVA11" value="' + esc(edit ? edit.ticker : '') + '" autocomplete="off"></label>'
+      + '<label class="ct__campo">Nome do ativo<input type="text" name="nome" required maxlength="100" placeholder="Ex.: Petrobras PN" value="' + esc(edit ? edit.nome : '') + '"></label>'
+      + '<label class="ct__campo">Classe<select name="classe" required aria-label="Classe do ativo">' + opcoes + '</select></label>'
+      + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rv-cancelar>Cancelar</button>'
+      + '<button type="submit" class="rf__botao">' + (edit ? 'Salvar alterações' : 'Adicionar à carteira') + '</button></div>'
+      + '</form>';
+  }
+
+  function blocoRendaVariavel(c) {
+    const lista = c.rendaVariavel || [];
+    const valorAtual = lista.reduce(function (s, x) { return s + (Number(x.valorAtual) || 0); }, 0);
+    const valorInvestido = lista.reduce(function (s, x) { return s + (Number(x.valorInvestido) || 0); }, 0);
+    const resultadoAberto = lista.reduce(function (s, x) {
+      const atual = Number(x.valorAtual) || 0, investido = Number(x.valorInvestido) || 0;
+      return s + (x.resultadoAberto == null ? atual - investido : Number(x.resultadoAberto) || 0);
+    }, 0);
+    const realizado = lista.reduce(function (s, x) { return s + (Number(x.resultadoRealizado) || 0); }, 0);
+    const irEstimado = lista.reduce(function (s, x) { return s + (Number(x.irEstimado) || 0); }, 0);
+    const realizadoTexto = (realizado >= 0 ? '+' : '−') + MOEDA.format(Math.abs(realizado));
+
+    const itensHtml = lista.map(function (ativo) {
+      const id = esc(ativo.id), chave = 'rv:' + ativo.id, conf = confirmarExcluir === chave;
+      return '<article class="ct-rv__item">'
+        + '<div class="ct-rv__identidade"><strong>' + esc(ativo.ticker) + '</strong>'
+        + '<span>' + esc(ativo.nome) + ' · ' + esc(ativo.classeNome || ativo.classe) + '</span></div>'
+        + '<div class="ct-rv__acoes">'
+        + '<button type="button" class="ct__btn-icone" data-rv-editar="' + id + '" aria-label="Editar ativo ' + esc(ativo.ticker) + '" title="Editar">' + IC_ACAO.editar + '</button>'
+        + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-rv-excluir="' + id + '" aria-label="' + (conf ? 'Toque novamente para confirmar exclusão' : 'Excluir ativo ' + esc(ativo.ticker)) + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
+        + '</div></article>';
+    }).join('');
+
+    return '<div class="ct-det__metricas ct-rv__metricas">'
+      + '<div class="ct-det__metrica"><span>Valor atual</span><strong>' + MOEDA.format(valorAtual) + '</strong></div>'
+      + '<div class="ct-det__metrica"><span>Valor investido</span><strong>' + MOEDA.format(valorInvestido) + '</strong></div>'
+      + '<div class="ct-det__metrica"><span>Resultado aberto</span><strong>' + MOEDA.format(resultadoAberto) + '</strong></div>'
+      + '</div>'
+      + '<div class="ct-rv__linhas"><p>Resultado realizado: <strong>' + realizadoTexto + '</strong></p>'
+      + '<p>IR estimado das vendas no mês: <strong>' + MOEDA.format(irEstimado) + '</strong></p></div>'
+      + '<hr class="ct-det__divisoria" />'
+      + '<div class="ct-rv__titulo"><h3 class="ct-det__secao">Renda Variável</h3>'
+      + '<button type="button" class="rf__botao" data-rv-novo>+ Adicionar ativo</button></div>'
+      + (rvModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rvEditId ? 'Editar ativo' : 'Adicionar ativo') + '</h3>' + formularioRendaVariavel(c) + '</section>' : '')
+      + (lista.length
+        ? '<div class="ct-rv__lista">' + itensHtml + '</div>'
+        : '<div class="ct-det__vazio">' + IC_ACAO.carteira + '<strong>Nenhum ativo cadastrado</strong><p>Adicione ações, FIIs, ETFs ou BDRs nesta conta.</p></div>');
+  }
+
   function telaAcessoConta(c) {
     return '<section class="rf ct-det">'
       + '<div class="ct-det__topo">' + faixaIdentidade(c, false) + '</div>'
@@ -216,7 +283,7 @@
       + '<button type="button" class="ct-det__aba' + (abaInvest === 'variavel' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="variavel">Renda Variável</button>'
       + '<button type="button" class="ct-det__aba' + (abaInvest === 'fixa' ? ' ct-det__aba--ativa' : '') + '" data-inv-aba="fixa">Renda Fixa</button>'
       + '</div>'
-      + (abaInvest === 'fixa' ? blocoRendaFixa(c) : '')
+      + (abaInvest === 'fixa' ? blocoRendaFixa(c) : blocoRendaVariavel(c))
       + '</section>';
   }
 
@@ -228,6 +295,7 @@
       if (c) {
         tela.corpo.innerHTML = telaAcessoConta(c);
         if (window.CampoData && typeof window.CampoData.vincular === 'function') window.CampoData.vincular(tela.corpo);
+        if (window.CampoSelecao && typeof window.CampoSelecao.vincular === 'function') window.CampoSelecao.vincular(tela.corpo);
         return;
       }
       contaAbertaId = null;
@@ -263,10 +331,25 @@
 
   function clicar(e) {
     const acessar = e.target.closest('[data-conta-acessar]');
-    if (acessar) { contaAbertaId = acessar.dataset.contaAcessar; abaInvest = 'fixa'; rfModo = ''; rfEditId = null; render(); return; }
+    if (acessar) { contaAbertaId = acessar.dataset.contaAcessar; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; render(); return; }
 
     const aba = e.target.closest('[data-inv-aba]');
-    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; render(); return; }
+    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; confirmarExcluir = null; clearTimeout(confirmarTimer); render(); return; }
+
+    if (e.target.closest('[data-rv-novo]')) { rvModo = 'novo'; rvEditId = null; rfModo = ''; rfEditId = null; render(); rolarParaFormulario(); return; }
+    const rvEdit = e.target.closest('[data-rv-editar]');
+    if (rvEdit) { rvModo = 'editar'; rvEditId = rvEdit.dataset.rvEditar; rfModo = ''; rfEditId = null; render(); rolarParaFormulario(); return; }
+    if (e.target.closest('[data-rv-cancelar]')) { rvModo = ''; rvEditId = null; render(); return; }
+    const rvExc = e.target.closest('[data-rv-excluir]');
+    if (rvExc) {
+      const id = rvExc.dataset.rvExcluir;
+      pedirConfirmacao('rv:' + id, function () {
+        const c = dados().find(function (x) { return x.id === contaAbertaId; });
+        if (c) c.rendaVariavel = c.rendaVariavel.filter(function (x) { return x.id !== id; });
+        render();
+      });
+      return;
+    }
 
     if (e.target.closest('[data-rf-nova]')) { rfModo = 'novo'; rfEditId = null; render(); rolarParaFormulario(); return; }
     const rfEdit = e.target.closest('[data-rf-editar]');
@@ -331,18 +414,36 @@
       return;
     }
 
+    const fRv = e.target.closest('[data-rv-form]');
+    if (fRv) {
+      e.preventDefault();
+      const c = dados().find(function (x) { return x.id === contaAbertaId; });
+      if (!c) return;
+      const ticker = fRv.elements.ticker.value.trim().toLocaleUpperCase('pt-BR');
+      const nome = fRv.elements.nome.value.trim();
+      const classe = fRv.elements.classe.value;
+      const nomesClasse = { acao:'Ação', fii:'Fundo imobiliário (FII)', etf:'ETF', bdr:'BDR' };
+      if (!ticker || !nome || !nomesClasse[classe]) return;
+      const item = { ticker:ticker, nome:nome, classe:classe, classeNome:nomesClasse[classe] };
+      const atual = rvEditId ? c.rendaVariavel.find(function (x) { return x.id === rvEditId; }) : null;
+      if (atual) Object.assign(atual, item);
+      else c.rendaVariavel.push(Object.assign({ id:'rv-' + Date.now() }, item));
+      rvModo = ''; rvEditId = null; render();
+      return;
+    }
+
     const f = e.target.closest('[data-conta-form]'); if (!f) return; e.preventDefault();
     const nome = f.elements.nome.value.trim(); if (!nome) return;
     const item = { nome: nome, tipo: rascunho.tipo, cor: rascunho.cor, tonalidade: Number(f.elements.tonalidade.value), arquivada: false };
     const lista = dados(), atual = lista.find(function (c) { return c.id === contaId; });
-    if (atual) Object.assign(atual, item); else lista.push(Object.assign({ id: 'conta-' + Date.now(), rendaFixa: [] }, item));
+    if (atual) Object.assign(atual, item); else lista.push(Object.assign({ id: 'conta-' + Date.now(), rendaFixa: [], rendaVariavel: [] }, item));
     modo = ''; contaId = null; rascunho = null; render();
   }
 
   function abrir() {
     tela = window.TelaInterna.abrir('Contas', 'contas'); if (!tela) return;
     tela.el.addEventListener('click', clicar); tela.el.addEventListener('input', entrada); tela.el.addEventListener('submit', submit);
-    modo = ''; contaId = null; rascunho = null; contaAbertaId = null; rfModo = ''; rfEditId = null; render();
+    modo = ''; contaId = null; rascunho = null; contaAbertaId = null; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; render();
   }
 
   window.SubtelaContas = { abrir: abrir };
