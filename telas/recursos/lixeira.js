@@ -17,55 +17,66 @@
   function ativo(row){return !row.status||row.status==='trashed';}
   function apresentar(row){
     if(!row.kind)return row;
-    const ledger=window.DADOS_OFICIAIS||{};
+    const ledger=window.DADOS_OFICIAIS||{},payload=row.payload||{};
     const key=row.kind==='record'?'records':row.kind==='purchase'?'purchases':row.kind==='budget'?'budgets':row.kind==='card'?'cards':'';
-    const source=key&&(ledger[key]||[]).find(function(item){return item.id===row.entityId;});
-    const financial=row.financialType||'Saída';
-    const data=row.kind==='budget'&&source&&source.period?source.period+'-01':(source&&(source.date||source.since))||'';
-    const tipoLancamento=financial==='Diários'?'diarios':financial==='Economias'?'economia':financial==='Cartão'?'cartao':'normal';
+    const live=key&&(ledger[key]||[]).find(function(item){return item.id===row.entityId;});
+    const fallback=row.kind==='record'?(payload.record||payload.original):
+      row.kind==='purchase'?(payload.purchase||payload.original):
+      row.kind==='budget'?(payload.budget||payload.original):
+      row.kind==='card'?(payload.card||payload.original):null;
+    const source=live||fallback||null,financial=row.financialType||'Saída';
+    const data=(row.kind==='budget'&&source&&source.period?source.period+'-01':
+      (source&&(source.date||source.since))||row.date||(row.deletedAt||'').slice(0,10)||'');
     const entrada=financial==='Entrada';
     return Object.assign({},row,{
       nome:row.name||(source&&(source.description||source.name))||'Movimentação',
-      categoria:row.symbol||financial||'Outros',
-      data:data,
+      categoria:row.symbol||financial||'Outros',data:data,
       tipo:entrada?'entrada':'saida',
-      tipoLancamento:tipoLancamento,
+      tipoLancamento:financial==='Diários'?'diarios':financial==='Economias'?'economia':financial==='Cartão'?'cartao':'normal',
       valor:(entrada?1:-1)*(Number(row.amountCents)||0)/100,
       excluidoEm:row.deletedAt||row.expiresAt||'',
       mesOrigem:data?{ano:Number(data.slice(0,4)),mes:Number(data.slice(5,7))}:null
     });
   }
   function restaurarNoLedger(l,item){
-    const kind=item.kind,now=new Date().toISOString(),key=kind==='record'?'records':kind==='purchase'?'purchases':kind==='budget'?'budgets':kind==='card'?'cards':'';
+    const kind=item.kind,now=new Date().toISOString(),payload=item.payload||{};
+    const key=kind==='record'?'records':kind==='purchase'?'purchases':kind==='budget'?'budgets':kind==='card'?'cards':'';
     if(!key)throw Error('Este tipo de item não pode ser restaurado por esta tela.');
     if(kind==='record'||kind==='purchase'){
-      const target=(l[key]||[]).find(function(row){return row.id===item.entityId;});
-      if(!target)throw Error('A origem da movimentação não está disponível no ledger.');
-      const before=item.payload&&item.payload.prevSeries;
-      if(!target.series&&before)target.series=JSON.parse(JSON.stringify(before));
-      if(target.series){
-        if(item.scope==='all'){
-          if(before&&before.deleted!==undefined)target.series.deleted=before.deleted;else delete target.series.deleted;
-        }else if(item.scope==='future'){
-          if(before&&before.deletedFrom!==undefined)target.series.deletedFrom=before.deletedFrom;else delete target.series.deletedFrom;
-        }else{
-          const exceptions=target.series.exceptions||{},exception=exceptions[item.slot];
-          if(exception){
-            const deleted=before&&before.exceptions&&before.exceptions[item.slot]&&before.exceptions[item.slot].deleted;
-            if(deleted===undefined)delete exception.deleted;else exception.deleted=deleted;
-            if(!Object.keys(exception).length)delete exceptions[item.slot];
-          }
-          if(!Object.keys(exceptions).length)delete target.series.exceptions;
+      const rows=l[key]||(l[key]=[]);
+      const original=payload.record||payload.purchase||payload.original||(payload.id===item.entityId?payload:null);
+      if(!original||original.id!==item.entityId)throw Error('Os dados originais desta movimentação não estão disponíveis.');
+      const target=rows.find(function(row){return row.id===item.entityId;});
+      if(target){
+        if(Object.prototype.hasOwnProperty.call(payload,'hadSeries')){
+          if(payload.hadSeries)target.series=payload.prevSeries?JSON.parse(JSON.stringify(payload.prevSeries)):{};
+          else delete target.series;
+        }else if(payload.prevSeries!==undefined&&payload.prevSeries!==null){
+          target.series=JSON.parse(JSON.stringify(payload.prevSeries));
         }
-        if(!Object.keys(target.series).length)delete target.series;
+      }else{
+        if(kind==='purchase'&&!(l.cards||[]).some(function(card){return card.id===original.cardId;}))
+          throw Error('Restaure primeiro o cartão associado a esta compra.');
+        rows.push(JSON.parse(JSON.stringify(original)));
       }
+    }else if(kind==='card'){
+      const original=payload.card||payload.original||(payload.id===item.entityId?payload:null);
+      if(!original||original.id!==item.entityId)throw Error('Os dados originais deste cartão não estão disponíveis.');
+      const cards=l.cards||(l.cards=[]);
+      if(cards.some(function(card){return card.id===original.id||String(card.name||'').toLocaleLowerCase('pt-BR')===String(original.name||'').toLocaleLowerCase('pt-BR');}))
+        throw Error('Já existe um cartão ativo com este identificador ou nome.');
+      cards.push(JSON.parse(JSON.stringify(original)));
+      const purchases=l.purchases||(l.purchases=[]);
+      (Array.isArray(payload.purchases)?payload.purchases:[]).forEach(function(purchase){
+        if(!purchases.some(function(row){return row.id===purchase.id;}))
+          purchases.push(JSON.parse(JSON.stringify(purchase)));
+      });
     }else{
-      const original=item.payload;
-      if(!original||original.id!==item.entityId)throw Error('Os dados originais deste item não estão disponíveis.');
+      const original=payload.budget||payload.original||(payload.id===item.entityId?payload:null);
+      if(!original||original.id!==item.entityId)throw Error('Os dados originais deste orçamento não estão disponíveis.');
       if(kind==='budget'&&original.period<now.slice(0,7))throw Error('Mês encerrado; histórico protegido.');
       const rows=l[key]||(l[key]=[]);
-      if(rows.some(function(row){return row.id===original.id||(kind==='card'&&String(row.name||'').toLocaleLowerCase('pt-BR')===String(original.name||'').toLocaleLowerCase('pt-BR'));}))
-        throw Error('Já existe um registro ativo com este identificador ou nome.');
+      if(rows.some(function(row){return row.id===original.id;}))throw Error('Já existe um registro ativo com este identificador.');
       rows.push(JSON.parse(JSON.stringify(original)));
     }
     item.status='restored';item.resolvedAt=now;delete item.payload;
