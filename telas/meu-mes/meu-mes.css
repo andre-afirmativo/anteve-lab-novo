@@ -478,3 +478,5 @@
 .mm__dia--ativo{border-color:var(--color-border);background:var(--color-surface-muted);color:var(--color-text)}
 .mm__dia-nome{font-size:.68rem}
 .mm__dia-numero{font-size:var(--font-size-sm)}
+
+.mm__cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
