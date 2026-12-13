@@ -302,3 +302,126 @@
     text-align: left;
   }
 }
+
+
+/* Calendário mensal abaixo dos resumos Entradas e Resultado */
+.mm__calendario-mensal {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.mm__cal-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  text-transform: capitalize;
+}
+
+.mm__cal-titulo h2 {
+  font-size: var(--font-size-base);
+  font-weight: 650;
+}
+
+.mm__cal-titulo span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mm__grade-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mm__cal-semana-dia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.mm__cal-vazio {
+  min-height: 38px;
+}
+
+.mm__cal-dia {
+  min-width: 0;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.mm__cal-dia:hover,
+.mm__cal-dia:focus-visible {
+  background: var(--color-surface-muted);
+  outline: none;
+}
+
+.mm__cal-dia--ativo {
+  border-color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+  font-weight: 700;
+}
+
+.mm__feriado {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.mm__movimentacoes-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mm__movimentacoes-cabecalho h2 {
+  font-size: var(--font-size-base);
+  font-weight: 650;
+}
+
+.mm__atividades {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 6px 2px;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.mm__atividades:hover,
+.mm__atividades:focus-visible {
+  color: var(--color-text);
+  text-decoration: underline;
+  outline: none;
+}
+
+.mm__atividades-aviso {
+  min-height: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.mm__atividades-aviso:not(:empty) {
+  min-height: 18px;
+  padding-top: 3px;
+}
