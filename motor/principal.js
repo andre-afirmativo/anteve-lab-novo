@@ -98,12 +98,12 @@
         frequency: item.frequencia || 'unico'
       };
       if (simboloValido(item.icone || item.symbol || item.categoria)) novo.symbol = String(item.icone || item.symbol || item.categoria).trim();
-      window.MotorSync.mutarLedger(function (l) {
+      const ok=window.MotorSync.mutarLedger(function (l) {
         if (!Array.isArray(l.records)) l.records = [];
         l.records.forEach(function (r) { if (r && r.symbol !== undefined && !simboloValido(r.symbol)) delete r.symbol; });
         l.records.push(novo);
       });
-      return Object.assign({ id: id }, item);
+      return ok ? Object.assign({ id: id }, item) : null;
     }
     const mes = obterMes(item.data, true);
     const registro = Object.assign({ id: 'mov-' + Date.now() }, item);
@@ -125,7 +125,8 @@
         if (alt.nome !== undefined) rec.description = String(alt.nome).trim();
         if (alt.data !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(alt.data))) rec.date = String(alt.data);
         if (alt.valor !== undefined) rec.amountCents = Math.max(1, Math.round(Math.abs(Number(alt.valor) || 0) * 100));
-        if (alt.tipo !== undefined || alt.tipoLancamento !== undefined) rec.type = tipoParaV2(Object.assign({ valor: rec.amountCents / 100 }, alt));
+        if (alt.tipo !== undefined || alt.tipoLancamento !== undefined) rec.type = tipoParaV2(Object.assign({ valor: rec.amountCents / 100, tipo: rec.type==='Entrada'?'entrada':'saida' }, alt));
+        if (alt.frequencia !== undefined) rec.frequency = String(alt.frequencia||'unico');
         if (alt.icone !== undefined || alt.symbol !== undefined) {
           const sym = alt.icone !== undefined ? alt.icone : alt.symbol;
           if (simboloValido(sym)) rec.symbol = String(sym).trim(); else delete rec.symbol;
@@ -152,24 +153,23 @@
   function excluirMovimentacao(id) {
     if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
       const atual=localizarMovimentacao(id),ocorrencia=atual&&atual.item;
-      const alvoId=ocorrencia&&ocorrencia.serieId?String(ocorrencia.serieId):resolverIdFonte(id);
+      const alvoId=resolverIdFonte(ocorrencia&&ocorrencia.serieId?ocorrencia.serieId:id);
       if(alvoId.startsWith('["fatura",'))return false;
       let removido=false;
-      window.MotorSync.mutarLedger(function(l){
-        const idx=(l.records||[]).findIndex(function(r){return String(r.id)===alvoId;});
-        if(idx<0)return;
-        const source=l.records[idx],slot=ocorrencia&&Number.isInteger(ocorrencia.ocorrencia)?ocorrencia.ocorrencia:0;
-        if(source.frequency!=='unico'&&Number.isInteger(slot)){
-          source.series=source.series||{};source.series.exceptions=source.series.exceptions||{};
-          source.series.exceptions[slot]=Object.assign({},source.series.exceptions[slot]||{},{deleted:true});
-        }else l.records.splice(idx,1);
-        removido=true;
-      });
-      return removido;
+      try{
+        const ok=window.MotorSync.mutarLedger(function(l){
+          if(!Array.isArray(l.records))l.records=[];
+          const idx=l.records.findIndex(function(r){return String(r.id)===alvoId;});if(idx<0)return;
+          const source=l.records[idx],slot=ocorrencia&&Number.isInteger(ocorrencia.ocorrencia)?ocorrencia.ocorrencia:null;
+          const recorrente=['diaria','semanal','mensal'].indexOf(String(source.frequency||'').toLowerCase())>=0;
+          if(recorrente&&slot!==null){source.series=source.series||{};source.series.exceptions=source.series.exceptions||{};source.series.exceptions[slot]=Object.assign({},source.series.exceptions[slot]||{},{deleted:true});}
+          else l.records.splice(idx,1);
+          removido=true;
+        });
+        return !!ok&&removido;
+      }catch(_){return false;}
     }
-    const atual=localizarMovimentacao(id);
-    if(!atual)return false;
-    atual.mes.movimentacoes.splice(atual.indice,1);marcarAlteracao();return true;
+    const atual=localizarMovimentacao(id);if(!atual)return false;atual.mes.movimentacoes.splice(atual.indice,1);marcarAlteracao();return true;
   }
 
   function cartoes() {
