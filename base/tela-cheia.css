@@ -104,14 +104,9 @@ body.tc-bloqueio { overflow: hidden; }
 .tc.tc--recurso-sem-topo .rf__apoio{display:none}
 
 
-/* Regra 17 — telas internas ocupam a área entre o cabeçalho e a navegação fixa. */
-body.tela-interna-aberta,body.menu-lateral-aberto,body.fl-bloqueio{overflow:hidden;overscroll-behavior:none}
-body.tela-interna-aberta #app-main{position:fixed;left:50%;top:60px;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:100%;max-width:var(--container-max);margin:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:10}
-body.tela-interna-aberta #app-main .tela-interna{min-height:100%;}
+/* Regra 17 — rolagem uniforme em todas as telas e isolada apenas em modais/gavetas. */
+body.menu-lateral-aberto,body.fl-bloqueio,body.tc-bloqueio{overflow:hidden;overscroll-behavior:none}
+body.tela-interna-aberta #app-main .tela-interna{min-height:100%}
 body.tc-bloqueio #app-main{overscroll-behavior:none}
 body.fl-bloqueio .fl-raiz--aberta{overscroll-behavior:contain}
-
-
-/* Regra 17 — rolagem isolada nas camadas em tela cheia e modal. */
-body.tc-bloqueio{overflow:hidden;overscroll-behavior:none}
 .tc__corpo{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}

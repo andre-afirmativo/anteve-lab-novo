@@ -23,7 +23,7 @@
   if(window.AlertasFinanceiros&&typeof window.AlertasFinanceiros.fechar==='function')window.AlertasFinanceiros.fechar();
   if(window.MenuLateral&&typeof window.MenuLateral.fechar==='function')window.MenuLateral.fechar();
   document.querySelectorAll('.tc--aberta').forEach(function(el){el.classList.remove('tc--aberta');});
-  document.body.classList.remove('tc-bloqueio');
+  document.body.classList.remove('tc-bloqueio','menu-lateral-aberto','fl-bloqueio','tela-interna-aberta');
  }
  function trocarTela(id){
   const aba=ABAS.find(function(item){return item.id===id;});
