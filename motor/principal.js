@@ -161,8 +161,9 @@
           if(!Array.isArray(l.records))l.records=[];
           const idx=l.records.findIndex(function(r){return String(r.id)===alvoId;});if(idx<0)return;
           const source=l.records[idx],slot=ocorrencia&&Number.isInteger(ocorrencia.ocorrencia)?ocorrencia.ocorrencia:null;
-          const recorrente=['diaria','semanal','mensal'].indexOf(String(source.frequency||'').toLowerCase())>=0;
-          if(recorrente&&slot!==null){source.series=source.series||{};source.series.exceptions=source.series.exceptions||{};source.series.exceptions[slot]=Object.assign({},source.series.exceptions[slot]||{},{deleted:true});}
+          const frequency=String(source.frequency||'').toLowerCase();
+          const recorrente=!!source.series||['diaria','semanal','mensal','daily','weekly','monthly'].indexOf(frequency)>=0;
+          if(recorrente){if(slot===null)return;source.series=source.series||{};source.series.exceptions=source.series.exceptions||{};source.series.exceptions[slot]=Object.assign({},source.series.exceptions[slot]||{},{deleted:true});}
           else l.records.splice(idx,1);
           removido=true;
         });
