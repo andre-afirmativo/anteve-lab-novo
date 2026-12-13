@@ -89,7 +89,7 @@ A versão publicada e aprovada é **v0.76**. Edição, exclusão/Lixeira e dupli
 ### Estado real do repositório
 - Repositório: `andre-afirmativo/anteve-lab-novo`; branch: `main`.
 - HEAD imediatamente antes desta atualização: `ab4805670639633fe2e2faebd4db4c418463413d`, mensagem `docs: atualizar diretriz de continuidade v1.4`.
-- Este documento foi atualizado e verificado no commit `69c91faf0b0ef2e37ae8b88c2d732df73e9b8664`.
+- Esta revisão foi incorporada à documentação oficial da `main` por commits documentais sequenciais; conferir o HEAD atual antes da próxima missão.
 - O commit funcional imediatamente anterior é `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e`.
 - Não foram encontradas PRs abertas na consulta desta revisão.
 - Os commits funcionais próximos de 13/12/2026 alteraram arquivos distintos do fluxo de lançamentos; as mensagens repetidas não significam, por si só, duplicação de alterações. Não foi identificada evidência de repetição idêntica nos arquivos examinados.
