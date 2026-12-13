@@ -133,3 +133,16 @@ input,textarea{user-select:text;-webkit-user-select:text}
 :root[data-tema="claro"] [data-recurso="Calculadoras e simuladores"] .rec__item-icone{--resource-tone:#466c50}
 :root[data-tema="claro"] [data-recurso="Exportar informações"] .rec__item-icone{--resource-tone:#a15b0d}
 :root[data-tema="claro"] [data-recurso="Lista de Compras"] .rec__item-icone{--resource-tone:#176b8a}
+
+/* v0.73 — Garantir cores oficiais V2 em Recursos e Movimentações (sem override posterior) */
+.rec__item-icone{color:var(--resource-tone,var(--color-primary))!important;background:transparent!important;border:0!important}
+.lm__linha[data-lm-tipo="entrada"] .lm__icone,.lm__linha[data-lm-tipo="entrada"] .lm__valor{color:var(--color-positive)!important}
+.lm__linha[data-lm-tipo="saida"] .lm__icone,.lm__linha[data-lm-tipo="saida"] .lm__valor{color:var(--color-negative)!important}
+.lm__linha[data-lm-tipo="diarios"] .lm__icone,.lm__linha[data-lm-tipo="diarios"] .lm__valor{color:var(--color-daily)!important}
+.lm__linha[data-lm-tipo="cartao"] .lm__icone,.lm__linha[data-lm-tipo="cartao"] .lm__valor{color:var(--color-credit-card)!important}
+.lm__linha[data-lm-tipo="economia"] .lm__icone,.lm__linha[data-lm-tipo="economia"] .lm__valor{color:var(--color-savings)!important}
+.lm__linha[data-lm-tipo="entrada"] .lm__texto small{color:color-mix(in srgb,var(--color-positive) 85%,var(--color-text-muted))!important}
+.lm__linha[data-lm-tipo="saida"] .lm__texto small{color:color-mix(in srgb,var(--color-negative) 85%,var(--color-text-muted))!important}
+.lm__linha[data-lm-tipo="diarios"] .lm__texto small{color:color-mix(in srgb,var(--color-daily) 85%,var(--color-text-muted))!important}
+.lm__linha[data-lm-tipo="cartao"] .lm__texto small{color:color-mix(in srgb,var(--color-credit-card) 85%,var(--color-text-muted))!important}
+.lm__linha[data-lm-tipo="economia"] .lm__texto small{color:color-mix(in srgb,var(--color-savings) 85%,var(--color-text-muted))!important}
