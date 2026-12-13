@@ -64,8 +64,9 @@
     if (!raiz) return;
     let perfil = null;
     try { perfil = JSON.parse(localStorage.getItem('anteve-lab-demo-profile-v1') || 'null'); } catch (_) {}
-    const nome = perfil && typeof perfil.firstName === 'string' ? perfil.firstName : 'Usuário';
-    const sobrenome = perfil && typeof perfil.lastName === 'string' ? perfil.lastName : 'Lab';
+    const sessao = window.MotorSync && window.MotorSync.obterSessao ? window.MotorSync.obterSessao() : null;
+    const nome = sessao && sessao.firstName ? sessao.firstName : perfil && typeof perfil.firstName === 'string' ? perfil.firstName : 'Usuário';
+    const sobrenome = sessao && sessao.lastName ? sessao.lastName : perfil && typeof perfil.lastName === 'string' ? perfil.lastName : (sessao && sessao.demo ? 'Lab' : '');
     const foto = perfil && typeof perfil.photo === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(perfil.photo) ? perfil.photo : '';
     const avatar = raiz.querySelector('.menu__avatar');
     const nomeEl = raiz.querySelector('.menu__nome');

@@ -6,7 +6,7 @@
     const raiz = window.DADOS_FICTICIOS || (window.DADOS_FICTICIOS = {});
     if (!raiz.recursos || typeof raiz.recursos !== 'object') raiz.recursos = {};
     if (!Array.isArray(raiz.recursos.contas)) {
-      raiz.recursos.contas = [
+      raiz.recursos.contas = window.MODO_DADOS_REAIS ? [] : [
         { id: 'conta-demo-01', nome: 'Conta principal', tipo: 'banco', cor: 'verde', tonalidade: 45, arquivada: false, rendaFixa: [], rendaVariavel: [] },
         { id: 'conta-demo-02', nome: 'Carteira do dia a dia', tipo: 'carteira', cor: 'azul', tonalidade: 50, arquivada: false, rendaFixa: [], rendaVariavel: [] }
       ];

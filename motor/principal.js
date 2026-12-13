@@ -106,7 +106,7 @@
 
   function diarios() {
     const r = recursos();
-    if (!r.diarios || typeof r.diarios !== 'object') r.diarios = { limite: 180 };
+    if (!r.diarios || typeof r.diarios !== 'object') r.diarios = { limite: window.MODO_DADOS_REAIS ? 0 : 180 };
     return r.diarios;
   }
 
@@ -114,10 +114,10 @@
     const r = recursos();
     if (!r.economia || typeof r.economia !== 'object') {
       r.economia = {
-        totalGuardado: 4250,
-        metaMensal: 600,
-        realizadoMes: 350,
-        aportes: [
+        totalGuardado: window.MODO_DADOS_REAIS ? 0 : 4250,
+        metaMensal: window.MODO_DADOS_REAIS ? 0 : 600,
+        realizadoMes: window.MODO_DADOS_REAIS ? 0 : 350,
+        aportes: window.MODO_DADOS_REAIS ? [] : [
           { id: 'aporte-01', descricao: 'Aporte inicial', valor: 500, data: '2026-12-02' },
           { id: 'aporte-02', descricao: 'Reserva mensal', valor: 250, data: '2026-12-08' }
         ],

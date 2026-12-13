@@ -1,117 +1,119 @@
-/* MOTOR DE SINCRONIZAÇÃO — cache local demonstrativo, sem requisições externas. */
-(function () {
-  'use strict';
-  const CHAVE = 'anteve-lab-motor-sync-v1';
-  const ENDPOINT_PREPARADO = '/api/v49/';
-  let temporizador = null;
-  let status = 'ocioso';
-  let ultimaGravacao = null;
-  let pendente = false;
-  let erro = '';
-
-  function avisar(novoStatus) {
-    status = novoStatus;
-    document.dispatchEvent(new CustomEvent('motor-sync-estado', {
-      detail: { estado: status, pendente: pendente, ultimaGravacao: ultimaGravacao, erro: erro }
-    }));
-  }
-
-  function dados() {
-    return window.DADOS_FICTICIOS && typeof window.DADOS_FICTICIOS === 'object'
-      ? window.DADOS_FICTICIOS : null;
-  }
-
-  function salvarAgora() {
-    if (temporizador !== null) {
-      window.clearTimeout(temporizador);
-      temporizador = null;
-    }
-    const fonte = dados();
-    if (!fonte) { pendente = false; avisar('ocioso'); return false; }
-    pendente = true;
-    erro = '';
-    avisar('salvando');
-    try {
-      const pacote = { versao: 1, atualizadoEm: new Date().toISOString(), dados: JSON.parse(JSON.stringify(fonte)) };
-      window.localStorage.setItem(CHAVE, JSON.stringify(pacote));
-      ultimaGravacao = pacote.atualizadoEm;
-      pendente = false;
-      avisar('salvo');
-      return true;
-    } catch (falha) {
-      erro = 'Não foi possível gravar o cache local.';
-      pendente = false;
-      avisar('ocioso');
-      return false;
-    }
-  }
-
-  function agendar() {
-    if (temporizador !== null) window.clearTimeout(temporizador);
-    pendente = true;
-    avisar('ocioso');
-    temporizador = window.setTimeout(function () {
-      temporizador = null;
-      salvarAgora();
-    }, 1500);
-    return true;
-  }
-
-  function restaurar() {
-    try {
-      const bruto = window.localStorage.getItem(CHAVE);
-      if (!bruto) return false;
-      const pacote = JSON.parse(bruto);
-      if (!pacote || pacote.versao !== 1 || !pacote.dados || typeof pacote.dados !== 'object') return false;
-      const destino = dados();
-      if (!destino) return false;
-      Object.keys(pacote.dados).forEach(function (chave) {
-        destino[chave] = pacote.dados[chave];
-      });
-      ultimaGravacao = pacote.atualizadoEm || null;
-      pendente = false;
-      avisar('salvo');
-      return true;
-    } catch (falha) {
-      erro = 'O cache local não pôde ser restaurado.';
-      avisar('ocioso');
-      return false;
-    }
-  }
-
-  function cancelar() {
-    if (temporizador !== null) window.clearTimeout(temporizador);
-    temporizador = null;
-    pendente = false;
-    avisar('ocioso');
-  }
-
-  function limpar() {
-    cancelar();
-    try { window.localStorage.removeItem(CHAVE); return true; }
-    catch (falha) { erro = 'Não foi possível limpar o cache local.'; avisar('ocioso'); return false; }
-  }
-
-  function obterEstado() {
-    return Object.freeze({
-      estado: status,
-      pendente: pendente,
-      ultimaGravacao: ultimaGravacao,
-      erro: erro,
-      endpointPreparado: ENDPOINT_PREPARADO,
-      conectado: false
-    });
-  }
-
-  window.MotorSync = Object.freeze({
-    agendar: agendar,
-    salvarAgora: salvarAgora,
-    restaurar: restaurar,
-    cancelar: cancelar,
-    limpar: limpar,
-    obterEstado: obterEstado,
-    endpoint: ENDPOINT_PREPARADO
-  });
-
-  if (window.DADOS_FICTICIOS) restaurar();
+/* MOTOR DE CONTA E SINCRONIZAÇÃO — /api/v49/ */
+(function(){
+'use strict';
+const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v1:',GOOGLE='anteve-lab-google-attempt-v1';
+const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1'];
+let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='';
+const clone=v=>JSON.parse(JSON.stringify(v));
+function canonical(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';}
+async function hash(v){if(!window.crypto||!window.crypto.subtle)throw Error('Criptografia segura indisponível neste navegador.');const r=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(typeof v==='string'?v:canonical(v)));return Array.from(new Uint8Array(r),b=>b.toString(16).padStart(2,'0')).join('');}
+function notify(s){state=s;document.dispatchEvent(new CustomEvent('motor-sync-estado',{detail:{estado:state,pendente:pending,erro:error,ultimaGravacao:savedAt}}));}
+function fail(e,fallback){const c=Number(e&&e.status),m=String(e&&e.message||''),l=m.toLowerCase();if(navigator.onLine===false||e instanceof TypeError||/failed to fetch|networkerror|load failed/.test(l))return 'Sem conexão com a internet. Verifique sua conexão e tente novamente.';if(c===401)return 'E-mail ou senha não conferem. Verifique seus dados.';if(c===403)return 'Acesso não autorizado. Entre novamente.';if(c===404)return 'O serviço de contas não foi encontrado. Tente novamente.';if(c===409)return 'Os dados foram alterados em outro aparelho. Seus dados locais foram preservados.';if(c===429)return 'Muitas tentativas. Aguarde um pouco e tente novamente.';if(c>=500)return 'O serviço está temporariamente indisponível.';return fallback||m||'Não foi possível concluir. Tente novamente.';}
+function uidOk(v){return typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);}
+async function api(path,method,body,query){
+ if(!['session','login','register','reset-request','logout','sync','notes'].includes(path))throw Error('Rota inválida.');
+ const q=query?'?'+Object.keys(query).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(query[k])).join('&'):'';
+ const init={method:method||'GET',credentials:'include',cache:'no-store',redirect:'error'};
+ if(body!==undefined){init.headers={'content-type':'application/json'};init.body=JSON.stringify(body);}
+ if(window.AbortSignal&&window.AbortSignal.timeout)init.signal=window.AbortSignal.timeout(12000);
+ const r=await window.fetch(API+path+q,init);if(!/^application\/json(?:;|$)/i.test(r.headers.get('content-type')||''))throw Object.assign(Error('Resposta inválida do serviço de contas.'),{status:r.status});
+ const data=await r.json();if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Formato de resposta inesperado.');
+ if(!r.ok)throw Object.assign(Error(data.error||'Erro no serviço de contas.'),{status:r.status,code:data.code});return data;
+}
+function sessionOk(s){if(!s||!uidOk(s.uid)||s.authenticated!==true)throw Error('Sessão não confirmada.');return s;}
+function emptyLedger(){return {records:[],cards:[],purchases:[],budgets:[],trash:[]};}
+function emptyResources(){return {'financial-accounts-v1':{schema:1,revision:0,items:[]},'fixed-income-v1':{schema:1,revision:0,items:[]},'investments-v1':{schema:1,revision:0,items:[]}};}
+function emptyRoot(name){return {usuario:{nome:name||'Usuário'},alertasNaoLidos:0,previsoesMensais:[],dashboard:{receitas:0,despesas:0,saldo:0,economia:0,categorias:[]},meses:[],recursos:{contas:[],cartoes:[],diarios:{limite:0},economia:{totalGuardado:0,metaMensal:0,realizadoMes:0,aportes:[],registros:[],saques:[]}}};}
+function cacheKey(uid){return USER+uid;}
+function readCache(uid){try{const x=JSON.parse(localStorage.getItem(cacheKey(uid))||'null');return x&&x.v===1&&x.uid===uid&&x.ledger&&x.resources&&Number.isSafeInteger(x.revision)&&Number.isSafeInteger(x.generation)?x:null;}catch(_){return null;}}
+function writeCache(){if(!user||!ledger)return false;try{localStorage.setItem(cacheKey(user.uid),JSON.stringify({v:1,uid:user.uid,ledger:ledger,resources:resources,revision:revision,generation:generation,baseHash:baseHash,viewHash:viewHash}));savedAt=new Date().toISOString();return true;}catch(_){error='Não foi possível atualizar o cache local.';return false;}}
+async function parseBackup(raw){
+ if(typeof raw!=='string'||new TextEncoder().encode(raw).length>10485760)throw Error('Cópia oficial inválida ou muito grande.');
+ let x;try{x=JSON.parse(raw);}catch(_){throw Error('Cópia oficial danificada.');}
+ if(!x||x.application!==APP||x.kind!=='full-backup'||![1,2,3,4,5,6].includes(x.formatVersion)||!x.data||!x.checksum||x.checksum.algorithm!=='SHA-256')throw Error('Cópia oficial incompatível.');
+ const body={};Object.keys(x).forEach(k=>{if(k!=='checksum')body[k]=x[k];});if(await hash(body)!==x.checksum.value)throw Error('A integridade dos dados oficiais não pôde ser confirmada.');
+ if(!Array.isArray(x.data.records)||!Array.isArray(x.data.cards)||!Array.isArray(x.data.purchases))throw Error('Estrutura financeira oficial incompatível.');return clone(x.data);
+}
+async function makeBackup(data){
+ const v13=data.trash!==undefined||data.activityLog!==undefined||data.v13Meta!==undefined||data.bankAccounts!==undefined||data.savingsAccountLinks!==undefined||data.savingsYields!==undefined||(data.records||[]).some(r=>r.symbol!==undefined||r.budgetId!==undefined)||(data.cards||[]).some(c=>c.color!==undefined);
+ const body={application:APP,kind:'full-backup',formatVersion:v13?6:(data.budgets!==undefined?2:1),createdAt:new Date().toISOString(),data:data};
+ return JSON.stringify(Object.assign({},body,{checksum:{algorithm:'SHA-256',value:await hash(body)}}));
+}
+const labColor=c=>c==='grafite'||c==='preto'?'cinza':c||'cinza',apiColor=(c,o)=>c==='cinza'?(o&&o.color||'grafite'):c;
+const fixKind=v=>({'Prefixado':'fixed','Pós-fixado CDI':'cdi','Tesouro Selic':'selic','Poupança':'savings','LCI / LCA':'lci-lca','IPCA+':'ipca'})[v]||(['fixed','cdi','selic','savings','lci-lca','ipca'].includes(v)?v:'cdi');
+const fixLabel=v=>({fixed:'Prefixado',cdi:'Pós-fixado CDI',selic:'Tesouro Selic',savings:'Poupança','lci-lca':'LCI / LCA',ipca:'IPCA+'})[v]||'Pós-fixado CDI';
+const varClass=v=>({STOCK:'acao',FII:'fii',ETF:'etf',BDR:'bdr'})[v]||'acao',apiClass=v=>({acao:'STOCK',fii:'FII',etf:'ETF',bdr:'BDR'})[v]||'STOCK';
+function mapResources(src){
+ const a=src[RES[0]]||{items:[]},f=src[RES[1]]||{items:[]},v=src[RES[2]]||{items:[]};
+ const accounts=(a.items||[]).map(x=>({id:x.id,nome:x.name,tipo:({bank:'banco',wallet:'carteira',building:'banco',cash:'carteira','piggy-bank':'reserva'})[x.icon]||'banco',cor:labColor(x.color),tonalidade:50,arquivada:!!x.archived,rendaFixa:[],rendaVariavel:[],_v2:clone(x)})),byId=new Map(accounts.map(x=>[x.id,x]));
+ (f.items||[]).forEach(x=>{const a=byId.get(x.accountId);if(a)a.rendaFixa.push({id:x.id,nome:x.name,emissor:x.issuer,modalidade:fixLabel(x.kind),valor:x.principalCents/100,data:x.since,taxa:x.rate===undefined?'100':String(x.rate),vencimento:x.maturityDate||'',_v2:clone(x)});});
+ (v.items||[]).forEach(x=>{const a=byId.get(x.accountId);if(!a)return;let invested=0,quantity=0,realized=0;(x.operations||[]).forEach(o=>{const gross=(o.quantityMilli||0)*(o.priceCents||0)/1000;if(o.side==='buy'){invested+=gross+(o.feesCents||0);quantity+=o.quantityMilli||0;}else{quantity-=o.quantityMilli||0;realized+=gross-(o.feesCents||0);}});const current=x.manualQuoteCents&&quantity>0?x.manualQuoteCents*quantity/100000:0;a.rendaVariavel.push({id:x.id,ticker:x.ticker,nome:x.name,classe:varClass(x.kind),classeNome:({STOCK:'Ação',FII:'Fundo imobiliário (FII)',ETF:'ETF',BDR:'BDR'})[x.kind]||x.kind,valorInvestido:invested/100,valorAtual:current,resultadoAberto:current?current-invested/100:0,resultadoRealizado:realized/100,irEstimado:0,_v2:clone(x)});});
+ return accounts;
+}
+function applyData(l,r,s){
+ const root=emptyRoot([s.firstName,s.lastName].filter(Boolean).join(' ')||'Usuário'),months=new Map();
+ (l.records||[]).forEach(x=>{const p=String(x.date||'').split('-').map(Number);if(p.length!==3||!p[0]||!p[1])return;const k=p[0]+'-'+p[1];if(!months.has(k))months.set(k,{ano:p[0],mes:p[1],resumo:{inicial:0,saldo:0,previsto:0},serieSaldo:[],movimentacoes:[]});const inc=x.type==='Entrada',value=(x.amountCents||0)/100;months.get(k).movimentacoes.push({id:x.id,data:x.date,nome:x.description,categoria:'Outros',tipo:inc?'entrada':'saida',tipoLancamento:x.type==='Diários'?'diarios':x.type==='Economias'?'economia':'normal',valor:inc?value:-value});if(inc)root.dashboard.receitas+=value;else root.dashboard.despesas+=value;});
+ root.meses=Array.from(months.values()).sort((a,b)=>a.ano-b.ano||a.mes-b.mes);root.dashboard.saldo=root.dashboard.receitas-root.dashboard.despesas;
+ root.recursos.cartoes=(l.cards||[]).map(c=>({id:c.id,name:c.name,closingDay:c.closingDay,dueDay:c.dueDay,limitCents:c.limitCents,color:c.color||'grafite',tone:0,history:c.history||[],purchases:(l.purchases||[]).filter(p=>p.cardId===c.id).map(p=>({id:p.id,description:p.description,date:p.date,amountCents:p.amountCents,installments:p.installments||1,installmentMode:p.amountMode==='parcela'?'per-installment':'total',_v2:clone(p)}))}));
+ root.recursos.contas=mapResources(r);if(!root.recursos.contas.length&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],_ledger:clone(a)}));
+ window.MODO_DADOS_REAIS=true;window.DADOS_OFICIAIS=clone(l);window.DADOS_FICTICIOS=root;
+ document.dispatchEvent(new CustomEvent('motor-sync-dados-carregados',{detail:{uid:s.uid}}));document.dispatchEvent(new CustomEvent('motor-principal-atualizado'));document.dispatchEvent(new CustomEvent('motor-contas-atualizado'));
+}
+function collectResources(){
+ const root=appData()||{},accounts=root.recursos&&Array.isArray(root.recursos.contas)?root.recursos.contas:[],a=resources[RES[0]]||{schema:1,revision:0,items:[]},f=resources[RES[1]]||{schema:1,revision:0,items:[]},v=resources[RES[2]]||{schema:1,revision:0,items:[]};
+ const accountItems=accounts.map(x=>{const old=x._v2||a.items.find(y=>y.id===x.id)||{},now=new Date().toISOString(),row={id:String(x.id),name:String(x.nome||old.name||'Conta').trim(),color:apiColor(x.cor,old),icon:({banco:'bank',carteira:'wallet',reserva:'piggy-bank'})[x.tipo]||old.icon||'bank',archived:!!x.arquivada,createdAt:old.createdAt||now,updatedAt:old.updatedAt||now};x._v2=clone(row);return row;});
+ const known=new Set(accountItems.map(x=>x.id)),fixed=[],variable=[];
+ accounts.forEach(a=>{
+  (a.rendaFixa||[]).forEach(x=>{const old=x._v2||f.items.find(y=>y.id===x.id)||{},kind=fixKind(x.modalidade||old.kind),row=Object.assign({},old,{id:String(x.id||'rf-'+Date.now()),accountId:String(a.id),name:String(x.nome||old.name||'Aplicação').trim(),issuer:String(x.emissor||old.issuer||'Não informado').trim(),kind:kind,principalCents:Math.round((Number(x.valor)||0)*100),since:x.data||old.since||new Date().toISOString().slice(0,10),taxExempt:old.taxExempt!==undefined?old.taxExempt:(kind==='lci-lca'||kind==='savings')});if(kind==='savings')delete row.rate;else row.rate=Number(String(x.taxa||old.rate||'100').replace(',','.'));if(x.vencimento||old.maturityDate)row.maturityDate=x.vencimento||old.maturityDate;else delete row.maturityDate;if(known.has(row.accountId)){fixed.push(row);x._v2=clone(row);}});
+  (a.rendaVariavel||[]).forEach(x=>{const old=x._v2||v.items.find(y=>y.id===x.id)||{},row=Object.assign({},old,{id:String(x.id||'rv-'+Date.now()),accountId:String(a.id),ticker:String(x.ticker||old.ticker||'').toUpperCase(),name:String(x.nome||old.name||'Ativo').trim(),kind:apiClass(x.classe||varClass(old.kind)),currency:'BRL',createdAt:old.createdAt||new Date().toISOString(),operations:Array.isArray(old.operations)?old.operations:[]});variable.push(row);x._v2=clone(row);});
+ });
+ return {[RES[0]]:{schema:1,revision:a.revision||0,items:accountItems},[RES[1]]:{schema:1,revision:f.revision||0,items:fixed},[RES[2]]:{schema:1,revision:v.revision||0,items:variable}};
+}
+function collectLedger(){
+ const out=clone(ledger||emptyLedger()),root=appData()||{},old=new Map((out.records||[]).map(x=>[String(x.id),x])),moves=[];(root.meses||[]).forEach(m=>(m.movimentacoes||[]).forEach(x=>moves.push(x)));const ids=new Set();
+ out.records=moves.filter(x=>x&&x.id&&x.data&&x.nome&&!ids.has(String(x.id))&&ids.add(String(x.id))).map(x=>{const prior=old.get(String(x.id))||{},inc=x.tipo==='entrada'||Number(x.valor)>0,type=x.tipoLancamento==='diarios'?'Diários':x.tipoLancamento==='economia'?'Economias':inc?'Entrada':'Saída',row=Object.assign({},prior,{id:String(x.id),description:String(x.nome).trim(),type:type,date:String(x.data),amountCents:Math.round(Math.abs(Number(x.valor)||0)*100)});if(!prior.frequency)row.frequency='unico';return row;});
+ const cards=root.recursos&&Array.isArray(root.recursos.cartoes)?root.recursos.cartoes:[],oldCards=new Map((out.cards||[]).map(x=>[String(x.id),x])),purchases=[];
+ out.cards=cards.map(c=>{const prior=oldCards.get(String(c.id))||{};(c.purchases||[]).forEach(p=>{const op=(out.purchases||[]).find(x=>x.id===p.id)||p._v2||{};purchases.push(Object.assign({},op,{id:String(p.id),cardId:String(c.id),description:String(p.description||'Compra'),date:String(p.date),amountCents:Math.max(0,Math.round(Number(p.amountCents)||0)),installments:Math.max(1,Number(p.installments)||1),amountMode:p.installmentMode==='per-installment'?'parcela':'total'}));});const row=Object.assign({},prior,{id:String(c.id),name:String(c.name||c.nome||'Cartão'),closingDay:Math.min(31,Math.max(1,Number(c.closingDay)||20)),dueDay:Math.min(31,Math.max(1,Number(c.dueDay)||5))});if(Number.isSafeInteger(c.limitCents))row.limitCents=c.limitCents;else delete row.limitCents;if(c.color)row.color=c.color;return row;});
+ out.purchases=purchases;if(!Array.isArray(out.budgets))out.budgets=[];if(!Array.isArray(out.trash))out.trash=[];return out;
+}
+function view(){return {ledger:collectLedger(),resources:collectResources()};}
+async function getResources(s){const out={};for(const key of RES){const x=await api('notes','GET',undefined,{resource:key});if(x.uid!==s.uid||x.schema!==1||!Number.isSafeInteger(x.revision)||x.revision<0||!Array.isArray(x.items))throw Error('Estrutura incompatível no recurso '+key+'.');out[key]={schema:1,revision:x.revision,items:clone(x.items)};}return out;}
+function applyBundle(b,s){ledger=clone(b.ledger);resources=clone(b.resources);revision=b.revision;generation=b.generation;applyData(ledger,resources,s);}
+function restaurarConta(s){if(!REAL||!s||!uidOk(s.uid))return false;user=s;const c=readCache(s.uid);if(!c){ledger=emptyLedger();resources=emptyResources();revision=0;generation=0;ready=false;applyData(ledger,resources,s);return false;}applyBundle({ledger:c.ledger,resources:c.resources,revision:c.revision,generation:c.generation},s);baseHash=c.baseHash||'';viewHash=c.viewHash||'';ready=true;return true;}
+async function saveCloud(){
+ if(!REAL||!user||!ready||saving)return false;saving=true;
+ try{const s=sessionOk(await api('session'));if(s.uid!==user.uid)throw Error('A conta mudou durante a sincronização.');
+  const current=view(),nextHash=await hash(current);if(nextHash===viewHash){pending=false;error='';notify('salvo');return true;}notify('salvando');
+  if(await hash(current.ledger)!==await hash(ledger)){const r=await api('sync','PUT',{expectedRevision:revision,generation:generation,data:await makeBackup(current.ledger)});if(Number(r.revision)!==revision+1||Number(r.generation)!==generation)throw Error('Confirmação inesperada do histórico financeiro.');revision=Number(r.revision);ledger=clone(current.ledger);}
+  for(const key of RES){const next=current.resources[key],prior=resources[key]||{revision:0,items:[]};if(canonical(next.items)===canonical(prior.items))continue;const r=await api('notes','PUT',{uid:user.uid,expectedRevision:prior.revision,items:next.items},{resource:key});if(r.uid!==user.uid||Number(r.revision)!==prior.revision+1||!Array.isArray(r.items))throw Error('Confirmação inesperada do recurso '+key+'.');resources[key]={schema:1,revision:Number(r.revision),items:clone(r.items)};}
+  baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());pending=false;error='';writeCache();savedAt=new Date().toISOString();notify('salvo');return true;
+ }catch(e){error=fail(e,'Não foi possível salvar. Seus dados locais foram preservados.');pending=true;notify('ocioso');return false;}finally{saving=false;}
+}
+async function carregarDados(s){
+ if(!REAL||!s||!uidOk(s.uid))return false;const cached=readCache(s.uid),cachedView=cached&&cached.viewHash;
+ try{const remote=await api('sync'),rev=Number(remote.revision),gen=Number(remote.generation);if(!Number.isSafeInteger(rev)||rev<0||!Number.isSafeInteger(gen)||gen<0)throw Error('Revisão oficial inválida.');
+  const incoming=rev===0?emptyLedger():await parseBackup(typeof remote.data==='string'?remote.data:JSON.stringify(remote.data)),incomingResources=await getResources(s);if(user&&user.uid!==s.uid)throw Error('A conta mudou durante a sincronização.');
+  const remoteHash=await hash({ledger:incoming,resources:incomingResources}),remoteChanged=!!cached&&(rev!==cached.revision||gen!==cached.generation||remoteHash!==cached.baseHash),localChanged=!!cached&&ready&&(await hash(view())!==cachedView);
+  if(localChanged&&remoteChanged)throw Error('A base oficial mudou enquanto você estava usando o aplicativo. Seus dados locais foram preservados.');
+  if(localChanged){ledger=clone(incoming);resources=clone(incomingResources);revision=rev;generation=gen;baseHash=remoteHash;await saveCloud();return true;}
+  applyBundle({ledger:incoming,resources:incomingResources,revision:rev,generation:gen},s);baseHash=remoteHash;viewHash=await hash(view());ready=true;pending=false;error='';writeCache();notify('salvo');return true;
+ }catch(e){error=fail(e,'Não foi possível carregar a base oficial. Os dados locais foram preservados.');notify('ocioso');throw e;}
+}
+function saveDemo(){const d=appData();if(!d){pending=false;notify('ocioso');return false;}try{const p={v:1,data:clone(d),updatedAt:new Date().toISOString()};localStorage.setItem(DEMO,JSON.stringify(p));savedAt=p.updatedAt;pending=false;error='';notify('salvo');return true;}catch(_){error='Não foi possível salvar o cache demonstrativo.';pending=false;notify('ocioso');return false;}}
+async function salvarAgora(){if(timer!==null){clearTimeout(timer);timer=null;}pending=true;notify('salvando');return REAL?saveCloud():saveDemo();}
+function agendar(){if(timer!==null)clearTimeout(timer);pending=true;notify('ocioso');if(REAL&&(!user||!ready))return true;timer=setTimeout(()=>{timer=null;Promise.resolve(salvarAgora());},WAIT);return true;}
+function restaurar(){if(REAL)return false;try{const p=JSON.parse(localStorage.getItem(DEMO)||'null');if(!p||p.v!==1||!p.data)return false;window.DADOS_FICTICIOS=clone(p.data);savedAt=p.updatedAt||null;notify('salvo');return true;}catch(_){return false;}}
+async function googleRequest(tx,action,extra){return api('login','POST',{email:'google-'+tx+'@auth.invalid',google:Object.assign({action:action},extra||{})});}
+function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');}
+async function entrarGoogle(){if(!REAL)throw Error('O acesso Google real está disponível no domínio oficial workers.dev.');const tx=randomHex(),proof=randomHex(),proofHash=await hash(proof);sessionStorage.setItem(GOOGLE,JSON.stringify({tx:tx,proof:proof,mode:'web',expires:Date.now()+600000}));try{const r=await googleRequest(tx,'start',{mode:'web',proofHash:proofHash}),url=new URL(r.authorizationUrl);if(url.origin!=='https://accounts.google.com'||url.pathname!=='/o/oauth2/v2/auth'||url.username||url.password)throw Error('Destino do acesso Google inválido.');location.assign(url.href);return {redirected:true};}catch(e){sessionStorage.removeItem(GOOGLE);throw e;}}
+async function googleCallback(){if(!REAL||!location.search)return null;const p=new URLSearchParams(location.search),st=p.get('state')||'',code=p.get('code')||'',bad=p.get('error')||'';if(!st&&!bad)return null;['state','code','error','error_description','scope','authuser','prompt'].forEach(k=>p.delete(k));const q=p.toString();history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);if(bad||!code||!/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(st))throw Error('Acesso com Google cancelado ou retorno inválido.');const tx=st.split('.')[0],saved=JSON.parse(sessionStorage.getItem(GOOGLE)||'null');if(!saved||saved.tx!==tx||saved.mode!=='web'||saved.expires<Date.now()||!/^[a-f0-9]{64}$/.test(saved.proof))throw Error('Tentativa Google ausente ou expirada.');await googleRequest(tx,'callback',{state:st,code:code});const done=await googleRequest(tx,'complete',{proof:saved.proof}),s=sessionOk(await api('session'));if(s.uid!==done.uid)throw Error('Identidade da conta divergente.');sessionStorage.removeItem(GOOGLE);return s;}
+async function sessao(){if(!REAL)return null;const cb=await googleCallback();if(cb){user=cb;return cb;}try{user=sessionOk(await api('session'));return user;}catch(e){if(Number(e.status)===401){user=null;return null;}throw e;}}
+async function entrar(email,password){if(!REAL)return {authenticated:true,demo:true,uid:'demo',firstName:'Usuário',lastName:'Lab'};const r=await api('login','POST',{email:String(email||'').trim(),password:String(password||'')});if(!uidOk(r.uid))throw Error('Identidade da conta divergente.');const s=sessionOk(await api('session'));if(s.uid!==r.uid)throw Error('Identidade da conta divergente.');user=s;return s;}
+async function criarConta(nome,email,password){if(!REAL)return {authenticated:true,demo:true,uid:'demo',firstName:String(nome||'Usuário').trim().split(/\s+/)[0],lastName:'Lab'};const parts=String(nome||'').trim().split(/\s+/).filter(Boolean),r=await api('register','POST',{email:String(email||'').trim(),password:String(password||''),firstName:parts.shift()||'',lastName:parts.join(' ')});if(!uidOk(r.uid))throw Error('Identidade da conta divergente.');const s=sessionOk(await api('session'));if(s.uid!==r.uid)throw Error('Identidade da conta divergente.');user=s;return s;}
+async function esqueceuSenha(email){return REAL?api('reset-request','POST',{email:String(email||'').trim()}):{message:'A recuperação real está disponível no ambiente oficial. Nenhum e-mail foi enviado na demonstração.'};}
+async function sair(){if(timer!==null)clearTimeout(timer);timer=null;try{if(REAL&&user)await api('logout','POST',{});}finally{user=null;ledger=null;resources={};revision=0;generation=0;ready=false;saving=false;pending=false;viewHash='';baseHash='';window.MODO_DADOS_REAIS=false;window.DADOS_OFICIAIS=null;if(REAL)window.DADOS_FICTICIOS=emptyRoot('Usuário');notify('ocioso');}return true;}
+function clear(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;try{localStorage.removeItem(REAL&&user?cacheKey(user.uid):DEMO);}catch(_){}notify('ocioso');return true;}
+function getState(){return Object.freeze({estado:state,pendente:pending,erro:error,ultimaGravacao:savedAt,endpoint:API,conectado:REAL&&!!user,ambiente:REAL?'workers.dev':'demonstracao',revisao:revision,geracao:generation,pronto:ready});}
+window.MotorSync=Object.freeze({agendar:agendar,salvarAgora:salvarAgora,restaurar:restaurar,restaurarConta:restaurarConta,carregarDados:carregarDados,sessao:sessao,entrar:entrar,criarConta:criarConta,esqueceuSenha:esqueceuSenha,entrarGoogle:entrarGoogle,sair:sair,cancelar:function(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;notify('ocioso');},limpar:clear,obterEstado:getState,obterSessao:()=>user,explicarErro:fail,ehAmbienteReal:()=>REAL,endpoint:API});
+if(!REAL&&window.DADOS_FICTICIOS)restaurar();
 })();

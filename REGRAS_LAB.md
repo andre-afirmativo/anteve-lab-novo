@@ -18,8 +18,9 @@ Site online (GitHub Pages): https://andre-afirmativo.github.io/anteve-lab-novo/
    - `telas/<nome>/` — Miolo de cada tela/setor (quando criadas).
    - **Cores:** manter paleta neutra em `base/theme.css` até a etapa final.
 
-3. **Dados 100% fictícios:**
-   - Nunca conectar a banco de dados, APIs reais ou incluir e-mails/dados pessoais reais.
+3. **Separação entre demonstração e conta real:**
+   - No GitHub Pages (`github.io`), manter dados 100% fictícios, sem chamadas a serviços externos.
+   - No ambiente oficial `*.workers.dev`, a conta autenticada pode usar exclusivamente a ponte same-origin `/api/v49/` para os dados do próprio usuário; nunca incluir tokens, chaves ou segredos no código.
 
 4. **Casca persistente:**
    - O Cabeçalho superior e o Menu inferior permanecem visíveis em todas as telas internas do app.
@@ -83,4 +84,4 @@ As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o
 ### Regra 15 — Motores independentes e sincronização
 - `motor/principal.js` centraliza movimentações, resumos, Cartões, Diários, Economia e alertas sobre `window.DADOS_FICTICIOS`.
 - `motor/contas.js` administra exclusivamente Contas, Renda Fixa e Renda Variável, sem dependência do MotorPrincipal.
-- `motor/sync.js` mantém cache local em `localStorage`, debounce de 1500 ms e estados `ocioso / salvando / salvo`, preparado para `/api/v49/` sem chamadas externas nesta etapa.
+- `motor/sync.js` mantém cache local separado por UID, debounce de 2000 ms e hash SHA-256 do JSON canônico; em `*.workers.dev`, usa `/api/v49/` com cookie de sessão, revisão/geração e recursos financeiros; em `github.io`, permanece demonstrativo.

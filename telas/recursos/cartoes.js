@@ -21,7 +21,7 @@
       if(!Array.isArray(c.purchases))c.purchases=[];
       if(c.fatura&&c.purchases.length===0)c.purchases.push({id:c.id+'-legado',description:'Fatura anterior',date:mesRef()+'-10',amountCents:centavos(c.fatura),installments:1});
     });
-    if(!lista.length)lista.push(
+    if(!lista.length&&!window.MODO_DADOS_REAIS)lista.push(
       {id:'cartao-01',name:'Cartão principal',closingDay:20,dueDay:10,limitCents:800000,color:'grafite',tone:0,purchases:[{id:'compra-01',description:'Compras do mês',date:'2026-12-10',amountCents:124050,installments:1}]},
       {id:'cartao-02',name:'Cartão digital',closingDay:25,dueDay:15,limitCents:350000,color:'prata',tone:0,purchases:[{id:'compra-02',description:'Compras digitais',date:'2026-12-08',amountCents:68520,installments:1}]}
     );
