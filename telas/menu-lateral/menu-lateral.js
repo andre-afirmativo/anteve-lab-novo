@@ -309,6 +309,15 @@ if(window.matchMedia){
  if(typeof systemPreference.addEventListener==='function')systemPreference.addEventListener('change',refreshSystemTheme);
  else if(typeof systemPreference.addListener==='function')systemPreference.addListener(refreshSystemTheme);
 }
+let saiuParaSegundoPlano=false;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){saiuParaSegundoPlano=true;return;}
+ if(saiuParaSegundoPlano&&window.SegurancaApp&&typeof window.SegurancaApp.bloquearAgora==='function'){
+  saiuParaSegundoPlano=false;
+  const s=read(K.security,{});
+  if(s&&s.app&&s.app.hash)window.SegurancaApp.bloquearAgora();
+ }
+});
 document.addEventListener('menu-item-selecionado',e=>{if(e.detail&&e.detail.id)open(e.detail.id);});
 aplicarAparencia(Object.assign({},A,read(K.appearance,A)));
 iniciarPrivacidade();

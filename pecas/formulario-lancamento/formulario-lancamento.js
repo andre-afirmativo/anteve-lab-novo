@@ -70,8 +70,15 @@
       '<label class="flf__campo"><span>Cartão</span>'+opcoesSelect('cartao',listaCartoes,atual.cartao||listaCartoes[0][0])+'</label>':'';
     const conta=tipoAtual==='economia'?
       '<label class="flf__campo"><span>Conta de economia</span>'+opcoesSelect('contaEconomia',CONTAS_ECONOMIA,atual.contaEconomia||CONTAS_ECONOMIA[0][0])+'</label>':'';
-    const orcamento=tipoAtual==='diarios'?
-      '<label class="flf__campo"><span>Orçamento</span>'+opcoesSelect('orcamento',ORCAMENTOS,atual.orcamento||ORCAMENTOS[0][0])+'</label>':'';
+    const ymData=String(data||'').slice(0,7);
+    const budgetsTodos=(window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.recursos&&window.DADOS_FICTICIOS.recursos.diarios&&Array.isArray(window.DADOS_FICTICIOS.recursos.diarios.budgets))?window.DADOS_FICTICIOS.recursos.diarios.budgets:[];
+    const budgetsMes=budgetsTodos.filter(function(b){return b&&b.period===ymData;}).map(function(b){return [b.id,b.description||b.name||'Orçamento'];});
+    let orcamento='';
+    if(tipoAtual==='diarios'&&budgetsMes.length){
+      const opcoesOrc=budgetsMes.length===1?budgetsMes:[['','Selecione um orçamento']].concat(budgetsMes);
+      const selOrc=atual.orcamento&&budgetsMes.some(function(o){return o[0]===atual.orcamento;})?atual.orcamento:(budgetsMes.length===1?budgetsMes[0][0]:'');
+      orcamento='<label class="flf__campo"><span>Orçamento</span>'+opcoesSelect('orcamento',opcoesOrc,selOrc)+'</label>';
+    }
     const parcelas=exigeParcelas?
       '<div class="flf__campos-duplos"><label class="flf__campo"><span>Parcelas</span><input name="parcelas" type="number" inputmode="numeric" min="1" max="600" step="1" required value="'+escapar(atual.parcelas||1)+'"></label>'+
       '<label class="flf__campo"><span>Modalidade</span>'+opcoesSelect('modoValor',[['parcela','Valor da parcela'],['total','Valor total']],atual.modoValor||'parcela')+'</label></div>':'';
@@ -91,7 +98,6 @@
       window.CampoData.html('data','Data',data)+
       '<label class="flf__campo"><span>Frequência</span>'+recorrencia+'</label>'+
       alcance+termo+
-      '<label class="flf__campo"><span>Categoria</span><input name="categoria" type="text" maxlength="50" required value="'+escapar(atual.categoria||config.categoria)+'" autocomplete="off"></label>'+
       cartao+conta+orcamento+parcelas+
       '<p class="flf__erro" data-flf-erro role="alert"></p><button class="flf__salvar" type="submit">Salvar</button></form>';
     window.CampoData.iniciar(view.corpo);
@@ -140,7 +146,7 @@
     evento.preventDefault();
     const dados=window.DADOS_FICTICIOS;if(!dados)return;
     const descricao=form.elements.descricao.value.trim(),valor=Number(form.elements.valor.value);
-    const data=form.elements.data.value,categoria=form.elements.categoria.value.trim();
+    const data=form.elements.data.value,categoria=TIPOS[tipoAtual].categoria;
     const frequencia=form.elements.frequencia.value;
     const exigeParcelas=tipoAtual==='cartao'||frequencia==='parcelado';
     const parcelas=exigeParcelas?Number(form.elements.parcelas.value):null;
@@ -148,7 +154,9 @@
     const termino=fimAtivo&&form.elements.termino?form.elements.termino.value:'';
     const dataOk=function(iso){return /^\d{4}-\d{2}-\d{2}$/.test(iso)&&!Number.isNaN(new Date(iso+'T00:00:00').getTime());};
     const erro=form.querySelector('[data-flf-erro]');
-    if(!descricao||!categoria||!dataOk(data)||!Number.isFinite(valor)||valor<=0){erro.textContent='Confira a descrição, o valor, a data e a categoria.';return;}
+    if(!descricao||!dataOk(data)||!Number.isFinite(valor)||valor<=0){erro.textContent='Preencha todos os campos obrigatórios (descrição, valor e data).';return;}
+    if(tipoAtual==='diarios'&&form.elements.orcamento&&!form.elements.orcamento.value){erro.textContent='Selecione um orçamento de Diários antes de salvar.';return;}
+    if(tipoAtual==='cartao'&&(!form.elements.cartao||!form.elements.cartao.value)){erro.textContent='Selecione um cartão antes de salvar.';return;}
     if(exigeParcelas&&(!Number.isInteger(parcelas)||parcelas<1||parcelas>600)){erro.textContent='Informe uma quantidade de parcelas entre 1 e 600.';return;}
     if(fimAtivo&&(!dataOk(termino)||termino<data)){erro.textContent='Confira a data de término.';return;}
     const definicao=TIPOS[tipoAtual];
@@ -165,8 +173,8 @@
       registro.parcelas=parcelas;
       registro.modalidade=form.elements.modoValor.value;
     }
-    if(tipoAtual==='economia')registro.contaEconomia=form.elements.contaEconomia.value;
-    if(tipoAtual==='diarios')registro.orcamento=form.elements.orcamento.value;
+    if(tipoAtual==='economia'&&form.elements.contaEconomia)registro.contaEconomia=form.elements.contaEconomia.value;
+    if(tipoAtual==='diarios'&&form.elements.orcamento&&form.elements.orcamento.value)registro.orcamento=form.elements.orcamento.value;
     const antigo=idEdicao?localizarItem(dados,idEdicao):null,mesDestino=localizarMes(dados,data,true);
     if(!mesDestino){erro.textContent='A data informada não é válida.';return;}
     if(window.MotorPrincipal){

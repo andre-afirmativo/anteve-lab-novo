@@ -7,7 +7,28 @@
   const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const CABECALHO_MES = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-  const FERIADOS_FICTICIOS = { '12': { dia: 25, nome: 'Natal' } };
+  function pascoa(ano) {
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(ano, mes - 1, dia);
+  }
+  function feriadosDoAno(ano) {
+    const map = {};
+    const add = function (d, nome) {
+      const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      map[iso] = nome;
+    };
+    const p = pascoa(ano);
+    [[0,1,'Confraternização Universal'],[3,21,'Tiradentes'],[4,1,'Dia do Trabalho'],[8,7,'Independência do Brasil'],[9,12,'Nossa Senhora Aparecida'],[10,2,'Finados'],[10,15,'Proclamação da República'],[10,20,'Dia da Consciência Negra'],[11,25,'Natal']].forEach(function (x) { add(new Date(ano, x[0], x[1]), x[2]); });
+    add(new Date(ano, p.getMonth(), p.getDate() - 47), 'Carnaval');
+    add(new Date(ano, p.getMonth(), p.getDate() - 2), 'Paixão de Cristo');
+    add(new Date(ano, p.getMonth(), p.getDate() + 60), 'Corpus Christi');
+    return map;
+  }
+  window.FeriadosBR = { doAno: feriadosDoAno, doDia: function (iso) { return feriadosDoAno(Number(String(iso).slice(0, 4)) || new Date().getFullYear())[iso] || null; } };
   function visaoPadrao() {
     try {
       const s = JSON.parse(localStorage.getItem('anteve-lab-demo-appearance-v1') || '{}').summary;
@@ -139,16 +160,18 @@
     const celulas = [];
     CABECALHO_MES.forEach(function (dia) { celulas.push('<span class="mm__cal-semana-dia" aria-hidden="true">' + dia + '</span>'); });
     for (let i = 0; i < deslocamento; i += 1) celulas.push('<span class="mm__cal-vazio" aria-hidden="true"></span>');
-    const feriado = FERIADOS_FICTICIOS[String(mes + 1).padStart(2, '0')];
+    const feriadosAno = feriadosDoAno(ano), ym = ano + '-' + String(mes + 1).padStart(2, '0');
+    const feriadosMes = [];
     for (let dia = 1; dia <= total; dia += 1) {
       const data = new Date(ano, mes, dia), iso = dataISO(data), ativo = iso === dataISO(estado.data);
       const band = faixaSaldo(saldoNoDia(data));
       const fds = data.getDay() === 0 || data.getDay() === 6;
-      const ehFeriado = !!(feriado && feriado.dia === dia);
-      const cls = 'mm__cal-dia band-bg--' + band + (ativo ? ' mm__cal-dia--ativo' : '') + (fds ? ' mm__cal-dia--fds' : '') + (ehFeriado ? ' mm__cal-dia--feriado' : '');
+      const nomeFer = feriadosAno[iso] || null;
+      if (nomeFer) feriadosMes.push({ dia: dia, nome: nomeFer });
+      const cls = 'mm__cal-dia band-bg--' + band + (ativo ? ' mm__cal-dia--ativo' : '') + (fds ? ' mm__cal-dia--fds' : '') + (nomeFer ? ' mm__cal-dia--feriado' : '');
       celulas.push('<button type="button" class="' + cls + '" data-mm-cal-dia="' + iso + '" aria-pressed="' + ativo + '" aria-label="' + dia + ' de ' + data.toLocaleDateString('pt-BR', { month: 'long' }) + '">' + dia + '</button>');
     }
-    const notaFeriado = feriado ? '<div class="mm__feriados"><span class="mm__feriado-chip"><b>' + String(feriado.dia).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + '</b> ' + escapar(feriado.nome) + '</span></div>' : '';
+    const notaFeriado = feriadosMes.length ? '<div class="mm__feriados">' + feriadosMes.map(function (f) { return '<span class="mm__feriado-chip"><b>' + String(f.dia).padStart(2, '0') + '/' + String(mes + 1).padStart(2, '0') + '</b> ' + escapar(f.nome) + '</span>'; }).join('') + '</div>' : '';
     return '<section class="mm__calendario" aria-label="Calendário mensal"><div class="mm__cal-grade">' + celulas.join('') + '</div>' + notaFeriado + '</section>';
   }
   function dadosDasSemanasDoMes() {

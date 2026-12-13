@@ -221,7 +221,7 @@
       .replace(/\b(?:em\s+)?\d{1,2}\s*(?:x|vezes|parcelas?)\b/g, ' ')
       .replace(/(?:r\$\s*)?\d{1,3}(?:\.\d{3})*(?:[.,]\d{1,2})?\s*(?:reais|real|conto|pila)?/g, ' ')
       .replace(/\br\$\b|r\$/g, ' ')
-      .replace(/\b(registre|registra|registrar|anote|anota|anotar|lanca|lancar|coloca|colocar|adiciona|adicionar|quero|preciso|por\s+favor|uma|um|uns|umas|compra|gasto|gastei|paguei|recebi|ganhei|guardei|poupei|valor|reais|real|hoje|ontem|amanha|dia|no|na|nos|nas|de|do|da|dos|das|em|para|pra|com|pelo|pela|cartao|credito|debito|pix|dinheiro|saida|entrada|diarios|diario|economia|economias)\b/g, ' ')
+      .replace(/\b(registre|registra|registrar|incluir|inclua|inclui|lancamento|lancamentos|anote|anota|anotar|lanca|lancar|coloca|colocar|adiciona|adicionar|quero|preciso|por\s+favor|uma|um|uns|umas|compra|gasto|gastei|paguei|recebi|ganhei|guardei|poupei|valor|reais|real|hoje|ontem|amanha|dia|no|na|nos|nas|de|do|da|dos|das|em|para|pra|com|pelo|pela|cartao|credito|debito|pix|dinheiro|saida|entrada|diarios|diario|economia|economias)\b/g, ' ')
       .replace(/[^\w\s-]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -295,7 +295,7 @@
       return {
         texto: 'Onde devo lançar "' + draft.description + '" (' + moeda.format(draft.amountCents / 100) + ')?',
         chips: [
-          { label: 'Saída', value: 'saida', primary: true },
+          { label: 'Saída', value: 'saida' },
           { label: 'Diários', value: 'diarios' },
           { label: 'Cartão', value: 'cartao' },
           { label: 'Entrada', value: 'entrada' },
@@ -616,6 +616,22 @@
       perguntar(t);
     });
   }
+
+  function limparConversa() {
+    pending = null;
+    lastEntry = null;
+    if (ouvindo && reconhecimento) { try { reconhecimento.stop(); } catch (_) {} }
+    if (tela) {
+      const c = tela.corpo.querySelector('.ia__conversa');
+      if (c) c.innerHTML = '';
+      const f = tela.el.querySelector('.ia__campo');
+      pararOndas(f);
+    }
+  }
+
+  document.addEventListener('tela-cheia-fechada', function (ev) {
+    if (ev && ev.detail && ev.detail.id === 'ia') limparConversa();
+  });
 
   function abrir() { iniciar(); tela.abrir(); }
 

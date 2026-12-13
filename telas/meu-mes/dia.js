@@ -26,15 +26,23 @@
   function render(){
     if(!tela||!dataAtual)return;const d=parseISO(dataAtual);if(!d)return;
     const dataLabel=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}),info=obterDados(dataAtual);
-    const holiday=dataAtual.endsWith('-12-25')?'Natal':null;
+    const holiday=window.FeriadosBR?window.FeriadosBR.doDia(dataAtual):(dataAtual.endsWith('-12-25')?'Natal':null);
     const movimentos=info.rows.length?'<ul class="lm__lista">'+info.rows.map(function(item){return '<li class="lm__item">'+window.LinhaMovimentacao.render(item,{clicavel:true})+'</li>';}).join('')+'</ul>':'<p class="md__vazio">Sem movimentações neste dia.</p>';
+    const cartoes=(window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.recursos&&Array.isArray(window.DADOS_FICTICIOS.recursos.cartoes))?window.DADOS_FICTICIOS.recursos.cartoes:[];
+    const comprasDia=[];
+    cartoes.forEach(function(c){
+      (c.purchases||[]).forEach(function(p){
+        if(p.date===dataAtual)comprasDia.push({id:p.id,nome:p.description+' · '+c.name+(p.installments>1?' ('+p.installments+'x)':''),data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-(Number(p.amountCents)||0)/100});
+      });
+    });
+    const blocoCompras=comprasDia.length?'<div class="md__movimentos-topo"><h2>Compras no cartão</h2><small>'+comprasDia.length+'</small></div><ul class="lm__lista">'+comprasDia.map(function(c){return '<li class="lm__item">'+window.LinhaMovimentacao.render(c,{clicavel:false})+'</li>';}).join('')+'</ul>':'';
     tela.corpo.innerHTML='<section class="md" aria-label="Resumo do dia"><p class="md__data">'+escapar(dataLabel)+'</p>'
-      +(holiday?'<p class="md__feriado">Feriado: '+holiday+'</p>':'')
+      +(holiday?'<p class="md__feriado">Feriado: '+escapar(holiday)+'</p>':'')
       +'<div class="md__resumo" aria-label="Resumo financeiro do dia"><article><span>Entradas do dia</span><strong>'+moeda.format(info.entradas)+'</strong></article>'
       +'<article><span>Saldo do dia</span><strong>'+moeda.format(info.saldo)+'</strong></article><article><span>Resultado do dia</span><strong>'+(info.resultado>0?'+ ':'')+moeda.format(info.resultado)+'</strong></article></div>'
       +'<div class="md__acoes"><button type="button" class="md__acao-principal" data-dia-novo>+ Novo neste dia</button><button type="button" class="md__acao-secundaria" data-dia-atividades>Atividades</button></div>'
       +'<div class="md__movimentos-topo"><h2>Movimentações</h2><small>'+info.rows.length+' '+(info.rows.length===1?'lançamento':'lançamentos')+'</small></div>'
-      +movimentos+'</section>';
+      +movimentos+blocoCompras+'</section>';
   }
   function clicar(evento){
     const item=evento.target.closest('[data-lm-movimento]');

@@ -212,11 +212,41 @@ function registrarExclusoes(before,draft){
  }
 }
 
+function registrarAtividade(anterior,draft){
+ if(!anterior||!draft)return;
+ if(!Array.isArray(draft.activityLog))draft.activityLog=[];
+ const agora=new Date().toISOString();
+ const checar=(colecao,rotulo)=>{
+  const antes=Array.isArray(anterior[colecao])?anterior[colecao]:[];
+  const depois=Array.isArray(draft[colecao])?draft[colecao]:[];
+  const mapA=new Map(antes.map(x=>[x&&x.id,x]));
+  const mapD=new Map(depois.map(x=>[x&&x.id,x]));
+  depois.forEach(x=>{
+   if(!x||!x.id)return;
+   if(!mapA.has(x.id)){
+    draft.activityLog.unshift({id:'act-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),action:'create',entity:rotulo,description:x.description||x.name||rotulo,at:agora});
+   }
+  });
+  antes.forEach(x=>{
+   if(!x||!x.id)return;
+   if(!mapD.has(x.id)){
+    draft.activityLog.unshift({id:'act-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),action:'delete',entity:rotulo,description:x.description||x.name||rotulo,at:agora});
+   }
+  });
+ };
+ checar('records','Lançamento');
+ checar('purchases','Compra no cartão');
+ checar('cards','Cartão');
+ checar('budgets','Orçamento');
+ if(draft.activityLog.length>200)draft.activityLog=draft.activityLog.slice(0,200);
+}
+
 function mutarLedger(fn){
  if(!REAL||!user||!ledger||typeof fn!=='function')return false;
  const draft=clone(ledger);
  fn(draft);
  registrarExclusoes(ledger,draft);
+ registrarAtividade(ledger,draft);
  validarAntesDeEnviar(draft);
  ledger=draft;
  applyData(ledger,resources,user);

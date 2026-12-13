@@ -61,6 +61,18 @@
     }, []);
   }
 
+  const RECENT_KEY = 'anteve-lab-recent-emojis-v1';
+  function lerRecentes() {
+    try { const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(Boolean).slice(0, 12) : []; } catch (_) { return []; }
+  }
+  function salvarRecente(v) {
+    if (!v) return;
+    try {
+      const lista = [v].concat(lerRecentes().filter(function (x) { return x !== v; })).slice(0, 12);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(lista));
+    } catch (_) {}
+  }
+
   function renderizarResultados() {
     const destino = raiz.querySelector('[data-emoji-resultados]');
     const busca = normalizar(raiz.querySelector('[data-emoji-busca]').value.trim());
@@ -74,6 +86,8 @@
     const grupos = (busca || categoriaAtiva === 'todos') ? CATEGORIAS.map(function (cat) {
       return { nome:cat.nome, itens:fonte.filter(function (item) { return item.categoria === cat.nome; }) };
     }).filter(function (grupo) { return grupo.itens.length; }) : [{ nome:categoriaAtiva, itens:fonte }];
+    const recentes = !busca ? lerRecentes() : [];
+    if (recentes.length) grupos.unshift({ nome: 'Recentes', itens: recentes.map(function (e) { return { emoji: e }; }) });
     destino.innerHTML = grupos.map(function (grupo) {
       return '<section class="seletor-emoji__grupo"><h3>' + grupo.nome + '</h3><div class="seletor-emoji__grade">'
         + grupo.itens.map(function (item) {
@@ -97,6 +111,7 @@
   }
 
   function escolher(valor) {
+    salvarRecente(valor);
     const fn = callback;
     callback = null;
     fechar();
