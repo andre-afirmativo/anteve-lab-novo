@@ -1,5 +1,5 @@
-# ATUALIZAÇÃO DE CONTINUIDADE — VERSÃO 1.4
-**Data:** 13/12/2026  
+# ATUALIZAÇÃO DE CONTINUIDADE — VERSÃO 1.5
+**Data:** 13/12/2026 — revisão de continuidade  
 **Projeto:** ANTEVÊ LAB NOVO  
 **Repositório oficial:** `andre-afirmativo/anteve-lab-novo`  
 **Branch atual:** `main`  
@@ -10,7 +10,7 @@
 
 ## Estado atual confirmado
 
-- Último commit da `main`: `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e` — proteção de exclusão de séries recorrentes.
+- Último commit da `main`: `ab4805670639633fe2e2faebd4db4c418463413d` — atualização documental v1.4. Último commit funcional anterior: `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e` — proteção de exclusão de séries recorrentes.
 - Versão do aplicativo: `v0.76`; versão anterior: `v0.75`.
 - Cache da aplicação: `?v=76`.
 - Ambiente real: [https://anteve-novo.appdoandre.workers.dev/](https://anteve-novo.appdoandre.workers.dev/).
@@ -82,6 +82,39 @@ O ciclo anterior v0.75 também alterou arquivos do motor de sincronização, mot
 
 ## Ponto exato de retomada
 A versão publicada e aprovada é **v0.76**. Edição, exclusão/Lixeira e duplicação de lançamentos estão aprovadas pelo proprietário. A próxima conversa deverá partir do estado real da `main` após o commit `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e`, consultar `REGRAS_LAB.md` e aguardar a próxima missão, sem reabrir os fluxos já aprovados.
+
+
+## Revisão de continuidade — 13/12/2026
+
+### Estado real do repositório
+- Repositório: `andre-afirmativo/anteve-lab-novo`; branch: `main`.
+- HEAD conferido: `ab4805670639633fe2e2faebd4db4c418463413d`, mensagem `docs: atualizar diretriz de continuidade v1.4`.
+- O commit funcional imediatamente anterior é `087d44ea5277e957c6210e3bcd58ebc8fcdb5e3e`.
+- Não foram encontradas PRs abertas na consulta desta revisão.
+- Os commits funcionais próximos de 13/12/2026 alteraram arquivos distintos do fluxo de lançamentos; as mensagens repetidas não significam, por si só, duplicação de alterações. Não foi identificada evidência de repetição idêntica nos arquivos examinados.
+- A consulta de workflows para o commit funcional `087d44e` não retornou execuções; não declarar CI ou teste automatizado de workflow como aprovado para esse commit.
+
+### Publicação e ambiente
+- A implantação Cloudflare consultada permanece no Worker `anteve-novo`, deployment `64b14615-02d1-4d60-a67f-056f13f9adea`, versão `4cfe037f-82cf-411a-97b4-6b43c2d92cfa`, com 100% do tráfego.
+- Binding `OFFICIAL_APP` continua apontando para o serviço `app`, ambiente `production`.
+- A versão do aplicativo continua `v0.76`, anterior `v0.75`, cache `?v=76`. Não houve alteração de versão nesta revisão.
+- A implantação foi consultada; não foi realizado novo deploy.
+
+### Divergência documental/arquitetural que permanece aberta
+- `REGRAS_LAB.md` é a regra operacional vigente e determina casca persistente com Cabeçalho e Menu inferior visíveis nas telas internas, além de atribuir soberania ao Menu inferior nas abas principais.
+- Partes históricas desta diretriz descrevem o Menu lateral como única navegação global e preveem retirada do Menu inferior e do botão `+` na integração final.
+- Para operação imediata, prevalece `REGRAS_LAB.md`; não alterar a navegação nem retirar componentes com base apenas nos trechos históricos.
+- A decisão de produto sobre a arquitetura final de navegação permanece pendente de orientação expressa do proprietário. Até lá, preservar a implementação e registrar qualquer conflito antes de propor mudança.
+
+### Escopo e integridade desta revisão
+- Nenhum código de aplicação foi alterado.
+- Nenhuma versão foi incrementada.
+- Nenhum workflow foi executado.
+- Nenhuma publicação ou alteração de configuração Cloudflare foi realizada.
+- Os fluxos de edição, exclusão/Lixeira e duplicação aprovados pelo proprietário na v0.76 permanecem aprovados; não reabri-los sem falha reproduzível.
+
+### Próximo ponto de retomada
+A base funcional permanece em `v0.76`. A documentação oficial passa a esta atualização v1.5. Antes de uma nova implementação, reler `REGRAS_LAB.md`, conferir o HEAD real da `main` e a implantação vigente. A próxima funcionalidade deverá ser definida pelo proprietário. A divergência sobre navegação deverá ser resolvida antes de qualquer missão que altere a casca ou a navegação global.
 
 ---
 
