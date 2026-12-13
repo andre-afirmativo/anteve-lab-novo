@@ -46,7 +46,7 @@
 
   function renderizarCategorias() {
     const nav = raiz.querySelector('[data-emoji-categorias]');
-    nav.innerHTML = CATEGORIAS.map(function (categoria) {
+    nav.innerHTML = [{ id: 'todos', titulo: 'Todos' }].concat(CATEGORIAS).map(function (categoria) {
       const ativo = categoria.nome === categoriaAtiva;
       return '<button type="button" data-emoji-categoria="' + categoria.nome + '" aria-pressed="' + ativo + '" class="' + (ativo ? 'seletor-emoji__categoria seletor-emoji__categoria--ativa' : 'seletor-emoji__categoria') + '">' + categoria.nome + '</button>';
     }).join('');
@@ -71,7 +71,7 @@
       destino.innerHTML = '<p class="seletor-emoji__vazio">Nenhum emoji encontrado.</p>';
       return;
     }
-    const grupos = busca ? CATEGORIAS.map(function (cat) {
+    const grupos = (busca || categoriaAtiva === 'todos') ? CATEGORIAS.map(function (cat) {
       return { nome:cat.nome, itens:fonte.filter(function (item) { return item.categoria === cat.nome; }) };
     }).filter(function (grupo) { return grupo.itens.length; }) : [{ nome:categoriaAtiva, itens:fonte }];
     destino.innerHTML = grupos.map(function (grupo) {

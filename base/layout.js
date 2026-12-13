@@ -1,4 +1,4 @@
-window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.41',previousVersion:'v0.40',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê Lab',version:'v0.42',previousVersion:'v0.41',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 
 (function(){
   function dataISO(value){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -35,3 +35,5 @@ function renderAppShell(activeId){
  const footer=document.getElementById('app-footer');
  if(footer)footer.innerHTML='<footer class="app-footer">'+appName+' — Ambiente isolado com dados fictícios (sem conexão com banco de dados).</footer>';
 }
+
+try{if(localStorage.getItem('anteve-privacidade-discreto')==='1')document.body.classList.add('modo-discreto');}catch(_){}

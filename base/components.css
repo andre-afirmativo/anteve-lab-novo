@@ -272,3 +272,6 @@ select:not([multiple]) {
   background-size: 16px 16px;
 }
 select:not([multiple])::-ms-expand { display: none; }
+
+/* Regra Privacidade: modo discreto oculta valores monetários */
+body.modo-discreto .mm__saldo strong,body.modo-discreto .mm__metrica strong,body.modo-discreto .lm__valor,body.modo-discreto .ct-det__metrica strong,body.modo-discreto .persp__mes strong,body.modo-discreto .al__valor-neg{filter:blur(6px);user-select:none}
