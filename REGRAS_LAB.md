@@ -63,3 +63,5 @@ As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o
 - **Regra 5 (Ações por ícone):** Todo **Editar**, **Excluir** e **Arquivar/Armazenar** no app deve ser representado com **ícone** (não texto), mantendo `aria-label` e `title`.
 - **Regra 6 (Rolagem automática em cadastros):** Ao abrir qualquer formulário de cadastro/edição, rolar suavemente a tela até o primeiro campo de preenchimento.
 - **Regra 7 (Proteção contra exclusão acidental):** Todo botão de excluir (lixeira) exige confirmação simples de toque único (1º toque muda para "Confirmar?" por ~4s; 2º toque confirma, sem `window.confirm()`).
+- **Regra 8 (Topo ao navegar):** Ao abrir, sair ou voltar para qualquer página, a rolagem inicia sempre no topo (`window.scrollTo(0, 0)`).
+- **Regra 9 (Voltar ao período atual):** Ao navegar entre as abas principais, o calendário do cabeçalho retorna ao dia/mês/ano atual.

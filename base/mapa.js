@@ -22,7 +22,17 @@
   if(!aba||!principal||!principal.classList.contains('app-main'))return false;
   const tela=window[TELAS[aba.id]];
   if(!tela||typeof tela.render!=='function'){principal.textContent='Esta tela não foi carregada corretamente.';return false;}
-  abaAtiva=aba.id;if(window.TelaInterna&&typeof window.TelaInterna.encerrar==='function')window.TelaInterna.encerrar();if(window.CabecalhoApp&&window.CabecalhoApp.obterModo&&window.CabecalhoApp.obterModo()==='dia')window.CabecalhoApp.definirPeriodo(window.CabecalhoApp.obterData(),'mes');tela.render(principal);atualizarMenuInferior(abaAtiva);return true;
+  abaAtiva=aba.id;
+  if(window.FolhaLancamentos&&typeof window.FolhaLancamentos.fechar==='function')window.FolhaLancamentos.fechar();
+  if(window.MenuLateral&&typeof window.MenuLateral.fechar==='function')window.MenuLateral.fechar();
+  if(window.TelaInterna&&typeof window.TelaInterna.encerrar==='function')window.TelaInterna.encerrar();
+  if(window.CabecalhoApp&&typeof window.CabecalhoApp.definirPeriodo==='function'){
+   const modoAtual=aba.id==='perspectiva'?'ano':'mes';
+   window.CabecalhoApp.definirPeriodo(new Date(),modoAtual);
+  }
+  tela.render(principal);atualizarMenuInferior(abaAtiva);
+  window.scrollTo(0,0);
+  return true;
  }
  function iniciar(){
   if(iniciado)return true;
