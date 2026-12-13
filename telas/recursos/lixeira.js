@@ -68,6 +68,11 @@
       const rows=dados();for(let i=rows.length-1;i>=0;i--)if(ids.has(rows[i].id))rows.splice(i,1);
       document.dispatchEvent(new CustomEvent('lixeira-atualizada'));
     }
+    if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+      window.MotorSync.mutarLedger(function(l){
+        l.trash=(l.trash||[]).filter(function(item){return !ids.has(item.id);});
+      });
+    }
     selecionados=[];acao=null;render();
   }
   function clicar(evento){

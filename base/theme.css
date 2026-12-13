@@ -124,3 +124,12 @@ input,textarea{user-select:text;-webkit-user-select:text}
 @keyframes anteve-birthday-banner{0%{opacity:0;transform:translateY(-18px) scale(.94)}12%,82%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.96)}}
 @keyframes anteve-birthday-rise{0%{opacity:0;transform:translateY(0) translateX(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-110vh) translateX(18px)}}
 :root[data-animacoes="off"] .anteve-birthday-balloons{display:none}
+
+/* Seletores exatos de Recursos + cor de traço uniforme nos ícones */
+.rec__item-icone svg,.menu__item-icone svg,.fl__icone svg{stroke:currentColor}
+[data-recurso="Calculadoras e simuladores"] .rec__item-icone{--resource-tone:#9ed3af}
+[data-recurso="Exportar informações"] .rec__item-icone{--resource-tone:#f0a44e}
+[data-recurso="Lista de Compras"] .rec__item-icone{--resource-tone:#a1d9ef}
+:root[data-tema="claro"] [data-recurso="Calculadoras e simuladores"] .rec__item-icone{--resource-tone:#466c50}
+:root[data-tema="claro"] [data-recurso="Exportar informações"] .rec__item-icone{--resource-tone:#a15b0d}
+:root[data-tema="claro"] [data-recurso="Lista de Compras"] .rec__item-icone{--resource-tone:#176b8a}

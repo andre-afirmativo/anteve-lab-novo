@@ -48,7 +48,7 @@
       +'<p class="rf__apoio"><strong class="val--daily">'+pct.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</strong> de Diários usado · Gasto em Diários: <strong class="val--neg">'+moeda.format(gastoMes)+'</strong> de <strong class="val--daily">'+moeda.format(cadastrado)+'</strong></p>'
       +'</section>'
       +'<button class="rf__botao" type="button" data-diario-novo>Adicionar Diários</button>'
-      +(formulario?'<form class="rf__form" data-diario-form><label>Descrição<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Almoço"></label><label>Categoria<input type="text" name="categoria" maxlength="50" required placeholder="Ex.: Alimentação"></label><label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required></label>'+window.CampoData.html('data','Data do gasto',iso)+'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-diario-cancelar>Cancelar</button><button type="submit" class="rf__botao">Salvar gasto</button></div></form>':'')
+      +(formulario?'<form class="rf__form" data-diario-form><label>Tipo<select name="modo"><option value="gasto">Gasto diário</option><option value="orcamento">Orçamento mensal (Diários)</option></select></label><label>Descrição<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Alimentação ou Almoço"></label><label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required></label>'+window.CampoData.html('data','Data',iso)+'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-diario-cancelar>Cancelar</button><button type="submit" class="rf__botao">Salvar</button></div></form>':'')
       +'<h3 class="rf__titulo-secao">Diários cadastrados</h3>'
       +(budgetsHtml?'<ul class="rf__lista">'+budgetsHtml+'</ul>':'<p class="rf__vazio">Nenhum orçamento de Diários cadastrado para '+esc(nomeMes(ym))+'.</p>')
       +'<h3 class="rf__titulo-secao">Lançamentos de Diários · '+esc(nomeMes(ym))+'</h3><ul class="lm__lista">'+(rows||'<li class="rf__vazio">Nenhum gasto diário neste mês.</li>')+'</ul></section>';
@@ -57,9 +57,23 @@
   function submit(e){
     const f=e.target.closest('[data-diario-form]');if(!f)return;
     e.preventDefault();
-    const nome=f.elements.nome.value.trim(),categoria=f.elements.categoria.value.trim(),valor=Number(f.elements.valor.value),data=f.elements.data.value;
-    if(!nome||!categoria||!Number.isFinite(valor)||valor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data))return;
-    const registro={id:'diario-'+Date.now(),data:data,nome:nome,categoria:categoria,tipo:'saida',tipoLancamento:'diarios',valor:-valor};
+    const modo=f.elements.modo?f.elements.modo.value:'gasto';
+    const nome=f.elements.nome.value.trim(),valor=Number(f.elements.valor.value),data=f.elements.data.value;
+    if(!nome||!Number.isFinite(valor)||valor<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data))return;
+    if(modo==='orcamento'){
+      const period=data.slice(0,7),cents=Math.round(valor*100);
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          if(!Array.isArray(l.budgets))l.budgets=[];
+          l.budgets.push({id:'budget-'+Date.now(),period:period,description:nome,amountCents:cents});
+        });
+      }else{
+        const d=raiz().recursos.diarios;if(!Array.isArray(d.budgets))d.budgets=[];
+        d.budgets.push({id:'budget-'+Date.now(),period:period,description:nome,amountCents:cents});
+      }
+      formulario=false;render(data);return;
+    }
+    const registro={id:'diario-'+Date.now(),data:data,nome:nome,categoria:'Diários',tipo:'saida',tipoLancamento:'diarios',valor:-valor};
     if(window.MotorPrincipal)window.MotorPrincipal.adicionarMovimentacao(registro);else mensal(data).movimentacoes.push(registro);
     formulario=false;render(data);
     document.dispatchEvent(new CustomEvent('movimentacoes-atualizadas',{detail:{data:data}}));
