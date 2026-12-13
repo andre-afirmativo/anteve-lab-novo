@@ -1,0 +1,30 @@
+# Antevê Lab — Regras do Quebra-Cabeça
+
+Repositório isolado para prototipar e validar a nova interface do Antevê com **dados 100% fictícios** (sem banco de dados, sem motor de produção).
+
+Site online (GitHub Pages): https://andre-afirmativo.github.io/anteve-lab-novo/
+
+---
+
+## Regras obrigatórias para qualquer agente (Antigravity, ChatGPT, etc.)
+
+1. **Casca única (não duplicar estrutura):**
+   - Existe **1 único** `index.html`, **1 único** Cabeçalho (`pecas/cabecalho/`), **1 único** Menu lateral (`pecas/menu-lateral/`), **1 único** Menu inferior (`pecas/menu-inferior/`), **1 único** Calendário (`pecas/calendario/`) e **1 única** Folha de lançamentos (`pecas/folha-lancamentos/`).
+   - Nunca criar um segundo cabeçalho, segundo menu ou arquivos legados paralelos.
+
+2. **Arquitetura de peças e telas:**
+   - `base/` — Tokens de estilo (`theme.css`), estilos mestres (`components.css`), molde de tela cheia (`tela-cheia.*`) e inicialização (`layout.js`).
+   - `pecas/<nome>/` — Cada peça reutilizável isolada (`.js` + `.css`). Mexeu na peça, atualiza em todo o app.
+   - `telas/<nome>/` — Miolo de cada tela/setor (quando criadas).
+   - **Cores:** manter paleta neutra em `base/theme.css` até a etapa final.
+
+3. **Dados 100% fictícios:**
+   - Nunca conectar a banco de dados, APIs reais ou incluir e-mails/dados pessoais reais.
+
+4. **Mudanças cirúrgicas e limpas:**
+   - Alterar **somente** a peça ou tela pedida pelo proprietário.
+   - Não criar branches extras desnecessárias nem documentos de fechamento/inventário sem pedido explícito. Trabalhar direto e limpo na `main`.
+
+5. **Versão e cache:**
+   - Ao concluir uma entrega, incrementar `version` e `previousVersion` em `base/layout.js` e atualizar `?v=...` em `index.html` para o navegador carregar a versão nova automaticamente.
+   - A versão só aparece dentro de **Menu lateral → Sobre e versão** (nunca fora dela).
