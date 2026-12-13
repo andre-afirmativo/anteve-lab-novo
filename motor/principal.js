@@ -68,7 +68,8 @@
   function resolverIdFonte(id) {
     const s = String(id || '');
     if (s.startsWith('["registro",')) {
-      try { const p = JSON.parse(s); if (Array.isArray(p) && typeof p[1] === 'string') return p[1]; } catch (_) {}
+      const end=s.indexOf(']');
+      if(end>=0){try { const p=JSON.parse(s.slice(0,end+1)); if(Array.isArray(p)&&typeof p[1]==='string')return p[1]; } catch (_) {}}
     }
     return s;
   }
@@ -150,22 +151,25 @@
 
   function excluirMovimentacao(id) {
     if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
-      const alvoId = resolverIdFonte(id);
-      if (alvoId.startsWith('["fatura",')) return false;
-      let removido = false;
-      window.MotorSync.mutarLedger(function (l) {
-        const idx = (l.records || []).findIndex(function (r) { return String(r.id) === alvoId; });
-        if (idx < 0) return;
-        l.records.splice(idx, 1);
-        removido = true;
+      const atual=localizarMovimentacao(id),ocorrencia=atual&&atual.item;
+      const alvoId=ocorrencia&&ocorrencia.serieId?String(ocorrencia.serieId):resolverIdFonte(id);
+      if(alvoId.startsWith('["fatura",'))return false;
+      let removido=false;
+      window.MotorSync.mutarLedger(function(l){
+        const idx=(l.records||[]).findIndex(function(r){return String(r.id)===alvoId;});
+        if(idx<0)return;
+        const source=l.records[idx],slot=ocorrencia&&Number.isInteger(ocorrencia.ocorrencia)?ocorrencia.ocorrencia:0;
+        if(source.frequency!=='unico'&&Number.isInteger(slot)){
+          source.series=source.series||{};source.series.exceptions=source.series.exceptions||{};
+          source.series.exceptions[slot]=Object.assign({},source.series.exceptions[slot]||{},{deleted:true});
+        }else l.records.splice(idx,1);
+        removido=true;
       });
       return removido;
     }
-    const atual = localizarMovimentacao(id);
-    if (!atual) return false;
-    atual.mes.movimentacoes.splice(atual.indice, 1);
-    marcarAlteracao();
-    return true;
+    const atual=localizarMovimentacao(id);
+    if(!atual)return false;
+    atual.mes.movimentacoes.splice(atual.indice,1);marcarAlteracao();return true;
   }
 
   function cartoes() {
