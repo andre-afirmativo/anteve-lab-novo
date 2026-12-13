@@ -23,7 +23,7 @@
     alertas: 5
   };
 
-  let raiz, calendario;
+  let raiz, calendario, alertasAberto=false;
 
   function toast(msg) {
     const el = raiz.querySelector('.cab__toast');
@@ -34,6 +34,15 @@
       el.classList.remove('cab__toast--visivel');
     }, 2200);
   }
+
+  function atualizarBotaoMenu(){
+    if(!raiz)return;
+    const botao=raiz.querySelector('[data-acao="menu"],[data-acao="alertas-fechar"]');if(!botao)return;
+    botao.dataset.acao=alertasAberto?'alertas-fechar':'menu';botao.innerHTML=alertasAberto?'✕':ICONES.menu;
+    botao.setAttribute('aria-label',alertasAberto?'Fechar alertas financeiros':'Abrir menu');botao.setAttribute('title',alertasAberto?'Fechar alertas financeiros':'Abrir menu');
+  }
+  document.addEventListener('tela-cheia-aberta',function(evento){alertasAberto=!!(evento.detail&&evento.detail.id==='alertas');atualizarBotaoMenu();});
+  document.addEventListener('tela-cheia-fechada',function(evento){if(evento.detail&&evento.detail.id==='alertas'){alertasAberto=false;atualizarBotaoMenu();}});
 
   function avisarMudanca() {
     document.dispatchEvent(new CustomEvent('periodo-alterado', {
@@ -128,6 +137,7 @@
 
       switch (alvo.dataset.acao) {
         case 'menu': window.MenuLateral && window.MenuLateral.abrir(); break;
+        case 'alertas-fechar': window.AlertasFinanceiros && window.AlertasFinanceiros.fechar(); break;
         case 'anterior': mudarMes(-1); break;
         case 'proximo': mudarMes(1); break;
         case 'seletor': alternarSeletor(); break;
@@ -151,5 +161,17 @@
     });
 
     atualizarMes();
+  };
+
+  function dataDoPeriodo(valor){
+    if(valor instanceof Date)return new Date(valor.getFullYear(),valor.getMonth(),valor.getDate());
+    const p=String(valor||'').split('-').map(Number);
+    if(p.length===3&&p.every(Number.isFinite))return new Date(p[0],p[1]-1,p[2]);
+    const d=new Date(valor);return Number.isFinite(d.getTime())?d:new Date();
+  }
+  window.CabecalhoApp={
+    definirPeriodo:function(data,modo){if(data)estado.data=dataDoPeriodo(data);if(modo)estado.modo=modo;atualizarMes();return true;},
+    obterData:function(){return new Date(estado.data.getFullYear(),estado.data.getMonth(),estado.data.getDate());},
+    obterModo:function(){return estado.modo;}
   };
 })();

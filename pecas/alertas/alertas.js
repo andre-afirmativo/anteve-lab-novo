@@ -103,5 +103,6 @@
 
   function abrir() { iniciar(); tela.abrir(); }
 
-  window.AlertasFinanceiros = { iniciar, abrir };
+  function fechar() { if(tela)tela.fechar(); }
+  window.AlertasFinanceiros = { iniciar, abrir, fechar };
 })();

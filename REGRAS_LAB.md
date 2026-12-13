@@ -21,11 +21,16 @@ Site online (GitHub Pages): https://andre-afirmativo.github.io/anteve-lab-novo/
 3. **Dados 100% fictícios:**
    - Nunca conectar a banco de dados, APIs reais ou incluir e-mails/dados pessoais reais.
 
-4. **Mudanças cirúrgicas e limpas:**
+4. **Casca persistente:**
+   - O Cabeçalho superior e o Menu inferior permanecem visíveis em todas as telas internas do app.
+   - Somente o Menu lateral (drawer) e o Antevê Inteligente podem cobrir essa casca.
+   - Alertas financeiros mantém o Cabeçalho e o Menu inferior visíveis; enquanto estiver aberto, o botão do menu no cabeçalho vira `✕` no mesmo lugar e fecha os Alertas.
+
+5. **Mudanças cirúrgicas e limpas:**
    - Alterar **somente** a peça ou tela pedida pelo proprietário.
    - Não criar branches extras desnecessárias nem documentos de fechamento/inventário sem pedido explícito. Trabalhar direto e limpo na `main`.
 
-5. **Versão e cache:**
+6. **Versão e cache:**
    - Ao concluir uma entrega, incrementar `version` e `previousVersion` em `base/layout.js` e atualizar `?v=...` em `index.html` para o navegador carregar a versão nova automaticamente.
    - A versão só aparece dentro de **Menu lateral → Sobre e versão** (nunca fora dela).
 
@@ -48,3 +53,9 @@ Em qualquer tela ou formulário que precise selecionar uma data, usar sempre a p
 ### Regra 3 — Teclado adequado
 
 Campos de texto devem usar `type="text"` e abrir o teclado de texto. Campos de valores e números devem abrir o teclado numérico do aparelho, usando `inputmode="decimal"` para valores monetários ou decimais e `inputmode="numeric"` para números inteiros.
+
+### Regra 4 — Casca persistente
+
+O Cabeçalho superior e o Menu inferior são peças permanentes da aplicação e devem continuar visíveis ao abrir qualquer tela ou formulário interno. O conteúdo interno deve ocupar o espaço entre as duas peças, sem criar uma segunda casca nem um overlay que as cubra.
+
+As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o Menu lateral (drawer) e o Antevê Inteligente. Alertas financeiros não é uma exceção: deve permanecer abaixo do Cabeçalho e acima do Menu inferior. Enquanto Alertas estiver aberto, o botão de menu no extremo esquerdo do Cabeçalho deve ser substituído por `✕`, no mesmo lugar, para fechar Alertas.

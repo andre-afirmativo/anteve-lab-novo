@@ -27,8 +27,10 @@
 
   /** Cria uma tela cheia. Retorna { el, corpo, abrir, fechar } */
   function criar(id, titulo) {
+    const excecaoCasca = id === 'ia';
     const el = document.createElement('section');
     el.className = 'tc';
+      if (excecaoCasca) el.classList.add('tc--casca-excecao');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', titulo);
     el.innerHTML = `
@@ -50,12 +52,14 @@
         Object.values(telas).forEach(t => t !== tela && t.el.classList.remove('tc--aberta'));
         el.classList.add('tc--aberta');
         document.body.classList.add('tc-bloqueio');
+        document.dispatchEvent(new CustomEvent('tela-cheia-aberta',{detail:{id:id}}));
         tela.aoAbrir && tela.aoAbrir();
       },
       fechar() {
         const retorno = tela.anterior;
         tela.anterior = null;
         el.classList.remove('tc--aberta');
+        document.dispatchEvent(new CustomEvent('tela-cheia-fechada',{detail:{id:id}}));
         if (retorno) {
           retorno.abrir();
         } else if (!Object.values(telas).some(t => t.el.classList.contains('tc--aberta'))) {

@@ -188,11 +188,10 @@
     if (botaoVisao && estado.container.contains(botaoVisao)) { estado.visao = botaoVisao.dataset.mmVisao; estado.limiteMovimentacoes = 10; renderizar(estado.container); return; }
     const botaoCalendario = evento.target.closest('[data-mm-cal-dia]');
     if (botaoCalendario && estado.container.contains(botaoCalendario)) {
-      estado.data = dataLocal(botaoCalendario.dataset.mmCalDia);
-      estado.visao = 'dia';
-      estado.limiteMovimentacoes = 10;
-      renderizar(estado.container);
-      return;
+      const dataSelecionada=botaoCalendario.dataset.mmCalDia;
+      estado.data=dataLocal(dataSelecionada);estado.visao='dia';estado.limiteMovimentacoes=10;
+      if(window.TelaDia&&typeof window.TelaDia.abrir==='function'){window.TelaDia.abrir(dataSelecionada);return;}
+      renderizar(estado.container);return;
     }
     const botaoDia = evento.target.closest('[data-mm-dia]');
     if (botaoDia && estado.container.contains(botaoDia)) { estado.data = dataLocal(botaoDia.dataset.mmDia); estado.limiteMovimentacoes = 10; renderizar(estado.container); return; }
