@@ -24,7 +24,6 @@
     }).join('');
     tela.corpo.innerHTML = '<section class="rf">'
       + '<div class="ct-det__metricas">'
-      + '<div class="ct-det__metrica"><span>Período</span><strong>' + MESES[mes - 1] + ' ' + ano + '</strong></div>'
       + '<div class="ct-det__metrica"><span>Previsto</span><strong>' + (prev ? MOEDA.format(prev.previsto) : 'R$ 0,00') + '</strong></div>'
       + '<div class="ct-det__metrica"><span>Lançamentos</span><strong>' + movs.length + '</strong></div>'
       + '</div>'

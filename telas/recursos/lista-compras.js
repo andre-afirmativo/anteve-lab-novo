@@ -124,7 +124,6 @@
   }
   function alterar(evento){const checkbox=evento.target.closest('[data-shop-check]');if(checkbox){const row=dados().entries.find(function(x){return x.id===checkbox.getAttribute('data-shop-check');});if(row){row.checked=checkbox.checked;row.updatedAt=Date.now();}render();return;}
     const search=evento.target.closest('[data-shop-busca]');if(search){busca=search.value;const pos=busca.length;render();const input=tela.corpo.querySelector('[data-shop-busca]');if(input){input.focus();input.setSelectionRange(pos,pos);}}}
-  function abrir(){if(!tela){tela=window.TelaCheia.criar('recurso-lista-compras','Lista de Compras');tela.corpo.addEventListener('submit',submit);tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('change',alterar);tela.corpo.addEventListener('input',alterar);}
-    busca='';mostrarMais=false;editando=null;editarCategoria=null;gerenciar=false;render();tela.abrir();}
+  function abrir(){tela=window.TelaInterna.abrir('Lista de Compras','lista-compras');if(!tela)return;tela.corpo.addEventListener('submit',submit);tela.corpo.addEventListener('click',clicar);tela.corpo.addEventListener('change',alterar);tela.corpo.addEventListener('input',alterar);busca='';mostrarMais=false;editando=null;editarCategoria=null;gerenciar=false;render();}
   window.SubtelaListaCompras={abrir:abrir};
 })();

@@ -103,7 +103,7 @@
   }
 
   function abrir() { iniciar(); tela.abrir(); }
-
-  function fechar() { if(tela)tela.fechar(); }
-  window.AlertasFinanceiros = { iniciar, abrir, fechar };
+  function fechar() { if (tela) tela.fechar(); }
+  function alternar() { iniciar(); if (tela.el.classList.contains('tc--aberta')) tela.fechar(); else tela.abrir(); }
+  window.AlertasFinanceiros = { iniciar, abrir, fechar, alternar };
 })();

@@ -82,7 +82,7 @@
       '<span class="flf__tipo-chevron" aria-hidden="true">⌄</span></button>'+
       '<div class="flf__tipo-opcoes" data-flf-tipo-opcoes '+(tipoAberto?'':'hidden')+' role="group" aria-label="Escolher tipo de lançamento">'+opcoes+'</div></div>'+
       '<label class="flf__campo"><span>Descrição</span><div class="flf__descricao-linha"><input name="descricao" type="text" maxlength="90" required value="'+escapar(atual.nome||'')+'" autocomplete="off">'+
-      '<button type="button" class="flf__simbolo-botao" data-flf-simbolo-toggle aria-expanded="'+simbolosAberto+'" aria-label="Escolher símbolo">'+(simboloAtual||'＋')+'</button></div></label>'+
+      '<button type="button" class="flf__simbolo-botao" data-flf-simbolo-toggle aria-expanded="'+simbolosAberto+'" aria-label="Escolher símbolo">'+(simboloAtual||'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M8.5 14.5a4 4 0 007 0"/></svg>')+'</button></div></label>'+
       (simbolosAberto?'<div class="flf__simbolos" role="group" aria-label="Símbolo da movimentação">'+SIMBOLOS.map(function(simbolo){return '<button type="button" data-flf-simbolo="'+simbolo+'" aria-pressed="'+(simbolo===simboloAtual)+'">'+simbolo+'</button>';}).join('')+
         (simboloAtual?'<button type="button" data-flf-simbolo-limpar>Remover</button>':'')+'</div>':'')+
       '<label class="flf__campo"><span>Valor (R$)</span><input name="valor" type="number" inputmode="decimal" min="0.01" step="0.01" required value="'+escapar(valor)+'" placeholder="0,00"></label>'+

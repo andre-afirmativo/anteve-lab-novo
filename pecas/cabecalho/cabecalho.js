@@ -142,7 +142,7 @@
         case 'proximo': mudarMes(1); break;
         case 'seletor': alternarSeletor(); break;
         case 'ia': window.AnteveInteligente && window.AnteveInteligente.abrir(); break;
-        case 'alertas': window.AlertasFinanceiros && window.AlertasFinanceiros.abrir(); break;
+        case 'alertas': window.AlertasFinanceiros && (window.AlertasFinanceiros.alternar ? window.AlertasFinanceiros.alternar() : window.AlertasFinanceiros.abrir()); break;
       }
     });
 
