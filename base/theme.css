@@ -29,6 +29,9 @@ input,textarea{user-select:text;-webkit-user-select:text}
 /* Tema Sistema: acompanha automaticamente a preferência de cor do aparelho. */
 @media(prefers-color-scheme:dark){
  :root[data-tema="sistema"]{color-scheme:dark;--bg:#0e0f13;--surface:#1c1e25;--surface-raised:#252830;--text:#f3f3f6;--muted:#a4a7b2;--border:#363a45;--action:#e9eaf0;--on-action:#17181d;--info:#4d8dff;--success:#34cb85;--positive:#34cb85;--attention:#ffd24a;--warning:#ffd24a;--negative:#f06c74;--destructive:#f06c74;--daily:#41cfcb;--credit-card:#aa92ed;--savings:#e6bd53;--objective:#4d8dff;--challenge:#d99772;--cashback:#e58ab0;--danger-bg:#2b1b1e;--danger-border:#d8656d;--danger-text:#ffb9be;--glass:#0e0f13e0;--focus:#e9eaf0}
+ :root[data-tema="sistema"][data-destaque="blue"]{--action:#4d8dff;--on-action:#101113;--focus:#4d8dff}
+ :root[data-tema="sistema"][data-destaque="green"]{--action:#34cb85;--on-action:#101113;--focus:#34cb85}
+ :root[data-tema="sistema"][data-destaque="purple"]{--action:#aa92ed;--on-action:#101113;--focus:#aa92ed}
 }
 @media(prefers-color-scheme:light){
  :root[data-tema="sistema"]{color-scheme:light;--bg:#f4f4f6;--surface:#fff;--surface-raised:#e9eaf0;--text:#17181d;--muted:#666b76;--border:#d7d9e0;--action:#252832;--on-action:#fff;--info:#1e5fcf;--success:#19734f;--positive:#19734f;--attention:#735215;--warning:#735215;--negative:#b43d49;--destructive:#b43d49;--daily:#0d8c88;--credit-card:#7453ac;--savings:#886514;--objective:#1e5fcf;--challenge:#bc6838;--cashback:#a33d68;--danger-bg:#fceaec;--danger-border:#ba4451;--danger-text:#842232;--glass:#f4f4f6f2;--focus:#252832}
