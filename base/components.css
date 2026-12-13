@@ -11,11 +11,10 @@
   padding: 0;
 }
 
-html, body {
+html {
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
-  overflow-y: auto;
 }
 
 button, [role="tab"] {
@@ -25,15 +24,16 @@ button, [role="tab"] {
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: clip;
 }
 
 /* Molde de página (Layout Base) */
