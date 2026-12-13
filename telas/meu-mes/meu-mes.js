@@ -205,18 +205,32 @@
     const botoes=semanas.map(function(p){const ativo=p.selecionada,faixa=String(p.inicio).padStart(2,'0')+'–'+String(p.fim).padStart(2,'0');return '<button type="button" class="mm__semana-mes'+(ativo?' mm__semana-mes--ativa':'')+'" data-mm-semana-mes="'+p.data+'" aria-pressed="'+ativo+'"><span>Sem '+(p.indice+1)+'</span><strong>'+faixa+'</strong></button>';}).join('');
     return '<div class="mm__semanas-mes" style="grid-template-columns:repeat('+semanas.length+',minmax(0,1fr))">'+botoes+'</div>';
   }
-  function aplicarGradienteGrafico(svg, area, stroke) {
+  function aplicarGradienteGrafico(svg, area, stroke, pontos, xs) {
     if (!svg) return;
-    const corBand = function (v) {
-      const b = faixaSaldo(v);
-      return b === 'vermelho-intenso' ? '#e04752' : b === 'vermelho-claro' ? '#f06c74' : b === 'amarelo-muito-claro' ? '#ffe88a' : b === 'amarelo-forte' ? '#ffd24a' : b === 'verde-claro' ? '#34cb85' : '#1ea866';
-    };
-    const res = resumoMensal();
-    const cIni = corBand(res.inicial), cMeio = corBand(res.saldo !== null ? res.saldo : res.inicial), cFim = corBand(res.previsto);
+    const stopsLinha = [], stopsArea = [];
+    if (Array.isArray(pontos) && pontos.length && Array.isArray(xs) && xs.length === pontos.length) {
+      const primeiraCor = pontos[0].dataset.mmGrafCor || corDaFaixa(resumoMensal().inicial);
+      const ultimaCor = pontos[pontos.length - 1].dataset.mmGrafCor || corDaFaixa(resumoMensal().previsto);
+      stopsLinha.push('<stop offset="0%" stop-color="' + primeiraCor + '"/>');
+      stopsArea.push('<stop offset="0%" stop-color="' + primeiraCor + '" stop-opacity="0.34"/>');
+      pontos.forEach(function (p, i) {
+        const c = p.dataset.mmGrafCor || primeiraCor;
+        const pct = Math.max(0, Math.min(100, Number(xs[i]) || 0)).toFixed(1);
+        stopsLinha.push('<stop offset="' + pct + '%" stop-color="' + c + '"/>');
+        stopsArea.push('<stop offset="' + pct + '%" stop-color="' + c + '" stop-opacity="0.34"/>');
+      });
+      stopsLinha.push('<stop offset="100%" stop-color="' + ultimaCor + '"/>');
+      stopsArea.push('<stop offset="100%" stop-color="' + ultimaCor + '" stop-opacity="0.34"/>');
+    } else {
+      const res = resumoMensal();
+      const cIni = corDaFaixa(res.inicial), cMeio = corDaFaixa(res.saldo !== null ? res.saldo : res.inicial), cFim = corDaFaixa(res.previsto);
+      stopsLinha.push('<stop offset="0%" stop-color="' + cIni + '"/><stop offset="52%" stop-color="' + cMeio + '"/><stop offset="100%" stop-color="' + cFim + '"/>');
+      stopsArea.push('<stop offset="0%" stop-color="' + cIni + '" stop-opacity="0.34"/><stop offset="52%" stop-color="' + cMeio + '" stop-opacity="0.30"/><stop offset="100%" stop-color="' + cFim + '" stop-opacity="0.34"/>');
+    }
     let defs = svg.querySelector('defs[data-mm-defs]');
     if (!defs) { defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); defs.setAttribute('data-mm-defs', '1'); svg.insertBefore(defs, svg.firstChild); }
-    defs.innerHTML = '<linearGradient id="mm-grad-linha" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="' + cIni + '"/><stop offset="52%" stop-color="' + cMeio + '"/><stop offset="100%" stop-color="' + cFim + '"/></linearGradient>'
-      + '<linearGradient id="mm-grad-area" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="' + cIni + '" stop-opacity="0.38"/><stop offset="52%" stop-color="' + cMeio + '" stop-opacity="0.32"/><stop offset="100%" stop-color="' + cFim + '" stop-opacity="0.38"/></linearGradient>'
+    defs.innerHTML = '<linearGradient id="mm-grad-linha" x1="0%" y1="0%" x2="100%" y2="0%">' + stopsLinha.join('') + '</linearGradient>'
+      + '<linearGradient id="mm-grad-area" x1="0%" y1="0%" x2="100%" y2="0%">' + stopsArea.join('') + '</linearGradient>'
       + '<linearGradient id="mm-fade-v" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>'
       + '<mask id="mm-mask-area"><rect x="0" y="0" width="100" height="100" fill="url(#mm-fade-v)"/></mask>';
     if (area) { area.style.fill = 'url(#mm-grad-area)'; area.setAttribute('mask', 'url(#mm-mask-area)'); }
@@ -267,7 +281,7 @@
     const area=grafico.querySelector('[data-mm-graf-area]'),stroke=grafico.querySelector('[data-mm-graf-linha]');
     if(area)area.setAttribute('d','M 0 100 L 0 '+inicioY+linha.slice(('M 0 '+inicioY).length)+' L 100 100 Z');
     if(stroke)stroke.setAttribute('d',linha);
-    aplicarGradienteGrafico(grafico.querySelector('svg'),area,stroke);
+    aplicarGradienteGrafico(grafico.querySelector('svg'),area,stroke,pontos,xs);
     const selecionado=pontos.find(function(p){return p.dataset.mmGrafDia===dataISO(estado.data);});
     const diaSelecionado=wrapper.querySelector('[data-mm-dia="'+dataISO(estado.data)+'"]');
     const conector=wrapper.querySelector('[data-mm-graf-conector]');
