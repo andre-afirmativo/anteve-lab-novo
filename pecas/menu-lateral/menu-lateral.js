@@ -19,6 +19,15 @@
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
   };
 
+  function escaparHtml(valor) {
+    return String(valor == null ? '' : valor).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function emailSessaoAtual() {
+    const sessao = window.MotorSync && window.MotorSync.obterSessao ? window.MotorSync.obterSessao() : null;
+    return sessao && typeof sessao.email === 'string' && sessao.email.trim() ? sessao.email.trim() : 'usuario@anteve.lab';
+  }
   function saudacao() {
     const h = new Date().getHours();
     return h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
@@ -45,6 +54,7 @@
 
   function abrir() {
     if (!raiz) return;
+    atualizarPerfil();
     mostrarSobre(false);
     raiz.classList.add('menu-raiz--aberto');
   }
@@ -75,6 +85,8 @@
       else avatar.textContent = (nome.trim().charAt(0) + sobrenome.trim().charAt(0)).toUpperCase();
     }
     if (nomeEl) nomeEl.textContent = (nome + ' ' + sobrenome).trim();
+    const emailEl = raiz.querySelector('[data-menu-email]');
+    if (emailEl) emailEl.textContent = emailSessaoAtual();
   }
 
   function iniciar() {
@@ -139,7 +151,7 @@
             <span class="menu__item-icone">${IC.sair}</span>
             <span>
               <div class="menu__sair-titulo">Sair</div>
-              <div class="menu__sair-email" data-menu-email>usuario@anteve.lab</div>
+              <div class="menu__sair-email" data-menu-email>${escaparHtml(emailSessaoAtual())}</div>
             </span>
           </button>
         </div>

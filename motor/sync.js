@@ -6,6 +6,13 @@ const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)
 let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='';
 const clone=v=>JSON.parse(JSON.stringify(v));
 function appData(){return window.DADOS_FICTICIOS;}
+
+function atualizarInPlace(destino,origem){
+ if(!destino||typeof destino!=='object'||Array.isArray(destino))return clone(origem);
+ Object.keys(destino).forEach(key=>{if(!Object.prototype.hasOwnProperty.call(origem,key))delete destino[key];});
+ Object.keys(origem).forEach(key=>{const atual=destino[key],novo=origem[key];if(atual&&novo&&typeof atual==='object'&&typeof novo==='object'&&!Array.isArray(atual)&&!Array.isArray(novo))atualizarInPlace(atual,novo);else destino[key]=clone(novo);});
+ return destino;
+}
 function canonical(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';}
 async function hash(v){if(!window.crypto||!window.crypto.subtle)throw Error('Criptografia segura indisponível neste navegador.');const r=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(typeof v==='string'?v:canonical(v)));return Array.from(new Uint8Array(r),b=>b.toString(16).padStart(2,'0')).join('');}
 function notify(s){state=s;document.dispatchEvent(new CustomEvent('motor-sync-estado',{detail:{estado:state,pendente:pending,erro:error,ultimaGravacao:savedAt}}));}
@@ -55,13 +62,17 @@ function mapResources(src){
  return accounts;
 }
 function applyData(l,r,s){
- const root=emptyRoot([s.firstName,s.lastName].filter(Boolean).join(' ')||'Usuário'),months=new Map();
- (l.records||[]).forEach(x=>{const p=String(x.date||'').split('-').map(Number);if(p.length!==3||!p[0]||!p[1])return;const k=p[0]+'-'+p[1];if(!months.has(k))months.set(k,{ano:p[0],mes:p[1],resumo:{inicial:0,saldo:0,previsto:0},serieSaldo:[],movimentacoes:[]});const inc=x.type==='Entrada',value=(x.amountCents||0)/100;months.get(k).movimentacoes.push({id:x.id,data:x.date,nome:x.description,categoria:'Outros',tipo:inc?'entrada':'saida',tipoLancamento:x.type==='Diários'?'diarios':x.type==='Economias'?'economia':'normal',valor:inc?value:-value});if(inc)root.dashboard.receitas+=value;else root.dashboard.despesas+=value;});
- root.meses=Array.from(months.values()).sort((a,b)=>a.ano-b.ano||a.mes-b.mes);root.dashboard.saldo=root.dashboard.receitas-root.dashboard.despesas;
+ const root=emptyRoot([s.firstName,s.lastName].filter(Boolean).join(' ')||'Usuário');
  root.recursos.cartoes=(l.cards||[]).map(c=>({id:c.id,name:c.name,closingDay:c.closingDay,dueDay:c.dueDay,limitCents:c.limitCents,color:c.color||'grafite',tone:0,history:c.history||[],purchases:(l.purchases||[]).filter(p=>p.cardId===c.id).map(p=>({id:p.id,description:p.description,date:p.date,amountCents:p.amountCents,installments:p.installments||1,installmentMode:p.amountMode==='parcela'?'per-installment':'total',_v2:clone(p)}))}));
- root.recursos.contas=mapResources(r);if(!root.recursos.contas.length&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],_ledger:clone(a)}));
- window.MODO_DADOS_REAIS=true;window.DADOS_OFICIAIS=clone(l);if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object'){Object.keys(window.DADOS_FICTICIOS).forEach(k=>delete window.DADOS_FICTICIOS[k]);Object.assign(window.DADOS_FICTICIOS,root);}else{window.DADOS_FICTICIOS=root;}
- document.dispatchEvent(new CustomEvent('motor-sync-dados-carregados',{detail:{uid:s.uid}}));document.dispatchEvent(new CustomEvent('motor-principal-atualizado'));document.dispatchEvent(new CustomEvent('motor-contas-atualizado'));
+ root.recursos.contas=mapResources(r);
+ if(!root.recursos.contas.length&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],_ledger:clone(a)}));
+ if(!window.MotorPrincipal||typeof window.MotorPrincipal.calcularDadosFinanceiros!=='function')throw Error('Motor financeiro V2 não está disponível no carregamento.');
+ const calculado=window.MotorPrincipal.calcularDadosFinanceiros(l,new Date());
+ root.meses=calculado.meses;root.previsoesMensais=calculado.previsoesMensais;root.dashboard=calculado.dashboard;
+ window.MODO_DADOS_REAIS=true;window.DADOS_OFICIAIS=clone(l);
+ if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object')atualizarInPlace(window.DADOS_FICTICIOS,root);else window.DADOS_FICTICIOS=root;
+ document.dispatchEvent(new CustomEvent('motor-sync-dados-carregados',{detail:{uid:s.uid}}));
+ document.dispatchEvent(new CustomEvent('motor-principal-atualizado'));document.dispatchEvent(new CustomEvent('motor-contas-atualizado'));
 }
 function collectResources(){
  const root=appData()||{},accounts=root.recursos&&Array.isArray(root.recursos.contas)?root.recursos.contas:[],a=resources[RES[0]]||{schema:1,revision:0,items:[]},f=resources[RES[1]]||{schema:1,revision:0,items:[]},v=resources[RES[2]]||{schema:1,revision:0,items:[]};
@@ -106,7 +117,7 @@ async function carregarDados(s){
 function saveDemo(){const d=appData();if(!d){pending=false;notify('ocioso');return false;}try{const p={v:1,data:clone(d),updatedAt:new Date().toISOString()};localStorage.setItem(DEMO,JSON.stringify(p));savedAt=p.updatedAt;pending=false;error='';notify('salvo');return true;}catch(_){error='Não foi possível salvar o cache demonstrativo.';pending=false;notify('ocioso');return false;}}
 async function salvarAgora(){if(timer!==null){clearTimeout(timer);timer=null;}pending=true;notify('salvando');return REAL?saveCloud():saveDemo();}
 function agendar(){if(timer!==null)clearTimeout(timer);pending=true;notify('ocioso');if(REAL&&(!user||!ready))return true;timer=setTimeout(()=>{timer=null;Promise.resolve(salvarAgora());},WAIT);return true;}
-function restaurar(){if(REAL)return false;try{const p=JSON.parse(localStorage.getItem(DEMO)||'null');if(!p||p.v!==1||!p.data)return false;window.DADOS_FICTICIOS=clone(p.data);savedAt=p.updatedAt||null;notify('salvo');return true;}catch(_){return false;}}
+function restaurar(){if(REAL)return false;try{const p=JSON.parse(localStorage.getItem(DEMO)||'null');if(!p||p.v!==1||!p.data)return false;if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object')atualizarInPlace(window.DADOS_FICTICIOS,p.data);else window.DADOS_FICTICIOS=clone(p.data);savedAt=p.updatedAt||null;notify('salvo');return true;}catch(_){return false;}}
 async function googleRequest(tx,action,extra){return api('login','POST',{email:'google-'+tx+'@auth.invalid',google:Object.assign({action:action},extra||{})});}
 function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');}
 async function entrarGoogle(){if(!REAL)throw Error('O acesso Google real está disponível no domínio oficial workers.dev.');const tx=randomHex(),proof=randomHex(),proofHash=await hash(proof);sessionStorage.setItem(GOOGLE,JSON.stringify({tx:tx,proof:proof,mode:'web',expires:Date.now()+600000}));try{const r=await googleRequest(tx,'start',{mode:'web',proofHash:proofHash}),url=new URL(r.authorizationUrl);if(url.origin!=='https://accounts.google.com'||url.pathname!=='/o/oauth2/v2/auth'||url.username||url.password)throw Error('Destino do acesso Google inválido.');location.assign(url.href);return {redirected:true};}catch(e){sessionStorage.removeItem(GOOGLE);throw e;}}
@@ -115,7 +126,7 @@ async function sessao(){if(!REAL)return null;const cb=await googleCallback();if(
 async function entrar(email,password){if(!REAL)return {authenticated:true,demo:true,uid:'demo',firstName:'Usuário',lastName:'Lab'};const r=await api('login','POST',{email:String(email||'').trim(),password:String(password||'')});if(!uidOk(r.uid))throw Error('Identidade da conta divergente.');const s=sessionOk(await api('session'));if(s.uid!==r.uid)throw Error('Identidade da conta divergente.');user=s;return s;}
 async function criarConta(nome,email,password){if(!REAL)return {authenticated:true,demo:true,uid:'demo',firstName:String(nome||'Usuário').trim().split(/\s+/)[0],lastName:'Lab'};const parts=String(nome||'').trim().split(/\s+/).filter(Boolean),r=await api('register','POST',{email:String(email||'').trim(),password:String(password||''),firstName:parts.shift()||'',lastName:parts.join(' ')});if(!uidOk(r.uid))throw Error('Identidade da conta divergente.');const s=sessionOk(await api('session'));if(s.uid!==r.uid)throw Error('Identidade da conta divergente.');user=s;return s;}
 async function esqueceuSenha(email){return REAL?api('reset-request','POST',{email:String(email||'').trim()}):{message:'A recuperação real está disponível no ambiente oficial. Nenhum e-mail foi enviado na demonstração.'};}
-async function sair(){if(timer!==null)clearTimeout(timer);timer=null;try{if(REAL&&user)await api('logout','POST',{});}finally{user=null;ledger=null;resources={};revision=0;generation=0;ready=false;saving=false;pending=false;viewHash='';baseHash='';window.MODO_DADOS_REAIS=false;window.DADOS_OFICIAIS=null;if(REAL)window.DADOS_FICTICIOS=emptyRoot('Usuário');notify('ocioso');}return true;}
+async function sair(){if(timer!==null)clearTimeout(timer);timer=null;try{if(REAL&&user)await api('logout','POST',{});}finally{user=null;ledger=null;resources={};revision=0;generation=0;ready=false;saving=false;pending=false;viewHash='';baseHash='';window.MODO_DADOS_REAIS=false;window.DADOS_OFICIAIS=null;if(REAL){if(window.DADOS_FICTICIOS&&typeof window.DADOS_FICTICIOS==='object')atualizarInPlace(window.DADOS_FICTICIOS,emptyRoot('Usuário'));else window.DADOS_FICTICIOS=emptyRoot('Usuário');}notify('ocioso');}return true;}
 function clear(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;try{localStorage.removeItem(REAL&&user?cacheKey(user.uid):DEMO);}catch(_){}notify('ocioso');return true;}
 function getState(){return Object.freeze({estado:state,pendente:pending,erro:error,ultimaGravacao:savedAt,endpoint:API,conectado:REAL&&!!user,ambiente:REAL?'workers.dev':'demonstracao',revisao:revision,geracao:generation,pronto:ready});}
 window.MotorSync=Object.freeze({agendar:agendar,salvarAgora:salvarAgora,restaurar:restaurar,restaurarConta:restaurarConta,carregarDados:carregarDados,sessao:sessao,entrar:entrar,criarConta:criarConta,esqueceuSenha:esqueceuSenha,entrarGoogle:entrarGoogle,sair:sair,cancelar:function(){if(timer!==null)clearTimeout(timer);timer=null;pending=false;notify('ocioso');},limpar:clear,obterEstado:getState,obterSessao:()=>user,explicarErro:fail,ehAmbienteReal:()=>REAL,endpoint:API});

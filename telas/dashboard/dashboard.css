@@ -18,3 +18,7 @@
 .dash__lista-categorias span{color:var(--color-text-muted);font-size:var(--font-size-xs)}
 .dash__lista-categorias strong{font-size:var(--font-size-sm)}
 .dash__vazio{padding:var(--space-4) 0;color:var(--color-text-muted);font-size:var(--font-size-sm)}
+
+/* REGRA 15 — indicadores do Dashboard centralizados em cada coluna. */
+.dash__card{align-items:center;text-align:center}
+.dash__card span,.dash__card strong{width:100%;text-align:center}

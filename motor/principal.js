@@ -164,3 +164,954 @@
     marcarAlteracao: marcarAlteracao
   });
 })();
+
+
+/* MOTOR FINANCEIRO — projeção oficial do V2 (core/ledger.js + month-view.ts). */
+(function(){
+'use strict';
+// Motor de projeção de engine/motor-financeiro.js, na revisão da Web 4.27.1472.
+const TYPES = Object.freeze([
+  'Entrada',
+  'Saída',
+  'Diários',
+  'Economias',
+  'Cartão',
+]);
+const FREQ = Object.freeze([
+  'unico',
+  'diaria',
+  'semanal',
+  'mensal',
+  'parcelado',
+]);
+const DAY = 86400000;
+const MIN_DATE = '2016-01-01',
+  MIN_YEAR = 2016,
+  MAX_DATE = '9999-12-31',
+  LEGACY_MIN_DATE = '2026-01-01';
+// Compatibilidade dos defaults legados: fontes >=2026 conservam a mesma prévia implícita.
+// Apenas contexto de datas; não calcula valores ou altera fontes.
+function defaultCutoff(ledger) {
+  let first = LEGACY_MIN_DATE;
+  function inspect(value, key = '') {
+    if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value))
+        if (k !== 'description' && k !== 'name') inspect(v, k);
+    } else if (
+      typeof value === 'string' &&
+      ['date', 'endDate', 'effectiveDate', 'fromCycle'].includes(key) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      value < first
+    )
+      first = value;
+    else if (
+      typeof value === 'string' &&
+      key === 'period' &&
+      /^\d{4}-\d{2}$/.test(value) &&
+      value + '-01' < first
+    )
+      first = value + '-01';
+  }
+  inspect(ledger);
+  date(first);
+  return first;
+}
+
+function safe(n) {
+  if (!Number.isSafeInteger(n))
+    throw Error('Valor excede a precisão segura em centavos.');
+  return n;
+}
+function defaultThrough(cutoff) {
+  date(cutoff);
+  return cutoff < LEGACY_MIN_DATE ? addMonths(cutoff, 24) : '2027-12-31';
+}
+function date(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s))
+    throw Error('Data inválida.');
+  const d = new Date(s + 'T00:00:00Z');
+  if (
+    !Number.isFinite(+d) ||
+    d.toISOString().slice(0, 10) !== s ||
+    s < MIN_DATE
+  )
+    throw Error('Data inválida ou anterior a 2016.');
+  return d;
+}
+function iso(d) {
+  const s = d.toISOString().slice(0, 10);
+  date(s);
+  return s;
+}
+function days(y, m) {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+function addDays(s, n) {
+  return iso(new Date(+date(s) + n * DAY));
+}
+function addMonths(s, n) {
+  const d = date(s),
+    y = d.getUTCFullYear(),
+    m = d.getUTCMonth() + n;
+  const t = new Date(Date.UTC(y, m, 1));
+  t.setUTCDate(
+    Math.min(d.getUTCDate(), days(t.getUTCFullYear(), t.getUTCMonth() + 1)),
+  );
+  return iso(t);
+}
+function validate(records) {
+  if (!Array.isArray(records)) throw Error('Lista inválida.');
+  const ids = new Set();
+  for (const r of records) {
+    if (!r || typeof r.id !== 'string' || !r.id.trim() || ids.has(r.id))
+      throw Error('Identificador ausente ou duplicado.');
+    ids.add(r.id);
+    if (!TYPES.includes(r.type) || !FREQ.includes(r.frequency))
+      throw Error('Tipo ou frequência inválidos.');
+    date(r.date);
+    if (typeof r.description !== 'string' || !r.description.trim())
+      throw Error('Descrição obrigatória.');
+    if (!Number.isSafeInteger(r.amountCents) || r.amountCents < 0)
+      throw Error('Valor inválido em centavos.');
+    if (r.endDate) {
+      date(r.endDate);
+      if (r.endDate < r.date) throw Error('Término anterior ao início.');
+    }
+    if (
+      r.frequency === 'parcelado' &&
+      (!Number.isInteger(r.installments) ||
+        r.installments < 1 ||
+        r.installments > 600)
+    )
+      throw Error('Parcelas devem estar entre 1 e 600.');
+    if (
+      r.frequency === 'parcelado' &&
+      !['total', 'parcela'].includes(r.amountMode)
+    )
+      throw Error('Informe valor total ou da parcela.');
+    validateStructure(r);
+    validateSeries(r);
+  }
+  return true;
+}
+function baseOccurrence(r, slot) {
+  let d;
+  if (r.structure) d = nominalDate(r, slot);
+  else if (r.frequency === 'unico') {
+    if (slot) return null;
+    d = r.date;
+  } else if (r.frequency === 'diaria' || r.frequency === 'semanal')
+    d = addDays(r.date, slot * (r.frequency === 'diaria' ? 1 : 7));
+  else {
+    if (r.frequency === 'parcelado' && slot >= r.installments) return null;
+    d = addMonths(r.date, slot);
+  }
+  d = nominalDate(r, slot);
+  if (!r.structure && r.endDate && d > r.endDate) return null;
+  let amount = r.amountCents;
+  if (r.frequency === 'parcelado' && r.amountMode === 'total') {
+    const base = Number(BigInt(amount) / BigInt(r.installments));
+    amount =
+      slot === r.installments - 1 ? amount - base * (r.installments - 1) : base;
+  }
+  if (r.allocation) amount = r.allocation.amounts[slot];
+  return {
+    id: r.id + ':' + slot,
+    seriesId: r.id,
+    slot,
+    date: d,
+    type: r.type,
+    description: r.description,
+    amountCents: amount,
+    deltaCents: r.type === 'Entrada' ? amount : -amount,
+    installment: r.frequency === 'parcelado' ? slot + 1 : null,
+    ...(r.symbol ? { symbol: r.symbol } : {}),
+    ...(r.budgetId ? { budgetId: r.budgetId } : {}),
+  };
+}
+/**
+ * @param {import('./types').LedgerRecord[]} records
+ * @param {string} from
+ * @param {string} to
+ * @returns {import('./types').Occurrence[]}
+ */
+function occurrences(records, from, to) {
+  validate(records);
+  date(from);
+  date(to);
+  if (from > to) throw Error('Período invertido.');
+  const result = [];
+  for (const r of records)
+    for (const slot of candidateSlots(r, from, to)) {
+      const o = effectiveRecord(r, slot);
+      if (o && o.date >= from && o.date <= to) result.push(o);
+      if (result.length > 200000)
+        throw Error(
+          'A consulta ultrapassa 200 mil lançamentos. Escolha um período menor.',
+        );
+    }
+  return result.sort(
+    (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
+  );
+}
+function project(records, from, to, initialCents = 0) {
+  safe(initialCents);
+  date(from);
+  date(to);
+  if (from > to) throw Error('Período invertido.');
+  // Todo o histórico participa da abertura; o filtro de consulta nunca reinicia o saldo.
+  const all = occurrences(records, MIN_DATE, to);
+  let balance = initialCents,
+    opening = initialCents;
+  const selected = [];
+  const totals = Object.fromEntries(TYPES.map((t) => [t, 0]));
+  for (const o of all) {
+    balance = safe(balance + o.deltaCents);
+    if (o.date < from) opening = balance;
+    else {
+      totals[o.type] = safe(totals[o.type] + o.amountCents);
+      selected.push({ ...o, balanceCents: balance });
+    }
+  }
+  const grouped = new Map();
+  for (const o of selected)
+    grouped.set(o.date, safe((grouped.get(o.date) || 0) + o.deltaCents));
+  const daily = [];
+  let b = opening;
+  for (let d = from; d <= to; ) {
+    b = safe(b + (grouped.get(d) || 0));
+    daily.push({ date: d, deltaCents: grouped.get(d) || 0, balanceCents: b });
+    if (d === to) break;
+    d = addDays(d, 1);
+    if (daily.length > 100000)
+      throw Error('Consulta excede 100 mil dias; reduza o período.');
+  }
+  return {
+    openingCents: opening,
+    closingCents: balance,
+    deltaCents: safe(balance - opening),
+    totals,
+    occurrences: selected,
+    daily,
+  };
+}
+// Cartões: compras são fonte; faturas são derivadas, nunca lançadas novamente.
+function validateCards(cards) {
+  if (!Array.isArray(cards)) throw Error('Lista de cartões inválida.');
+  const ids = new Set();
+  for (const c of cards) {
+    if (!c || typeof c.id !== 'string' || !c.id.trim() || ids.has(c.id))
+      throw Error('ID de cartão ausente ou duplicado.');
+    ids.add(c.id);
+    if (typeof c.name !== 'string' || !c.name.trim())
+      throw Error('Nome de cartão obrigatório.');
+    for (const key of ['closingDay', 'dueDay'])
+      if (!Number.isInteger(c[key]) || c[key] < 1 || c[key] > 31)
+        throw Error('Fechamento e vencimento devem estar entre 1 e 31.');
+    if (
+      c.limitCents !== undefined &&
+      (!Number.isSafeInteger(c.limitCents) || c.limitCents < 0)
+    )
+      throw Error(
+        'Limite do cartão inválido. Informe um valor em reais, sem letras.',
+      );
+    validateCardHistory(c);
+  }
+  return true;
+}
+function validatePurchases(purchases, cards) {
+  validateCards(cards);
+  if (!Array.isArray(purchases)) throw Error('Lista de compras inválida.');
+  const ids = new Set();
+  for (const p of purchases) {
+    if (!p || typeof p.id !== 'string' || !p.id.trim() || ids.has(p.id))
+      throw Error('ID de compra ausente ou duplicado.');
+    ids.add(p.id);
+    if (!cards.some((c) => c.id === p.cardId))
+      throw Error('Compra vinculada a cartão inexistente.');
+    date(p.date);
+    if (typeof p.description !== 'string' || !p.description.trim())
+      throw Error('Descrição da compra obrigatória.');
+    if (!Number.isSafeInteger(p.amountCents) || p.amountCents < 0)
+      throw Error('Valor da compra inválido.');
+    if (
+      !Number.isInteger(p.installments) ||
+      p.installments < 1 ||
+      p.installments > 600
+    )
+      throw Error('Compras aceitam 1 a 600 parcelas.');
+    if (!['total', 'parcela'].includes(p.amountMode))
+      throw Error('Informe valor total ou da parcela.');
+    if (p.amountMode === 'parcela') safe(p.amountCents * p.installments);
+    validateStructure(p, 'purchase');
+    validateSeries(p, 'purchase', cards);
+  }
+  return true;
+}
+function calendarDay(month, day) {
+  const d = date(month);
+  return (
+    month.slice(0, 8) +
+    String(
+      Math.min(day, days(d.getUTCFullYear(), d.getUTCMonth() + 1)),
+    ).padStart(2, '0')
+  );
+}
+function cardCycle(purchaseDate, card) {
+  date(purchaseDate);
+  validateCards([card]);
+  let cycle = purchaseDate.slice(0, 7) + '-01';
+  // Compra no fechamento pertence à fatura que fecha nesse dia.
+  if (purchaseDate > calendarDay(cycle, cardConfig(card, cycle).closingDay))
+    cycle = addMonths(cycle, 1);
+  return cycle;
+}
+/**
+ * @param {import('./types').CreditCard[]} cards
+ * @param {import('./types').CardPurchase[]} purchases
+ * @returns {import('./types').Invoice[]}
+ */
+function invoiceSchedule(cards, purchases) {
+  validatePurchases(purchases, cards);
+  const invoices = new Map();
+  let lineCount = 0;
+  for (const p of purchases) {
+    // Cada posição mantém sua identidade mesmo quando muda de ciclo ou cartão.
+    for (let slot = 0; slot < p.installments; slot++) {
+      if (++lineCount > 200000)
+        throw Error(
+          'Mais de 200 mil parcelas de cartão; reduza os dados de teste.',
+        );
+      if (isDeleted(p, slot)) continue;
+      const { state, anchor } = stateAt(p, slot),
+        exception = p.series?.exceptions?.[slot]?.patch || {};
+      const effective = { ...state, ...exception },
+        activeCard = cards.find((c) => c.id === effective.cardId);
+      const cal = calendarAt(p, slot, 'purchase');
+      const structuredAnchor =
+        p.structure &&
+        (cal.slot !== 0 || cal.date !== p.date || cal.editOffset !== 0);
+      const editedDate = exception.date
+        ? { date: exception.date, slot }
+        : structuredAnchor
+          ? { date: cal.date, slot: cal.slot }
+          : anchor;
+      const cycle = editedDate
+        ? addMonths(
+            cardCycle(editedDate.date, activeCard),
+            slot - editedDate.slot,
+          )
+        : addMonths(cardCycle(p.date, activeCard), slot);
+      const cfg = cardConfig(activeCard, cycle),
+        closingDate = calendarDay(cycle, cfg.closingDay);
+      // Configuração nominal determina o mês; ajuste de fevereiro não muda a relação.
+      const dueMonth =
+        cfg.dueDay <= cfg.closingDay ? addMonths(cycle, 1) : cycle;
+      const dueDate = calendarDay(dueMonth, cfg.dueDay),
+        id = JSON.stringify([activeCard.id, cycle.slice(0, 7)]);
+      const base = Number(BigInt(p.amountCents) / BigInt(p.installments));
+      const amountCents =
+        effective.amountCents ??
+        p.allocation?.amounts[slot] ??
+        (p.amountMode === 'parcela'
+          ? p.amountCents
+          : slot === p.installments - 1
+            ? p.amountCents - base * (p.installments - 1)
+            : base);
+      const line = {
+        id: JSON.stringify([p.id, slot]),
+        purchaseId: p.id,
+        slot,
+        installment: slot + 1,
+        installments: p.allocation?.counts[slot] ?? p.installments,
+        purchaseDate: p.date,
+        referenceDate: editedDate
+          ? addMonths(editedDate.date, slot - editedDate.slot)
+          : closingDate,
+        description: effective.description,
+        amountCents,
+      };
+      if (!invoices.has(id))
+        invoices.set(id, {
+          id,
+          cardId: activeCard.id,
+          cardName: activeCard.name,
+          cycle: cycle.slice(0, 7),
+          closingDate,
+          dueDate,
+          amountCents: 0,
+          lines: [],
+        });
+      const bill = invoices.get(id);
+      bill.amountCents = safe(bill.amountCents + amountCents);
+      bill.lines.push(line);
+    }
+  }
+  // O marco legado2026 permanece compatível sem inventar ciclos anteriores.
+  // Ao adicionar compras históricas, faturas efetivamente existentes não podem se sobrepor.
+  const ordered = [...invoices.values()].sort(
+    (a, b) =>
+      a.cardId.localeCompare(b.cardId) || a.cycle.localeCompare(b.cycle),
+  );
+  for (let i = 1; i < ordered.length; i++) {
+    const a = ordered[i - 1],
+      b = ordered[i];
+    if (
+      a.cardId === b.cardId &&
+      (b.closingDate <= a.closingDate || b.dueDate <= a.dueDate)
+    )
+      throw Error(
+        'Há faturas anteriores com períodos sobrepostos. Mantenha as compras associadas e revise as datas.',
+      );
+  }
+  return [...invoices.values()].sort(
+    (a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id),
+  );
+}
+/**
+ * @param {import('./types').Ledger} ledger
+ * @param {string} from
+ * @param {string} to
+ * @param {number} [initialCents]
+ * @returns {import('./types').Projection}
+ */
+function projectLedger(ledger, from, to, initialCents = 0) {
+  if (!ledger || typeof ledger !== 'object')
+    throw Error('Laboratório inválido.');
+  const { records, cards, purchases } = ledger;
+  validate(records);
+  if (records.some((r) => r.type === 'Cartão'))
+    throw Error('Cartão deve vir de compras; faturas manuais não são aceitas.');
+  const bills = invoiceSchedule(cards, purchases);
+  // Fontes e derivados usam espaços de IDs distintos, mesmo quando o usuário repete textos.
+  const financial = records.map((r) => ({
+    ...r,
+    id: JSON.stringify(['registro', r.id]),
+  }));
+  for (const bill of bills)
+    financial.push({
+      id: JSON.stringify(['fatura', bill.id]),
+      type: 'Cartão',
+      description: 'Fatura · ' + bill.cardName,
+      date: bill.dueDate,
+      amountCents: bill.amountCents,
+      frequency: 'unico',
+    });
+  const result = project(financial, from, to, initialCents);
+  return {
+    ...result,
+    recordOccurrences: occurrences(records, from, to),
+    invoices: bills.filter((b) => b.dueDate >= from && b.dueDate <= to),
+  };
+}
+
+function advance(d, n, f) {
+  return f === 'unico'
+    ? d
+    : f === 'diaria' || f === 'semanal'
+      ? addDays(d, n * (f === 'diaria' ? 1 : 7))
+      : addMonths(d, n);
+}
+function structureAt(r, slot, kind = 'record') {
+  let a = {
+    slot: 0,
+    date: r.date,
+    frequency: kind === 'purchase' ? 'mensal' : r.frequency,
+    editOffset: 0,
+  };
+  for (const e of r.structure?.segments || [])
+    if (e.slot <= slot) a = e;
+    else break;
+  return a;
+}
+function calendarAt(r, slot, kind = 'record') {
+  const a = structureAt(r, slot, kind);
+  let result = { ...a };
+  for (const [index, e] of (r.series?.edits || []).entries())
+    if (e.slot <= slot && e.patch.date) {
+      if (r.structure && index < a.editOffset && e.slot <= a.slot) continue;
+      result = { ...a, date: e.patch.date, slot: e.anchorSlot };
+    }
+  return result;
+}
+function validateStructure(r, kind = 'record') {
+  if (r.structure !== undefined) {
+    const s = r.structure;
+    if (
+      !s ||
+      typeof s !== 'object' ||
+      Array.isArray(s) ||
+      Object.keys(s).some(
+        (k) => !['version', 'limit', 'segments', 'endDate'].includes(k),
+      ) ||
+      s.version !== 1 ||
+      !(
+        s.limit === null ||
+        (Number.isSafeInteger(s.limit) && s.limit >= 1 && s.limit <= 200000)
+      ) ||
+      !Array.isArray(s.segments) ||
+      !s.segments.length ||
+      s.segments.length > 2000
+    )
+      throw Error('Calendário estrutural inválido.');
+    if (
+      (kind === 'purchase' || r.frequency === 'parcelado') &&
+      s.limit !== r.installments
+    )
+      throw Error('Limite estrutural diverge das parcelas.');
+    let last = -1;
+    for (const e of s.segments) {
+      if (
+        !e ||
+        Object.keys(e).some(
+          (k) => !['slot', 'date', 'frequency', 'editOffset'].includes(k),
+        ) ||
+        !Number.isSafeInteger(e.slot) ||
+        e.slot <= last ||
+        e.slot >= (s.limit ?? Infinity) ||
+        !FREQ.includes(e.frequency) ||
+        !Number.isInteger(e.editOffset) ||
+        e.editOffset < 0 ||
+        e.editOffset > (r.series?.edits?.length || 0)
+      )
+        throw Error('Referência estrutural órfã ou inválida.');
+      date(e.date);
+      last = e.slot;
+    }
+    if (s.endDate !== undefined && s.endDate !== null) date(s.endDate);
+    if (s.segments[0].slot !== 0)
+      throw Error('Calendário sem referência original.');
+    for (let i = 0; i < s.segments.length; i++) {
+      const e = s.segments[i],
+        end = s.segments[i + 1]?.slot ?? s.limit ?? Infinity;
+      if (e.frequency === 'unico' && end > e.slot + 1)
+        throw Error('Frequência única contém posições duplicadas.');
+      if (
+        e.frequency === 'parcelado' &&
+        kind !== 'purchase' &&
+        r.frequency !== 'parcelado'
+      )
+        throw Error('Calendário não pode inventar um contrato parcelado.');
+    }
+    if (
+      s.endDate !== undefined &&
+      s.endDate !== null &&
+      (s.limit === null || nominalDate(r, s.limit - 1) > s.endDate)
+    )
+      throw Error('Calendário excede o término informado.');
+  }
+  if (r.allocation !== undefined) {
+    const a = r.allocation;
+    if (
+      !(kind === 'purchase' || r.frequency === 'parcelado') ||
+      !a ||
+      typeof a !== 'object' ||
+      Array.isArray(a) ||
+      Object.keys(a).some((k) => !['amounts', 'counts'].includes(k)) ||
+      !Array.isArray(a.amounts) ||
+      !Array.isArray(a.counts) ||
+      a.amounts.length !== r.installments ||
+      a.counts.length !== r.installments ||
+      r.installments < 1 ||
+      r.installments > 600
+    )
+      throw Error('Distribuição de parcelas inválida.');
+    let total = 0;
+    for (let i = 0; i < a.amounts.length; i++) {
+      const v = a.amounts[i];
+      if (
+        !Number.isSafeInteger(v) ||
+        v < 0 ||
+        !Number.isInteger(a.counts[i]) ||
+        a.counts[i] <= i ||
+        a.counts[i] > 600
+      )
+        throw Error('Centavos ou identidade de parcela inválidos.');
+      total = safe(total + v);
+    }
+    if (r.amountMode === 'total' && total !== r.amountCents)
+      throw Error('Distribuição diverge do total contratado.');
+  }
+}
+function cardConfig(card, cycle) {
+  let cfg = card;
+  for (const h of card.history || [])
+    if (h.fromCycle <= cycle) cfg = h;
+    else break;
+  return cfg;
+}
+function cycleDates(card, cycle) {
+  const cfg = cardConfig(card, cycle);
+  return {
+    closingDate: calendarDay(cycle, cfg.closingDay),
+    dueDate: calendarDay(
+      cfg.dueDay <= cfg.closingDay ? addMonths(cycle, 1) : cycle,
+      cfg.dueDay,
+    ),
+  };
+}
+function validateCardHistory(c) {
+  if (c.history === undefined) return;
+  if (!Array.isArray(c.history) || !c.history.length || c.history.length > 2000)
+    throw Error('Histórico de cartão inválido.');
+  let priorDate = '',
+    priorCycle = '';
+  const previous = { ...c, history: [] };
+  for (const h of c.history) {
+    if (
+      !h ||
+      Object.keys(h).some(
+        (k) =>
+          !['effectiveDate', 'fromCycle', 'closingDay', 'dueDay'].includes(k),
+      )
+    )
+      throw Error('Configuração histórica inválida.');
+    date(h.effectiveDate);
+    date(h.fromCycle);
+    if (
+      !h.fromCycle.endsWith('-01') ||
+      h.effectiveDate <= priorDate ||
+      h.fromCycle <= priorCycle
+    )
+      throw Error('A data de início já passou ou está repetida.');
+    for (const k of ['closingDay', 'dueDay'])
+      if (!Number.isInteger(h[k]) || h[k] < 1 || h[k] > 31)
+        throw Error('Dia histórico inválido.');
+    const boundary =
+      h.fromCycle === MIN_DATE
+        ? '2015-12-31'
+        : !previous.history.length && h.fromCycle === LEGACY_MIN_DATE
+          ? '2025-12-31'
+          : null;
+    const prior = boundary
+        ? { closingDate: boundary, dueDate: boundary }
+        : cycleDates(previous, addMonths(h.fromCycle, -1)),
+      old = cycleDates(previous, h.fromCycle),
+      now = {
+        closingDate: calendarDay(h.fromCycle, h.closingDay),
+        dueDate: calendarDay(
+          h.dueDay <= h.closingDay ? addMonths(h.fromCycle, 1) : h.fromCycle,
+          h.dueDay,
+        ),
+      };
+    if (
+      old.closingDate <= h.effectiveDate ||
+      now.closingDate <= h.effectiveDate ||
+      now.closingDate <= prior.closingDate ||
+      now.dueDate <= prior.dueDate
+    )
+      throw Error(
+        'Configuração criaria sobreposição ou alteraria ciclo fechado.',
+      );
+    previous.history.push(h);
+    priorDate = h.effectiveDate;
+    priorCycle = h.fromCycle;
+  }
+}
+
+const SCOPES = Object.freeze(['one', 'future', 'all']);
+function limitOf(r, kind = 'record') {
+  if (r.structure)
+    return r.structure.limit === null ? Infinity : r.structure.limit;
+  let n =
+    kind === 'purchase'
+      ? r.installments
+      : r.frequency === 'unico'
+        ? 1
+        : r.frequency === 'parcelado'
+          ? r.installments
+          : Infinity;
+  if (kind === 'record' && r.endDate) {
+    let k = slotEstimate(r.endDate, r.date, r.frequency);
+    while (k >= 0 && nominalDate(r, k) > r.endDate) k--;
+    n = Math.min(n, k + 1);
+  }
+  return n;
+}
+function nominalDate(r, slot) {
+  const a = structureAt(r, slot);
+  return advance(a.date, slot - a.slot, a.frequency);
+}
+function slotEstimate(target, anchor, frequency) {
+  if (frequency === 'unico') return 0;
+  if (frequency === 'diaria' || frequency === 'semanal')
+    return Math.floor(
+      (+date(target) - +date(anchor)) / DAY / (frequency === 'diaria' ? 1 : 7),
+    );
+  const a = date(target),
+    b = date(anchor);
+  return (
+    (a.getUTCFullYear() - b.getUTCFullYear()) * 12 +
+    a.getUTCMonth() -
+    b.getUTCMonth()
+  );
+}
+function validPatch(p, kind) {
+  if (!p || typeof p !== 'object' || Array.isArray(p))
+    throw Error('Alteração inválida.');
+  const allowed =
+    kind === 'purchase'
+      ? ['date', 'description', 'amountCents', 'cardId', 'symbol']
+      : ['date', 'description', 'amountCents', 'type', 'symbol', 'budgetId'];
+  for (const [key, value] of Object.entries(p)) {
+    if (!allowed.includes(key))
+      throw Error('Campo de alteração não permitido: ' + key);
+    if (key === 'date') date(value);
+    if (key === 'amountCents' && (!Number.isSafeInteger(value) || value < 0))
+      throw Error('Centavos da alteração inválidos.');
+    if (key === 'description' && (typeof value !== 'string' || !value.trim()))
+      throw Error('Descrição obrigatória.');
+    if (key === 'type' && (!TYPES.includes(value) || value === 'Cartão'))
+      throw Error('Tipo da alteração inválido.');
+    if (key === 'cardId' && (typeof value !== 'string' || !value.trim()))
+      throw Error('Cartão da alteração inválido.');
+    if (key === 'symbol' && (typeof value !== 'string' || value.length > 16))
+      throw Error('Símbolo inválido.');
+    if (key === 'budgetId' && (typeof value !== 'string' || value.length > 120))
+      throw Error('Orçamento da alteração inválido.');
+  }
+}
+function validateSeries(r, kind = 'record', cards = []) {
+  if (r.series === undefined) return;
+  const s = r.series,
+    n = limitOf(r, kind),
+    validSlot = (k) => Number.isSafeInteger(k) && k >= 0 && k < n;
+  if (
+    !s ||
+    typeof s !== 'object' ||
+    Array.isArray(s) ||
+    Object.keys(s).some(
+      (k) => !['exceptions', 'edits', 'deletedFrom', 'deleted'].includes(k),
+    )
+  )
+    throw Error('Estrutura de série inválida.');
+  if (s.deleted !== undefined && typeof s.deleted !== 'boolean')
+    throw Error('Exclusão inválida.');
+  if (s.deletedFrom !== undefined && !validSlot(s.deletedFrom))
+    throw Error('Ponto de exclusão inválido.');
+  if (
+    s.exceptions !== undefined &&
+    (!s.exceptions ||
+      typeof s.exceptions !== 'object' ||
+      Array.isArray(s.exceptions))
+  )
+    throw Error('Exceções inválidas.');
+  function inspect(p) {
+    validPatch(p, kind);
+    if (p.cardId && !cards.some((c) => c.id === p.cardId))
+      throw Error('Cartão da alteração inexistente.');
+  }
+  for (const [key, e] of Object.entries(s.exceptions || {})) {
+    if (
+      !/^(0|[1-9]\d*)$/.test(key) ||
+      !validSlot(Number(key)) ||
+      !e ||
+      typeof e !== 'object' ||
+      Array.isArray(e) ||
+      Object.keys(e).some((k) => !['patch', 'deleted'].includes(k))
+    )
+      throw Error('Exceção inválida.');
+    if (e.deleted !== undefined && typeof e.deleted !== 'boolean')
+      throw Error('Exclusão individual inválida.');
+    if (e.patch) inspect(e.patch);
+  }
+  if (s.edits !== undefined && !Array.isArray(s.edits))
+    throw Error('Alterações futuras inválidas.');
+  for (const e of s.edits || []) {
+    if (
+      !e ||
+      !validSlot(e.slot) ||
+      !validSlot(e.anchorSlot) ||
+      Object.keys(e).some((k) => !['slot', 'anchorSlot', 'patch'].includes(k))
+    )
+      throw Error('Alteração futura inválida.');
+    inspect(e.patch);
+  }
+}
+function stateAt(r, slot) {
+  const state = {
+    description: r.description,
+    type: r.type,
+    cardId: r.cardId,
+    ...(r.symbol !== undefined ? { symbol: r.symbol } : {}),
+    ...(r.budgetId !== undefined ? { budgetId: r.budgetId } : {}),
+  };
+  let anchor = null;
+  for (const e of r.series?.edits || [])
+    if (slot >= e.slot) {
+      for (const [k, v] of Object.entries(e.patch))
+        if (k === 'date') anchor = { date: v, slot: e.anchorSlot };
+        else state[k] = v;
+    }
+  return { state, anchor };
+}
+function isDeleted(r, slot) {
+  return !!(
+    r.series?.deleted ||
+    slot >= (r.series?.deletedFrom ?? Infinity) ||
+    r.series?.exceptions?.[slot]?.deleted
+  );
+}
+function effectiveRecord(r, slot) {
+  if (slot < 0 || slot >= limitOf(r) || isDeleted(r, slot)) return null;
+  const o = baseOccurrence(r, slot);
+  if (!o) return null;
+  const { state, anchor } = stateAt(r, slot),
+    exception = r.series?.exceptions?.[slot]?.patch || {};
+  const cal = calendarAt(r, slot);
+  let d = advance(cal.date, slot - cal.slot, cal.frequency);
+  const merged = { ...o, ...state, date: d, ...exception };
+  merged.deltaCents =
+    merged.type === 'Entrada' ? merged.amountCents : -merged.amountCents;
+  return merged;
+}
+function candidateSlots(r, from, to) {
+  const n = Math.min(limitOf(r), r.series?.deletedFrom ?? Infinity);
+  if (r.series?.deleted) return [];
+  const boundaries = [
+      ...new Set([
+        0,
+        ...(r.series?.edits || []).map((e) => e.slot),
+        ...(r.structure?.segments || []).map((e) => e.slot),
+      ]),
+    ].sort((a, b) => a - b),
+    slots = new Set();
+  for (let i = 0; i < boundaries.length; i++) {
+    const start = boundaries[i],
+      end = Math.min(n, boundaries[i + 1] ?? Infinity);
+    if (start >= end) continue;
+    const a = calendarAt(r, start);
+    const low = Math.max(
+        start,
+        a.slot + slotEstimate(from, a.date, a.frequency) - 1,
+      ),
+      high = Math.min(
+        end - 1,
+        a.slot + slotEstimate(to, a.date, a.frequency) + 1,
+        a.slot + slotEstimate(MAX_DATE, a.date, a.frequency),
+      );
+    if (high - low > 200000)
+      throw Error(
+        'A consulta ultrapassa 200 mil lançamentos. Escolha um período menor.',
+      );
+    for (let k = low; k <= high; k++) slots.add(k);
+  }
+  // Exceções deslocadas entram mesmo fora do intervalo das datas nominais.
+  for (const key of Object.keys(r.series?.exceptions || {}))
+    if (Number(key) < n) slots.add(Number(key));
+  return [...slots].sort((a, b) => a - b);
+}
+/**
+ * @param {import('./types').Ledger} ledger
+ * @param {'record'|'purchase'} kind
+ * @param {string} id
+ * @param {number} slot
+ * @param {import('./types').SeriesScope} scope
+ * @param {import('./types').SeriesPatch|null} [patch]
+ * @returns {import('./types').Ledger}
+ */
+function change(ledger, kind, id, slot, scope, patch = null) {
+  if (
+    !['record', 'purchase'].includes(kind) ||
+    !SCOPES.includes(scope) ||
+    !Number.isSafeInteger(slot) ||
+    slot < 0
+  )
+    throw Error('Operação ou alcance inválido.');
+  validate(ledger.records);
+  validatePurchases(ledger.purchases, ledger.cards);
+  const key = kind === 'record' ? 'records' : 'purchases',
+    source = ledger[key].find((r) => r.id === id);
+  if (!source || slot >= limitOf(source, kind))
+    throw Error('Lançamento não encontrado.');
+  if (patch !== null) {
+    validPatch(patch, kind);
+    if (isDeleted(source, slot))
+      throw Error('Não é possível editar um lançamento excluído.');
+  }
+  const next = JSON.parse(JSON.stringify(ledger)),
+    r = next[key].find((r) => r.id === id);
+  r.series ??= {};
+  const s = r.series;
+  if (patch === null) {
+    if (scope === 'all') s.deleted = true;
+    else if (scope === 'future')
+      s.deletedFrom = Math.min(s.deletedFrom ?? Infinity, slot);
+    else {
+      s.exceptions ??= {};
+      s.exceptions[slot] = { ...(s.exceptions[slot] || {}), deleted: true };
+    }
+  } else if (scope === 'one') {
+    s.exceptions ??= {};
+    s.exceptions[slot] = {
+      ...(s.exceptions[slot] || {}),
+      patch: { ...(s.exceptions[slot]?.patch || {}), ...patch },
+    };
+  } else {
+    s.edits ??= [];
+    s.edits.push({
+      slot: scope === 'all' ? 0 : slot,
+      anchorSlot: slot,
+      patch: { ...patch },
+    });
+  }
+  validate(next.records);
+  validatePurchases(next.purchases, next.cards);
+  // Verifica datas deslocadas e centavos antes de devolver qualquer alteração.
+  if (kind === 'purchase') invoiceSchedule(next.cards, next.purchases);
+  else if (!s.deleted) {
+    const points = new Set([
+      0,
+      slot,
+      ...(s.edits || []).map((e) => e.slot),
+      ...Object.keys(s.exceptions || {}).map(Number),
+    ]);
+    for (const start of [0, ...(s.edits || []).map((e) => e.slot)]) {
+      let first = start;
+      const bound = Math.min(limitOf(r), s.deletedFrom ?? Infinity);
+      while (first < bound && isDeleted(r, first)) first++;
+      if (first < bound) points.add(first);
+    }
+    if (Number.isFinite(limitOf(r))) points.add(limitOf(r) - 1);
+    for (const k of points) if (k >= 0 && k < limitOf(r)) effectiveRecord(r, k);
+  }
+  return next;
+}
+
+function dataLocalISO(reference){
+ if(typeof reference==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(reference)){date(reference);return reference;}
+ const d=reference instanceof Date?reference:new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function mesFim(ano,mes){return String(ano).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-'+String(days(ano,mes)).padStart(2,'0');}
+function calcularDadosFinanceiros(source,reference){
+ if(!source||typeof source!=='object')throw Error('Base financeira ausente.');
+ const today=dataLocalISO(reference),year=Number(today.slice(0,4));
+ if(year<MIN_YEAR||year>9998)throw Error('Ano de referência fora do intervalo do motor financeiro.');
+ const input={records:Array.isArray(source.records)?source.records:[],cards:Array.isArray(source.cards)?source.cards:[],purchases:Array.isArray(source.purchases)?source.purchases:[],...(Array.isArray(source.budgets)?{budgets:source.budgets}:{})};
+ const finalDate=year+'-12-31',projection=projectLedger(input,MIN_DATE,finalDate,0);
+ const saldoPorDia=new Map(projection.daily.map(day=>[day.date,day.balanceCents])),eventosPorMes=new Map();
+ projection.occurrences.forEach(row=>{const key=row.date.slice(0,7);if(!eventosPorMes.has(key))eventosPorMes.set(key,[]);eventosPorMes.get(key).push(row);});
+ const meses=[],mesesPorChave=new Map();
+ for(let ano=MIN_YEAR;ano<=year;ano++)for(let mes=1;mes<=12;mes++){
+  const start=String(ano).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-01',end=mesFim(ano,mes),previous=start===MIN_DATE?null:addDays(start,-1);
+  const initialCents=previous===null?projection.openingCents:(saldoPorDia.get(previous)??projection.openingCents),closingCents=saldoPorDia.get(end);
+  if(!Number.isSafeInteger(closingCents))throw Error('O motor não gerou o saldo de fechamento de '+start.slice(0,7)+'.');
+  const currentCents=today<start?null:today>end?closingCents:(saldoPorDia.get(today)??initialCents);
+  const serieSaldo=projection.daily.filter(day=>day.date>=start&&day.date<=end).map(day=>({data:day.date,saldo:day.balanceCents/100}));
+  const movimentacoes=(eventosPorMes.get(start.slice(0,7))||[]).map(row=>{
+   const entrada=row.type==='Entrada',tipoLancamento=row.type==='Diários'?'diarios':row.type==='Economias'?'economia':row.type==='Cartão'?'cartao':'normal';
+   return {id:String(row.id),data:row.date,nome:row.description,categoria:row.symbol||'Outros',tipo:entrada?'entrada':'saida',tipoLancamento:tipoLancamento,valor:(entrada?1:-1)*row.amountCents/100,serieId:row.seriesId||null,ocorrencia:Number.isInteger(row.slot)?row.slot:null,parcela:Number.isInteger(row.installment)?row.installment:null};
+  });
+  const item={ano:ano,mes:mes,resumo:{inicial:initialCents/100,saldo:currentCents===null?null:currentCents/100,previsto:closingCents/100},serieSaldo:serieSaldo,movimentacoes:movimentacoes};
+  meses.push(item);mesesPorChave.set(start.slice(0,7),item);
+ }
+ const previsoesMensais=Array.from({length:12},(_,index)=>{const mes=index+1,key=String(year).padStart(4,'0')+'-'+String(mes).padStart(2,'0'),item=mesesPorChave.get(key);return {ano:year,mes:mes,previsto:item?item.resumo.previsto:0};});
+ const atual=mesesPorChave.get(today.slice(0,7)),eventosAtuais=eventosPorMes.get(today.slice(0,7))||[],somaTipo=types=>eventosAtuais.reduce((sum,row)=>sum+(types.includes(row.type)?row.amountCents:0),0);
+ const dashboard={receitas:somaTipo(['Entrada'])/100,despesas:somaTipo(['Saída','Diários','Cartão'])/100,saldo:atual&&atual.resumo.saldo!==null?atual.resumo.saldo:0,economia:somaTipo(['Economias'])/100,categorias:[]};
+ return {meses:meses,previsoesMensais:previsoesMensais,dashboard:dashboard,projection:projection};
+}
+window.MotorFinanceiroV2=Object.freeze({projectLedger:projectLedger,invoiceSchedule:invoiceSchedule,occurrences:occurrences,days:days,addDays:addDays,MIN_DATE:MIN_DATE,calcularDadosFinanceiros:calcularDadosFinanceiros});
+const api=window.MotorPrincipal||{};
+window.MotorPrincipal=Object.freeze(Object.assign({},api,{calcularDadosFinanceiros:calcularDadosFinanceiros}));
+})();

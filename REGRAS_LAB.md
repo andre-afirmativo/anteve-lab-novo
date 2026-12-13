@@ -1,6 +1,6 @@
 # Antevê Lab — Regras do Quebra-Cabeça
 
-Repositório isolado para prototipar e validar a nova interface do Antevê com **dados 100% fictícios** (sem banco de dados, sem motor de produção).
+Repositório isolado para prototipar e validar a nova interface do Antevê, com demonstração fictícia no GitHub Pages e integração do motor financeiro oficial no ambiente autenticado `*.workers.dev`.
 
 Site online (GitHub Pages): https://andre-afirmativo.github.io/anteve-lab-novo/
 
@@ -81,7 +81,11 @@ As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o
 - **Regra 14 (Anti-quebra de linha e adaptação de tela):** Em larguras a partir de 360px, valores monetários, datas, botões, abas, rótulos de métricas e títulos do Cabeçalho não podem quebrar linha. Usar `white-space: nowrap` e tamanhos responsivos com `clamp(...)` nos elementos de conteúdo curto. Rótulos e nomes longos devem respeitar `min-width: 0`, `overflow: hidden` e `text-overflow: ellipsis`, sem aumentar a largura dos cards ou da página. O documento e o `body` devem impedir rolagem horizontal; áreas internas que precisem de navegação horizontal devem fazê-lo dentro do próprio componente.
 
 
-### Regra 15 — Motores independentes e sincronização
+### Regra 15 — Centralização de métricas
+- Blocos de métricas/indicadores organizados em colunas — resumos "Inicial | Saldo | Previsto", "Entradas | Resultado", métricas de Contas, Renda Fixa e Renda Variável e cards de Perspectiva e Dashboard — devem centralizar rótulo e valor usando `text-align: center` e `align-items: center`.
+- Listas, movimentações, menus e formulários mantêm o alinhamento à esquerda.
+
+### Regra 16 — Motores independentes e sincronização
 - `motor/principal.js` centraliza movimentações, resumos, Cartões, Diários, Economia e alertas sobre `window.DADOS_FICTICIOS`.
 - `motor/contas.js` administra exclusivamente Contas, Renda Fixa e Renda Variável, sem dependência do MotorPrincipal.
 - `motor/sync.js` mantém cache local separado por UID, debounce de 2000 ms e hash SHA-256 do JSON canônico; em `*.workers.dev`, usa `/api/v49/` com cookie de sessão, revisão/geração e recursos financeiros; em `github.io`, permanece demonstrativo.
