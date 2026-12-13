@@ -13,3 +13,9 @@
 /* REGRA 15 — cards mensais de Perspectiva centralizados. */
 .persp__mes{align-items:center;text-align:center}
 .persp__mes-nome,.persp__mes strong{width:100%;text-align:center}
+
+.persp__bloco{display:flex;flex-direction:column;gap:10px}
+.persp__ano-titulo{margin:0;font-size:1rem;font-weight:700;color:var(--color-text)}
+.persp__legenda{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0 4px;font-size:var(--font-size-xs);color:var(--color-text-muted)}
+.persp__legenda span{display:inline-flex;align-items:center;gap:6px}
+.persp__legenda i{width:8px;height:8px;border-radius:999px;display:inline-block}

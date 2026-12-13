@@ -71,7 +71,7 @@
     } else if (estado.modo === 'mes') {
       nome.textContent = MESES[d.getMonth()];
     } else {
-      nome.textContent = d.getFullYear();
+      nome.textContent = d.getFullYear() + ' – ' + (d.getFullYear() + 1);
     }
     avisarMudanca();
   }

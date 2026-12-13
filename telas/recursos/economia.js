@@ -12,12 +12,17 @@
      if(!Array.isArray(d.registros)||(!d.registros.length&&(d.aportes||[]).length))d.registros=(d.aportes||[]).map(function(a){return{id:a.id,descricao:a.descricao,valorCents:centavos(a.valor),data:/^\d{4}-/.test(a.data)?a.data:'2026-12-08',tipo:'deposito'};});
      if(!Array.isArray(d.saques))d.saques=[];
      if(typeof d.goalPercent!=='number')d.goalPercent=10;
-     if(typeof d.rendimentoLiquido!=='number')d.rendimentoLiquido=75;
+     if(typeof d.rendimentoLiquido!=='number')d.rendimentoLiquido=0;
      return d;
    }
   function mesRegistros(){
-    const mes=hoje().slice(0,7);
-    return dados().registros.filter(function(x){return x.data.slice(0,7)===mes;});
+    const iso=hoje(),mes=iso.slice(0,7),hojeReal=window.CampoData.dataISO(new Date());
+    return dados().registros.filter(function(x){
+      const d=String(x.data||'');
+      if(d.slice(0,7)!==mes)return false;
+      if(mes===hojeReal.slice(0,7)&&d>hojeReal)return false;
+      return true;
+    });
   }
   function entradasDoMes(){
     const p=hoje().split('-').map(Number),m=window.MotorPrincipal?window.MotorPrincipal.obterMes(hoje(),false):((window.DADOS_FICTICIOS||{}).meses||[]).find(function(x){return x.ano===p[0]&&x.mes===p[1];});
@@ -46,7 +51,7 @@
   function render(){
     if(!tela)return;
     const d=dados(),locked=percentualRascunho===null,r=resumo(locked?d.goalPercent:percentualRascunho);
-    const valorDisponivel=Math.max(0,centavos(d.totalGuardado)+Math.round(d.rendimentoLiquido*100));
+    const valorDisponivel=Math.max(0,centavos(d.totalGuardado));
     const historyDeposit=r.registros.filter(function(x){return x.tipo==='deposito';});
     const historyWithdraw=r.registros.filter(function(x){return x.tipo==='retirada';});
     tela.corpo.innerHTML='<section class="rf">'
@@ -54,9 +59,7 @@
       +'<p class="rf__apoio">Percentual aplicado às entradas do mês.</p><input class="rf__slider" type="range" min="10" max="100" step="1" value="'+r.percentual+'" '+(locked?'disabled':'')+' data-economia-slider>'
       +'<p class="rf__nota">Progresso da meta: <strong>'+r.pct.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</strong></p><small class="rf__nota">A meta ideal é guardar 25% ou mais do seu orçamento</small></section>'
       +'<div class="rf__resumo rf__resumo--consultas"><div><span>Entradas do mês</span><strong>'+moeda.format(r.entrada/100)+'</strong></div><div><span>Meta estimada</span><strong>'+moeda.format(r.meta/100)+'</strong></div><div><span>Líquido do mês</span><strong>'+moeda.format(r.net/100)+'</strong></div><div><span>Falta para a meta</span><strong>'+moeda.format(Math.max(0,r.faltam)/100)+'</strong></div></div>'
-      +'<section class="rf__destaque"><span>Saldo disponível</span><strong>'+moeda.format(valorDisponivel/100)+'</strong>'
-      +(d.rendimentoLiquido>0?'<p class="rf__nota">Rendimento líquido acumulado: + '+moeda.format(d.rendimentoLiquido)+'</p>':'')
-      +'<p class="rf__nota">Valores de demonstração. Não há consulta a taxas ou instituições reais.</p></section>'
+      +'<section class="rf__destaque"><span>Saldo disponível</span><strong>'+moeda.format(valorDisponivel/100)+'</strong></section>'
       +'<div class="rf__acoes-duplas"><button type="button" class="rf__botao" data-economia-acao="deposito">+ Guardar</button><button type="button" class="rf__botao rf__botao--secundario" data-economia-acao="retirada">↗ Retirar</button></div>'
       +'<p class="rf__nota">Retirado: <strong>'+moeda.format(r.retiradas/100)+'</strong></p>'
       +(formulario?formularioHTML(formulario):'')

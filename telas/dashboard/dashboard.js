@@ -17,11 +17,10 @@
  function desenharBarras(cats){
   if(!cats.length)return '<p class="dash__vazio">Sem despesas registradas neste mês.</p>';
   const maior=Math.max.apply(null,cats.map(function(i){return i.valor;}))||1;
-  const barras=cats.map(function(item,i){
-   const x=18+i*53,h=Math.max(4,item.valor/maior*108),y=124-h;
-   return '<g><title>'+esc(item.nome)+': − '+MOEDA.format(item.valor)+'</title><rect class="dash__barra" x="'+x+'" y="'+y.toFixed(1)+'" width="30" height="'+h.toFixed(1)+'" rx="4"></rect><text class="dash__rotulo" x="'+(x+15)+'" y="143">'+esc(rotuloCurto(item.nome))+'</text></g>';
-  }).join('');
-  return '<svg class="dash__grafico" viewBox="0 0 340 154" role="img" aria-label="Maiores gastos do mês"><line class="dash__grade" x1="8" y1="16" x2="332" y2="16"></line><line class="dash__grade" x1="8" y1="70" x2="332" y2="70"></line><line class="dash__grade" x1="8" y1="124" x2="332" y2="124"></line>'+barras+'</svg>';
+  return '<div class="dash__barras" role="img" aria-label="Maiores gastos do mês">'+cats.map(function(item){
+   const h=Math.max(5,Math.round(item.valor/maior*96));
+   return '<div class="dash__barra-col" title="'+esc(item.nome)+': − '+MOEDA.format(item.valor)+'"><div class="dash__barra-item" style="height:'+h+'px"></div><span class="dash__barra-lbl">'+esc(rotuloCurto(item.nome))+'</span></div>';
+  }).join('')+'</div>';
  }
 
  function render(container){
@@ -59,7 +58,7 @@
    {n:'Economias',v:MOEDA.format(totais.economia),val:totais.economia,cor:'var(--savings)'},
    {n:'Cartão',v:totais.cartao>0?'− '+MOEDA.format(totais.cartao):MOEDA.format(0),val:totais.cartao,cor:'var(--credit-card)'}
   ];
-  const topGastos=Object.keys(porDesc).map(function(n){return{nome:n,valor:porDesc[n]};}).sort(function(a,b){return b.valor-a.valor;}).slice(0,6);
+  const topGastos=Object.keys(porDesc).map(function(n){return{nome:n,valor:porDesc[n]};}).sort(function(a,b){return b.valor-a.valor;}).slice(0,8);
 
   /* Recursos */
   const rec=(window.DADOS_FICTICIOS&&window.DADOS_FICTICIOS.recursos)||{};
@@ -73,11 +72,16 @@
   const limDia=dispDiarios>0?dispDiarios/diasRest:0;
   const pctDiarios=orcDiarios>0?Math.min(100,gastoDiarios/orcDiarios*100):0;
 
-  /* 5. Economia */
+  /* 5. Economia (apenas realizadas até hoje no mês atual) */
   const econ=rec.economia||{goalPercent:10,registros:[]};
   const pctMeta=Math.max(10,Math.min(100,Number(econ.goalPercent)||10));
   const metaEst=totais.entrada*pctMeta/100;
-  const regsEcon=(econ.registros||[]).filter(function(r){return String(r.data||'').slice(0,7)===ym;});
+  const regsEcon=(econ.registros||[]).filter(function(r){
+   const d=String(r.data||'');
+   if(d.slice(0,7)!==ym)return false;
+   if(ym===hojeReal.slice(0,7)&&d>hojeReal)return false;
+   return true;
+  });
   const depEcon=regsEcon.filter(function(r){return r.tipo!=='retirada';}).reduce(function(s,r){return s+(Number(r.valorCents)||0)/100;},0);
   const saqEcon=regsEcon.filter(function(r){return r.tipo==='retirada'&&!r.revertida;}).reduce(function(s,r){return s+(Number(r.valorCents)||0)/100;},0);
   const liqEcon=depEcon-saqEcon;

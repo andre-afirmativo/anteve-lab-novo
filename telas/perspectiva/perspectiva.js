@@ -1,8 +1,10 @@
+/* TELA: PERSPECTIVA — 2 anos dinâmicos empilhados no padrão V2 */
 (function () {
   const DADOS = window.DADOS_FICTICIOS || {};
   const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-  const estado = { ano: new Date().getFullYear(), mes: new Date().getMonth() + 1, container: null };
+  const hoje = new Date();
+  const estado = { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1, container: null };
 
   function previsao(ano, mes) {
     return (DADOS.previsoesMensais || []).find(function (item) { return item.ano === ano && item.mes === mes; });
@@ -26,26 +28,32 @@
     return c < -50000 ? 'vermelho-intenso' : c < 0 ? 'vermelho-claro' : c === 0 ? 'amarelo-muito-claro' : c < 100000 ? 'amarelo-forte' : c < 200000 ? 'verde-claro' : 'verde-escuro';
   }
 
-  function desenhar() {
+  function desenharAno(ano) {
+    const mesHoje = new Date().getMonth() + 1, anoHoje = new Date().getFullYear();
     const cards = MESES.map(function (nome, indice) {
-      const mes = indice + 1, item = previsao(estado.ano, mes);
+      const mes = indice + 1, item = previsao(ano, mes);
       const bandCls = item ? ' band-bg--' + faixaSaldo(item.previsto) : '';
-      return '<button type="button" class="persp__mes' + bandCls + (mes === estado.mes ? ' persp__mes--ativo' : '') + '" data-persp-mes="' + mes + '"><span class="persp__mes-nome">' + nome + '</span><strong>' + (item ? MOEDA.format(item.previsto) : 'Sem previsão') + '</strong></button>';
+      const ativo = ano === anoHoje && mes === mesHoje;
+      const valStr = item ? ((Number(item.previsto) < 0 ? '− ' : '') + MOEDA.format(Math.abs(Number(item.previsto) || 0))) : 'Sem previsão';
+      return '<button type="button" class="persp__mes' + bandCls + (ativo ? ' persp__mes--ativo' : '') + '" data-persp-ano="' + ano + '" data-persp-mes="' + mes + '"><span class="persp__mes-nome">' + nome + '</span><strong>' + valStr + '</strong></button>';
     }).join('');
-    return '<section class="perspectiva" aria-label="Perspectiva anual"><div class="persp__grade">' + cards + '</div></section>';
+    return '<section class="persp__bloco"><h2 class="persp__ano-titulo">' + ano + '</h2><div class="persp__grade">' + cards + '</div></section>';
+  }
+
+  function desenhar() {
+    const ano1 = estado.ano, ano2 = estado.ano + 1;
+    const legenda = '<div class="persp__legenda" aria-label="Legenda de faixas"><span><i style="background:#c62828"></i>Negativo</span><span><i style="background:#e5cf46"></i>Atenção</span><span><i style="background:#16a34a"></i>Confortável</span></div>';
+    return '<section class="perspectiva" aria-label="Perspectiva anual">' + desenharAno(ano1) + legenda + desenharAno(ano2) + '</section>';
   }
 
   function render(container) {
     if (!container) return false;
     estado.container = container;
     container.innerHTML = desenhar();
-    const grade = container.querySelector('.persp__grade');
-    if (grade) {
-      grade.addEventListener('click', function (e) {
-        const b = e.target.closest('[data-persp-mes]');
-        if (b) abrirLancamentosDoMes(estado.ano, Number(b.dataset.perspMes));
-      });
-    }
+    container.onclick = function (e) {
+      const b = e.target.closest('[data-persp-mes]');
+      if (b) abrirLancamentosDoMes(Number(b.dataset.perspAno) || estado.ano, Number(b.dataset.perspMes));
+    };
     return true;
   }
 
