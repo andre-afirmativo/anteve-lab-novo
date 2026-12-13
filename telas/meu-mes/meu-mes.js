@@ -288,7 +288,7 @@
       + '<button type="button" data-mm-visao="dia" class="' + (estado.visao === 'dia' ? 'mm__visao--ativa' : '') + '">Dia</button>'
       + '<button type="button" data-mm-visao="semana" class="' + (estado.visao === 'semana' ? 'mm__visao--ativa' : '') + '">Semana</button>'
       + '<button type="button" data-mm-visao="mes" class="' + (estado.visao === 'mes' ? 'mm__visao--ativa' : '') + '">Mês</button></nav>')
-      + '<section class="mm__periodo" aria-label="Resumo do período"><div class="mm__periodo-titulo">Resumo do período <span>' + escapar(rotuloPeriodo()) + '</span></div>'
+      + '<section class="mm__periodo" aria-label="Resumo do período"><div class="mm__periodo-titulo">Resumo do período <span>' + escapar(rotuloResumoConfigurado()) + '</span></div>'
       + '<div class="mm__metricas"><article class="mm__metrica"><span>Entradas</span><strong class="val--pos">' + MOEDA.format(totais.entradas) + '</strong></article>'
       + '<article class="mm__metrica"><span>Resultado</span><strong class="' + corSaldo(totais.resultado) + '">' + formatarValor(totais.resultado) + '</strong></article></div></section>'
       + (estado.simplificado ? '' : desenharCalendarioMensal())
