@@ -142,28 +142,80 @@
     if (raiz.querySelectorAll) raiz.querySelectorAll('[data-campo-data]').forEach(atualizarCampo);
   }
 
+  let overlayData = null, conteudoOverlayData = null;
+  let campoDataAtivo = null, painelDataAtivo = null, botaoDataAtivo = null;
+
+  function garantirOverlayData() {
+    if (overlayData) return overlayData;
+    overlayData = document.createElement('div');
+    overlayData.className = 'rf__campo-data-overlay';
+    overlayData.hidden = true;
+    overlayData.innerHTML = '<section class="rf__campo-data-folha" role="dialog" aria-modal="true" aria-label="Selecionar data">'
+      + '<header class="rf__campo-data-topo"><strong data-campo-data-titulo>Selecionar data</strong>'
+      + '<button type="button" class="rf__campo-data-fechar" data-campo-data-fechar aria-label="Fechar calendário">×</button></header>'
+      + '<div class="rf__campo-data-conteudo" data-campo-data-conteudo></div></section>';
+    conteudoOverlayData = overlayData.querySelector('[data-campo-data-conteudo]');
+    overlayData.addEventListener('click', function (evento) {
+      if (evento.target === overlayData || evento.target.closest('[data-campo-data-fechar]')) fecharCampoData(true);
+    });
+    document.body.appendChild(overlayData);
+    return overlayData;
+  }
+
+  function teclaEscapeData(evento) {
+    if (evento.key === 'Escape' && overlayData && !overlayData.hidden) {
+      evento.preventDefault();
+      fecharCampoData(true);
+    }
+  }
+
+  function fecharCampoData(devolverFoco) {
+    if (!overlayData || overlayData.hidden) return;
+    const campo = campoDataAtivo, painel = painelDataAtivo, botao = botaoDataAtivo;
+    overlayData.hidden = true;
+    overlayData.classList.remove('rf__campo-data-overlay--aberto');
+    if (painel && campo) {
+      painel.hidden = true;
+      campo.appendChild(painel);
+    }
+    if (botao) botao.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', teclaEscapeData, true);
+    campoDataAtivo = null;
+    painelDataAtivo = null;
+    botaoDataAtivo = null;
+    if (devolverFoco && botao && document.contains(botao)) botao.focus();
+  }
+
   function abrirCampo(botao) {
     const campo = botao && botao.closest('[data-campo-data]');
     const oculto = ocultoDo(campo);
     const painel = campo && campo.querySelector('[data-campo-data-painel]');
     if (!campo || !oculto || !painel || botao.disabled || !window.Calendario) return;
 
-    if (!painel.hidden) {
-      painel.hidden = true;
-      botao.setAttribute('aria-expanded', 'false');
-      return;
+    if (overlayData && !overlayData.hidden) {
+      if (botaoDataAtivo === botao) { fecharCampoData(false); return; }
+      fecharCampoData(false);
     }
 
+    const overlay = garantirOverlayData();
+    campoDataAtivo = campo;
+    painelDataAtivo = painel;
+    botaoDataAtivo = botao;
+    overlay.querySelector('[data-campo-data-titulo]').textContent = botao.getAttribute('aria-label') || 'Selecionar data';
+    conteudoOverlayData.appendChild(painel);
     painel.hidden = false;
+    overlay.hidden = false;
+    overlay.classList.add('rf__campo-data-overlay--aberto');
     botao.setAttribute('aria-expanded', 'true');
+    document.addEventListener('keydown', teclaEscapeData, true);
+
     const atualizar = function (data) {
       oculto.value = dataISO(data);
       const texto = campo.querySelector('[data-campo-data-valor]');
       if (texto) texto.textContent = dataBR(oculto.value);
-      painel.hidden = true;
-      botao.setAttribute('aria-expanded', 'false');
       oculto.dispatchEvent(new Event('input', { bubbles: true }));
       oculto.dispatchEvent(new Event('change', { bubbles: true }));
+      fecharCampoData(false);
     };
 
     if (!campo._calendario) {
@@ -171,10 +223,7 @@
         valor: normalizarISO(oculto.value) ? new Date(oculto.value + 'T12:00:00') : new Date(),
         modo: 'dia',
         onSelecionar: atualizar,
-        onFechar: function () {
-          painel.hidden = true;
-          botao.setAttribute('aria-expanded', 'false');
-        }
+        onFechar: function () { fecharCampoData(true); }
       });
     }
     const inicial = normalizarISO(oculto.value) ? new Date(oculto.value + 'T12:00:00') : new Date();

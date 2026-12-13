@@ -25,7 +25,7 @@
     titulo: ''
   };
 
-  let raiz, calendario, alertasAberto=false;
+  let raiz, calendario, overlayCalendario, alertasAberto=false;
 
   function toast(msg) {
     const el = raiz.querySelector('.cab__toast');
@@ -89,10 +89,12 @@
   }
 
   function alternarSeletor(abrir) {
-    const btn = raiz.querySelector('.cab__mes-btn');
-    const painel = raiz.querySelector('.cab__seletor');
+    const btn = raiz && raiz.querySelector('.cab__mes-btn');
+    const painel = overlayCalendario && overlayCalendario.querySelector('.cab__seletor');
+    if (!btn || !overlayCalendario || !painel) return;
     const aberto = abrir ?? btn.getAttribute('aria-expanded') !== 'true';
-    btn.setAttribute('aria-expanded', aberto);
+    btn.setAttribute('aria-expanded', String(aberto));
+    overlayCalendario.hidden = !aberto;
     painel.classList.toggle('cab__seletor--aberto', aberto);
     if (aberto) calendario.abrir(estado.data, estado.modo);
   }
@@ -102,6 +104,7 @@
     if (!montagem) return;
     const setores = (window.ANTEVE_LAB && window.ANTEVE_LAB.sectors) || [];
 
+    document.querySelectorAll('.cab__seletor-overlay').forEach(function (el) { el.remove(); });
     montagem.innerHTML = ''
       + '<header class="cab">'
       + '<div class="cab__inner">'
@@ -120,12 +123,20 @@
       + '<span class="cab__badge" data-badge-alertas>'
       + ((window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.alertasNaoLidos) || '')
       + '</span></button></div></div>'
-      + '<div class="cab__seletor"></div><div class="cab__toast" role="status"></div>'
-      + '</header>';
+      + '<div class="cab__toast" role="status"></div>'
+      + '</header>'
+      + '<div class="cab__seletor-overlay" hidden><section class="cab__seletor-folha" role="dialog" aria-modal="true" aria-label="Selecionar período"><div class="cab__seletor"></div></section></div>';
 
     raiz = montagem.querySelector('.cab');
+    overlayCalendario = montagem.querySelector('.cab__seletor-overlay');
+    if (overlayCalendario) {
+      document.body.appendChild(overlayCalendario);
+      overlayCalendario.addEventListener('click', function (evento) {
+        if (evento.target === overlayCalendario) alternarSeletor(false);
+      });
+    }
 
-    calendario = window.Calendario.criar(raiz.querySelector('.cab__seletor'), {
+    calendario = window.Calendario.criar(overlayCalendario.querySelector('.cab__seletor'), {
       valor: estado.data,
       modo: estado.modo,
       onModo: function (modo) {

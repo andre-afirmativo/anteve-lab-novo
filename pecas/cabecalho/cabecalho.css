@@ -18,11 +18,14 @@
 .cab__mes-nome--dia{font-size:clamp(.82rem,3.4vw,1rem)}
 .cab__mes-seta{position:absolute;top:calc(100% - 4px);left:50%;display:flex;flex:0 0 14px;width:14px;height:14px;margin:0;transform:translateX(-50%);transition:transform .2s ease}
 .cab__mes-btn[aria-expanded=true] .cab__mes-seta{transform:translateX(-50%) rotate(180deg)}
-.cab__seletor{display:none;max-width:var(--container-max);margin:0 auto;padding:var(--space-3) var(--space-4) var(--space-4)}
+.cab__seletor-overlay{position:fixed;inset:0;z-index:65;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.48);overscroll-behavior:contain}
+.cab__seletor-overlay[hidden]{display:none!important}
+.cab__seletor-folha{position:fixed;left:0;right:0;bottom:0;z-index:65;width:min(100%,600px);max-height:min(82dvh,760px);margin-inline:auto;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--color-border);border-bottom:0;border-radius:24px 24px 0 0;background:var(--cab-bg);color:var(--cab-text);box-shadow:0 -12px 38px rgba(0,0,0,.2);padding:var(--space-3) var(--space-4) max(16px,env(safe-area-inset-bottom))}
+.cab__seletor{display:block;width:100%;max-width:100%;margin:0 auto;padding:0}
 .cab__seletor--aberto{display:block}
 .cab__seletor-ano{display:flex;align-items:center;justify-content:center;gap:var(--space-4);font-weight:600;margin-bottom:var(--space-3)}
 .cab__seletor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-2)}
-.cab__seletor-mes{border:1px solid var(--color-border);background:transparent;color:inherit;padding:var(--space-2);border-radius:var(--radius-md);font-family:inherit;font-size:var(--font-size-sm);cursor:pointer}
+.cab__seletor-mes{min-width:0;max-width:100%;border:1px solid var(--color-border);background:transparent;color:inherit;padding:var(--space-2) 4px;border-radius:var(--radius-md);font-family:inherit;font-size:clamp(.68rem,2.8vw,.875rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .cab__seletor-mes:hover{background:var(--cab-hover)}
 .cab__seletor-mes--ativo{background:var(--color-surface-muted);border-color:var(--color-text-muted);font-weight:700}
 .cab__seletor-hoje{display:block;margin:var(--space-3) auto 0;border:0;background:transparent;color:var(--cab-ia);font-family:inherit;font-weight:600;cursor:pointer}
@@ -44,3 +47,8 @@
 .cab__titulo-pagina{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,calc(100% - 176px));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:clamp(1rem,4.5vw,1.25rem);font-weight:700;line-height:1.15;pointer-events:none}
 .cab__titulo-pagina[hidden]{display:none!important}
 @media(max-width:380px){.cab__titulo-pagina{width:min(250px,calc(100% - 176px));font-size:1rem}}
+
+.cab__seletor-ano{white-space:nowrap;font-size:clamp(.82rem,3.2vw,1rem)}
+.cab__mes-nome,.cab__titulo-pagina,.cab__seletor-mes{white-space:nowrap}
+
+.cab__seletor-mes,.cab__seletor-hoje{font-size:clamp(.68rem,2.8vw,.875rem);white-space:nowrap}

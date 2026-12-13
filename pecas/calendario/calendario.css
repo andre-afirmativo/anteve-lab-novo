@@ -170,3 +170,7 @@
   padding: var(--space-3) var(--space-1) 0;
   cursor: pointer;
 }
+
+/* Regra 14 — textos e controles do calendário cabem sem quebrar linha. */
+.cal__modos button,.cal__titulo,.cal__hoje,.cal__item{font-size:clamp(.7rem,3vw,.9rem);white-space:nowrap}
+.cal__titulo{max-width:100%;overflow:hidden;text-overflow:ellipsis}

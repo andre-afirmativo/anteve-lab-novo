@@ -416,3 +416,36 @@
   .ct-rv__titulo{align-items:flex-start}
   .ct-rv__titulo .rf__botao{padding:7px 9px;font-size:var(--font-size-xs)}
 }
+
+
+/* REGRA 13 — calendário em Folha Inferior fixa, com fundo escurecido. */
+.rf__campo-data-overlay{position:fixed;inset:0;z-index:65;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.48);overscroll-behavior:contain}
+.rf__campo-data-overlay[hidden]{display:none!important}
+.rf__campo-data-folha{position:fixed;left:0;right:0;bottom:0;z-index:65;width:min(100%,600px);max-height:min(82dvh,760px);margin-inline:auto;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--color-border);border-bottom:0;border-radius:24px 24px 0 0;background:var(--color-surface);color:var(--color-text);box-shadow:0 -12px 38px rgba(0,0,0,.2);padding:14px 16px max(16px,env(safe-area-inset-bottom))}
+.rf__campo-data-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--color-border)}
+.rf__campo-data-topo strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(.9rem,3.5vw,1rem)}
+.rf__campo-data-fechar{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:var(--color-surface-muted);color:var(--color-text);font-size:25px;line-height:1;cursor:pointer}
+.rf__campo-data-conteudo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:10px}
+.rf__campo-data-painel{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.rf__campo-data-painel[hidden]{display:none!important}
+.rf__campo-data-painel .cal{width:100%;max-width:100%;margin:0 auto}
+.rf__campo-data-painel .cal__area{--cal-altura:min(260px,38dvh)}
+.rf__campo-data-botao{min-width:0;white-space:nowrap}
+.rf__campo-data-botao [data-campo-data-valor]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* REGRA 14 — rótulos e valores curtos não quebram; nomes longos não alargam a tela. */
+.rf,.rf__card,.rf__form,.rf__lista li,.lm__linha,.lm__texto,.ct__item,.ct__item-topo,.ct__faixa,.ct-rv__item,.ct-rv__identidade,.ct-rv__linhas,.ct-det__metrica{min-width:0;max-width:100%}
+.rf__dados dt,.rf__resumo span,.rf__destaque span,.rf__calc-resultado span,.ct-det__metrica span,.ct-rv__linhas p{min-width:0;max-width:100%;font-size:clamp(.6rem,2.5vw,.75rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf__resumo strong,.rf__destaque strong,.rf__calc-resultado strong,.lm__valor,.ct-det__metrica strong,.ct-rv__linhas strong,.ct-rf__data,.rf__ranking-topo>b{min-width:0;max-width:100%;font-size:clamp(.7rem,3.1vw,1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf__botao,.rf__texto-botao,.rf__filtros button,.rf__tool-tab,.ct__acessar,.ct__tipo,.tela-interna__voltar{min-width:0;max-width:100%;font-size:clamp(.68rem,2.9vw,.875rem);white-space:nowrap}
+.rf__titulo-secao,.ct-det__secao,.rf__dia h3,.tela-interna__titulo{min-width:0;max-width:100%;font-size:clamp(.82rem,3.4vw,1.1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm__texto strong,.ct__identidade strong,.ct__preview strong,.ct__faixa strong,.ct__item-topo strong,.ct-rv__identidade strong,.ct-rv__identidade span,.rf__lista strong,.rf__lista small{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm__texto small,.ct-rf__meta,.rf__campo-data-label,.rf__campo-data>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-rv__linhas p{min-width:0;white-space:nowrap;overflow:hidden}
+.ct-rv__linhas strong{flex:0 1 auto}
+.ct-rv__titulo{min-width:0}
+.ct-rv__titulo .ct-det__secao{flex:1 1 auto}
+.ct-rv__titulo .rf__botao{flex:0 0 auto}
+.ct__faixa{max-width:100%;min-width:0}
+
+.rf__campo-data-botao,.campo-selecao__botao{font-size:clamp(.72rem,3.1vw,.9rem);white-space:nowrap}
