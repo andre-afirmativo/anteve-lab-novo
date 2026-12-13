@@ -1,4 +1,4 @@
-/* SUBTELA: EXPORTAR — CSV, PDF e XLSX gerados localmente com dados fictícios. */
+/* SUBTELA: EXPORTAR — CSV, PDF e XLSX gerados localmente com os dados do modo ativo. */
 (function () {
   let tela=null;
   const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -167,7 +167,8 @@
       const filename='ANTEVE_Lab_Relatorio_'+pkg.label+'.'+extension;
       const blob=format==='csv'?buildCsv(pkg):format==='pdf'?buildPdf(pkg):buildXlsx(pkg);
       download(blob,filename);
-      aviso('Arquivo '+extension.toUpperCase()+' gerado com '+pkg.rows.length+' movimentação(ões) fictícia(s).');
+      const origem=window.MODO_DADOS_REAIS?'dados da sua conta':'dados fictícios de demonstração';
+      aviso('Arquivo '+extension.toUpperCase()+' gerado com '+pkg.rows.length+' movimentação(ões) de '+origem+'.');
     }catch(error){aviso(error instanceof Error?error.message:'Não foi possível gerar o arquivo.');}
   }
   function mudar(evento){

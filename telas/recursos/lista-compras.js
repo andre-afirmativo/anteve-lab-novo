@@ -178,8 +178,15 @@
       const texto = dados().entries.map(function (x) {
         return (x.checked ? '[x] ' : '[ ] ') + (x.icon ? x.icon + ' ' : '') + x.name + (x.quantity ? ' (' + x.quantity + (x.unit ? ' ' + x.unit : '') + ')' : '');
       }).join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).catch(function () {});
-      alert('Lista copiada!\n\n' + (texto || 'Lista vazia.'));
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        alert('Não foi possível copiar automaticamente. Verifique as permissões do navegador ou copie os itens manualmente.');
+        return;
+      }
+      navigator.clipboard.writeText(texto).then(function () {
+        alert('Lista copiada!\n\n' + (texto || 'Lista vazia.'));
+      }).catch(function () {
+        alert('Não foi possível copiar a lista. Verifique as permissões do navegador e tente novamente.');
+      });
       return;
     }
     const emoji = e.target.closest('[data-shop-emoji]');
