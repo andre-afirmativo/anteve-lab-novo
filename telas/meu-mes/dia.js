@@ -38,7 +38,7 @@
     const blocoCompras=comprasDia.length?'<div class="md__movimentos-topo"><h2>Compras no cartão</h2><small>'+comprasDia.length+'</small></div><ul class="lm__lista">'+comprasDia.map(function(c){return '<li class="lm__item">'+window.LinhaMovimentacao.render(c,{clicavel:false})+'</li>';}).join('')+'</ul>':'';
     const faixa=function(v){const c=Math.round((Number(v)||0)*100);return c<-50000?'vermelho-intenso':c<0?'vermelho-claro':c===0?'amarelo-muito-claro':c<100000?'amarelo-forte':c<200000?'verde-claro':'verde-escuro';};
     const resCls=info.resultado>0?'val--pos':info.resultado<0?'val--neg':'';
-    const fmt=function(v,sinalPos){const n=Number(v)||0;return (n<0?'− ':(sinalPos&&n>0?'+ ':''))+MOEDA.format(Math.abs(n));};
+    const fmt=function(v,sinalPos){const n=Number(v)||0;return (n<0?'− ':(sinalPos&&n>0?'+ ':''))+moeda.format(Math.abs(n));};
     tela.corpo.innerHTML='<section class="md" aria-label="Resumo do dia"><p class="md__data">'+escapar(dataLabel)+'</p>'
       +(holiday?'<p class="md__feriado">Feriado: '+escapar(holiday)+'</p>':'')
       +'<div class="md__resumo" aria-label="Resumo financeiro do dia"><article><span>Entradas do dia</span><strong class="val--pos">'+moeda.format(info.entradas)+'</strong></article>'
