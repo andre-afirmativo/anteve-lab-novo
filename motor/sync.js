@@ -5,6 +5,7 @@ const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor
 const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1'];
 let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='';
 const clone=v=>JSON.parse(JSON.stringify(v));
+function appData(){return window.DADOS_FICTICIOS;}
 function canonical(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';}
 async function hash(v){if(!window.crypto||!window.crypto.subtle)throw Error('Criptografia segura indisponível neste navegador.');const r=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(typeof v==='string'?v:canonical(v)));return Array.from(new Uint8Array(r),b=>b.toString(16).padStart(2,'0')).join('');}
 function notify(s){state=s;document.dispatchEvent(new CustomEvent('motor-sync-estado',{detail:{estado:state,pendente:pending,erro:error,ultimaGravacao:savedAt}}));}
