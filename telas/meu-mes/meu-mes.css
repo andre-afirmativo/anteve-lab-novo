@@ -1,0 +1,304 @@
+/* ==========================================================================
+   TELA: MEU MÊS
+   Estilo neutro, usando os tokens mestres do laboratório.
+   ========================================================================== */
+
+.meu-mes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mm__resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.mm__saldo,
+.mm__metrica {
+  min-width: 0;
+  padding: 13px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.mm__saldo span,
+.mm__metrica span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.mm__saldo strong {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(0.88rem, 3.5vw, 1.18rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mm__grafico {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.mm__secao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mm__secao-cabecalho h2 {
+  font-size: var(--font-size-base);
+  font-weight: 650;
+}
+
+.mm__secao-cabecalho > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.mm__grafico-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-3);
+  overflow: visible;
+  color: var(--color-text);
+}
+
+.mm__grafico-grade {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.mm__grafico-linha {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mm__grafico-ponto {
+  fill: var(--color-surface);
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.mm__grafico-ponto--ativo {
+  fill: currentColor;
+}
+
+.mm__grafico-legenda {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.mm__sem-dados {
+  padding: var(--space-4) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mm__semana {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mm__semana-nav {
+  flex: 0 0 28px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 1.45rem;
+  cursor: pointer;
+}
+
+.mm__dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1;
+  gap: 3px;
+}
+
+.mm__dia {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 1px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mm__dia-nome {
+  font-size: 0.7rem;
+  text-transform: lowercase;
+}
+
+.mm__dia-numero {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.mm__dia--ativo {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.mm__visoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mm__visoes button {
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.mm__visoes button.mm__visao--ativa {
+  border-bottom-color: var(--color-text);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.mm__periodo-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+}
+
+.mm__periodo-titulo span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  text-align: right;
+}
+
+.mm__metricas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.mm__metrica strong {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(0.95rem, 3.7vw, 1.2rem);
+  overflow-wrap: anywhere;
+}
+
+.mm__movimentacoes {
+  padding-bottom: var(--space-3);
+}
+
+.mm__lista {
+  list-style: none;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.mm__movimento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mm__movimento-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mm__movimento-info strong {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mm__movimento-info span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.mm__movimento-valor {
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  text-align: right;
+}
+
+.mm__vazio {
+  padding: var(--space-4) 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mapa__placeholder {
+  max-width: 620px;
+  margin: var(--space-6) auto;
+  text-align: center;
+}
+
+@media (max-width: 390px) {
+  .mm__saldo,
+  .mm__metrica {
+    padding: 11px 8px;
+  }
+
+  .mm__saldo span,
+  .mm__metrica span {
+    font-size: 0.68rem;
+  }
+
+  .mm__dia-nome {
+    font-size: 0.65rem;
+  }
+
+  .mm__dia-numero {
+    font-size: 0.82rem;
+  }
+
+  .mm__periodo-titulo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mm__periodo-titulo span {
+    text-align: left;
+  }
+}

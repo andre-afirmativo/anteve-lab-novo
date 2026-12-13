@@ -19,8 +19,8 @@
 
   const estado = {
     data: new Date(),
-    modo: 'mes', // 'dia' | 'mes' | 'ano'
-    alertas: 5 // fictício
+    modo: 'mes',
+    alertas: 5
   };
 
   let raiz, calendario;
@@ -30,7 +30,9 @@
     el.textContent = msg;
     el.classList.add('cab__toast--visivel');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('cab__toast--visivel'), 2200);
+    el._t = setTimeout(function () {
+      el.classList.remove('cab__toast--visivel');
+    }, 2200);
   }
 
   function avisarMudanca() {
@@ -43,8 +45,9 @@
     const d = estado.data;
     const nome = raiz.querySelector('.cab__mes-nome');
     nome.classList.toggle('cab__mes-nome--dia', estado.modo === 'dia');
+
     if (estado.modo === 'dia') {
-      nome.textContent = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+      nome.textContent = d.getDate() + ' de ' + MESES[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear();
     } else if (estado.modo === 'mes') {
       nome.textContent = MESES[d.getMonth()];
     } else {
@@ -55,9 +58,13 @@
 
   function mudarMes(delta) {
     const d = estado.data;
-    if (estado.modo === 'dia') estado.data = new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
-    else if (estado.modo === 'mes') estado.data = new Date(d.getFullYear(), d.getMonth() + delta, 1);
-    else estado.data = new Date(d.getFullYear() + delta, 0, 1);
+    if (estado.modo === 'dia') {
+      estado.data = new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
+    } else if (estado.modo === 'mes') {
+      estado.data = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+    } else {
+      estado.data = new Date(d.getFullYear() + delta, 0, 1);
+    }
     atualizarMes();
   }
 
@@ -69,55 +76,56 @@
     painel.classList.toggle('cab__seletor--aberto', aberto);
     if (aberto) calendario.abrir(estado.data, estado.modo);
   }
+
   window.renderCabecalho = function (paginaAtiva) {
     const montagem = document.getElementById('app-header');
     if (!montagem) return;
     const setores = (window.ANTEVE_LAB && window.ANTEVE_LAB.sectors) || [];
 
-    montagem.innerHTML = `
-      <header class="cab">
-        <div class="cab__inner">
-          <button class="cab__icon-btn" data-acao="menu" aria-label="Abrir menu">${ICONES.menu}</button>
-
-          <div class="cab__mes">
-            <button class="cab__icon-btn" data-acao="anterior" aria-label="Período anterior">${ICONES.esq}</button>
-            <button class="cab__mes-btn" data-acao="seletor" aria-expanded="false" aria-label="Abrir calendário">
-              <span class="cab__mes-nome"></span>
-              ${ICONES.baixo}
-            </button>
-            <button class="cab__icon-btn" data-acao="proximo" aria-label="Próximo período">${ICONES.dir}</button>
-          </div>
-
-          <div class="cab__acoes">
-            <button class="cab__icon-btn cab__icon-btn--ia" data-acao="ia" aria-label="Antevê Inteligente" title="Antevê Inteligente">${ICONES.ia}</button>
-            <button class="cab__icon-btn" data-acao="alertas" aria-label="Alerta Financeiro" title="Alerta Financeiro">
-              ${ICONES.sino}
-              <span class="cab__badge" data-badge-alertas>${(window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.alertasNaoLidos) || ''}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="cab__seletor"></div>
-        <div class="cab__toast" role="status"></div>
-      </header>
-    `;
+    montagem.innerHTML = ''
+      + '<header class="cab">'
+      + '<div class="cab__inner">'
+      + '<button class="cab__icon-btn" data-acao="menu" aria-label="Abrir menu">' + ICONES.menu + '</button>'
+      + '<div class="cab__mes">'
+      + '<button class="cab__icon-btn" data-acao="anterior" aria-label="Período anterior">' + ICONES.esq + '</button>'
+      + '<button class="cab__mes-btn" data-acao="seletor" aria-expanded="false" aria-label="Abrir calendário">'
+      + '<span class="cab__mes-nome"></span>' + ICONES.baixo + '</button>'
+      + '<button class="cab__icon-btn" data-acao="proximo" aria-label="Próximo período">' + ICONES.dir + '</button>'
+      + '</div>'
+      + '<div class="cab__acoes">'
+      + '<button class="cab__icon-btn cab__icon-btn--ia" data-acao="ia" aria-label="Antevê Inteligente" title="Antevê Inteligente">' + ICONES.ia + '</button>'
+      + '<button class="cab__icon-btn" data-acao="alertas" aria-label="Alerta Financeiro" title="Alerta Financeiro">'
+      + ICONES.sino
+      + '<span class="cab__badge" data-badge-alertas>'
+      + ((window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.alertasNaoLidos) || '')
+      + '</span></button></div></div>'
+      + '<div class="cab__seletor"></div><div class="cab__toast" role="status"></div>'
+      + '</header>';
 
     raiz = montagem.querySelector('.cab');
 
     calendario = window.Calendario.criar(raiz.querySelector('.cab__seletor'), {
       valor: estado.data,
       modo: estado.modo,
-      onModo: (modo) => { estado.modo = modo; atualizarMes(); },
-      onSelecionar: (data, modo) => {
-        estado.data = data; estado.modo = modo;
-        atualizarMes(); alternarSeletor(false);
+      onModo: function (modo) {
+        estado.modo = modo;
+        atualizarMes();
       },
-      onFechar: () => alternarSeletor(false)
+      onSelecionar: function (data, modo) {
+        estado.data = data;
+        estado.modo = modo;
+        atualizarMes();
+        alternarSeletor(false);
+      },
+      onFechar: function () {
+        alternarSeletor(false);
+      }
     });
 
-    raiz.addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-acao]');
+    raiz.addEventListener('click', function (evento) {
+      const alvo = evento.target.closest('[data-acao]');
       if (!alvo) return;
+
       switch (alvo.dataset.acao) {
         case 'menu': window.MenuLateral && window.MenuLateral.abrir(); break;
         case 'anterior': mudarMes(-1); break;
@@ -128,21 +136,28 @@
       }
     });
 
-    document.addEventListener('menu-item-selecionado', (e) => {
-      toast(`${e.detail.id.charAt(0).toUpperCase() + e.detail.id.slice(1)} — em breve`);
+    document.addEventListener('menu-item-selecionado', function (evento) {
+      toast(evento.detail.id.charAt(0).toUpperCase() + evento.detail.id.slice(1) + ' — em breve');
     });
 
-    const NOMES = { entrada: 'Entrada', saida: 'Saída', diarios: 'Diários', cartao: 'Cartão', economia: 'Economia', ia: 'Antevê Inteligente' };
-    document.addEventListener('lancamento-escolhido', (e) => {
-      if (e.detail.tipo === 'ia') return window.AnteveInteligente && window.AnteveInteligente.abrir();
-      toast(`${NOMES[e.detail.tipo] || e.detail.tipo} — em breve`);
-    });
-    document.addEventListener('menu-inferior-selecionado', (e) => {
-      toast(`${e.detail.id} — em breve`);
+    const NOMES = {
+      entrada: 'Entrada',
+      saida: 'Saída',
+      diarios: 'Diários',
+      cartao: 'Cartão',
+      economia: 'Economia',
+      ia: 'Antevê Inteligente'
+    };
+
+    document.addEventListener('lancamento-escolhido', function (evento) {
+      if (evento.detail.tipo === 'ia') {
+        return window.AnteveInteligente && window.AnteveInteligente.abrir();
+      }
+      toast((NOMES[evento.detail.tipo] || evento.detail.tipo) + ' — em breve');
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') alternarSeletor(false);
+    document.addEventListener('keydown', function (evento) {
+      if (evento.key === 'Escape') alternarSeletor(false);
     });
 
     atualizarMes();

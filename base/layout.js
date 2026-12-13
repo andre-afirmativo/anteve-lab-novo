@@ -6,37 +6,39 @@
 
 window.ANTEVE_LAB = {
   appName: 'Antevê Lab',
-  version: 'v0.7',
-  previousVersion: 'v0.6',
-  updatedAt: '11/12/2026',
+  version: 'v0.8',
+  previousVersion: 'v0.7',
+  updatedAt: '12/12/2026',
   sectors: [
-    { id: 'index', label: 'Meu Mês', href: 'index.html', status: 'Em construção' } // index.html = Meu Mês (tela principal)
-    // Novos setores serão adicionados aqui conforme formos criando!
+    { id: 'meu-mes', label: 'Meu Mês', href: 'index.html', status: 'Ativo' }
   ]
 };
 
 function renderAppShell(activeId) {
   const { appName } = window.ANTEVE_LAB;
 
-  // Peças separadas: pecas/menu-lateral/, pecas/menu-inferior/ e pecas/cabecalho/
+  // Peças únicas e reutilizáveis do aplicativo.
   if (window.MenuLateral && typeof window.MenuLateral.iniciar === 'function') {
     window.MenuLateral.iniciar();
   }
   if (window.MenuInferior && typeof window.MenuInferior.iniciar === 'function') {
-    window.MenuInferior.iniciar();
+    window.MenuInferior.iniciar('meu-mes');
+  }
+  if (window.MapaApp && typeof window.MapaApp.iniciar === 'function') {
+    window.MapaApp.iniciar();
   }
   if (window.AlertasFinanceiros) window.AlertasFinanceiros.iniciar();
   if (window.AnteveInteligente) window.AnteveInteligente.iniciar();
   if (typeof window.renderCabecalho === 'function') {
-    window.renderCabecalho(activeId);
+    window.renderCabecalho(activeId || 'meu-mes');
   }
 
   const footerMount = document.getElementById('app-footer');
   if (footerMount) {
-    footerMount.innerHTML = `
-      <footer class="app-footer">
-        ${appName} — Ambiente isolado com dados fictícios (sem conexão com banco de dados).
-      </footer>
-    `;
+    footerMount.innerHTML = ''
+      + '<footer class="app-footer">'
+      + appName
+      + ' — Ambiente isolado com dados fictícios (sem conexão com banco de dados).'
+      + '</footer>';
   }
 }
