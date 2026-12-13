@@ -26,7 +26,7 @@
   if(window.FolhaLancamentos&&typeof window.FolhaLancamentos.fechar==='function')window.FolhaLancamentos.fechar();
   if(window.MenuLateral&&typeof window.MenuLateral.fechar==='function')window.MenuLateral.fechar();
   if(window.TelaInterna&&typeof window.TelaInterna.encerrar==='function')window.TelaInterna.encerrar();
-  if(window.CabecalhoApp&&typeof window.CabecalhoApp.definirPeriodo==='function'){
+  if(document.querySelector('.cab')&&window.CabecalhoApp&&typeof window.CabecalhoApp.definirPeriodo==='function'){
    const modoAtual=aba.id==='perspectiva'?'ano':'mes';
    window.CabecalhoApp.definirPeriodo(new Date(),modoAtual);
   }
