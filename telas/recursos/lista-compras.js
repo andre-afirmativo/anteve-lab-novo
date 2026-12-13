@@ -25,25 +25,40 @@
     const raiz = window.DADOS_FICTICIOS || (window.DADOS_FICTICIOS = {});
     raiz.recursos = raiz.recursos || {};
     let list = raiz.recursos.listaCompras;
+    if (Array.isArray(list) && list.length === 1 && list[0] && Array.isArray(list[0].entries)) {
+      list = list[0];
+      raiz.recursos.listaCompras = list;
+    }
     if (!list || !Array.isArray(list.entries) || !Array.isArray(list.categories)) {
-      list = {
-        id: 'main',
-        categories: [
-          { id: 'cat-horti', name: 'Hortifruti' },
-          { id: 'cat-mercearia', name: 'Mercearia' },
-          { id: 'cat-laticinios', name: 'Laticínios' },
-          { id: 'cat-limpeza', name: 'Limpeza' }
-        ],
-        entries: [
-          { id: 'demo-shop-01', name: 'Banana', icon: '🍎', quantity: 1, unit: 'dúzia', categoryId: 'cat-horti', checked: false },
-          { id: 'demo-shop-02', name: 'Arroz', icon: '🍚', quantity: 2, unit: 'kg', categoryId: 'cat-mercearia', checked: false },
-          { id: 'demo-shop-03', name: 'Leite', icon: '🥛', quantity: 2, unit: 'L', categoryId: 'cat-laticinios', checked: false },
-          { id: 'demo-shop-04', name: 'Detergente', icon: '🧼', quantity: 1, unit: 'un.', categoryId: 'cat-limpeza', checked: true }
-        ]
-      };
+      if (window.MODO_DADOS_REAIS) {
+        list = { id: 'main', categories: [], entries: Array.isArray(list) ? list : [] };
+      } else {
+        list = {
+          id: 'main',
+          categories: [
+            { id: 'cat-horti', name: 'Hortifruti' },
+            { id: 'cat-mercearia', name: 'Mercearia' },
+            { id: 'cat-laticinios', name: 'Laticínios' },
+            { id: 'cat-limpeza', name: 'Limpeza' }
+          ],
+          entries: [
+            { id: 'demo-shop-01', name: 'Banana', icon: '🍎', quantity: 1, unit: 'dúzia', categoryId: 'cat-horti', checked: false },
+            { id: 'demo-shop-02', name: 'Arroz', icon: '🍚', quantity: 2, unit: 'kg', categoryId: 'cat-mercearia', checked: false },
+            { id: 'demo-shop-03', name: 'Leite', icon: '🥛', quantity: 2, unit: 'L', categoryId: 'cat-laticinios', checked: false },
+            { id: 'demo-shop-04', name: 'Detergente', icon: '🧼', quantity: 1, unit: 'un.', categoryId: 'cat-limpeza', checked: true }
+          ]
+        };
+      }
       raiz.recursos.listaCompras = list;
     }
     return list;
+  }
+
+  function salvarLista() {
+    const list = dados();
+    if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.salvarNota === 'function') {
+      window.MotorSync.salvarNota('shopping-list-v1', [list]);
+    }
   }
 
   function pedirConfirmacao(chave, fn) {
@@ -140,6 +155,7 @@
       const nome = fCat.elements.catNome.value.trim();
       if (!nome) return;
       dados().categories.push({ id: 'cat-' + Date.now(), name: nome });
+      salvarLista();
       render();
       return;
     }
@@ -161,6 +177,7 @@
       list.entries.unshift({ id: 'shop-' + Date.now(), name: nome, icon: icon, quantity: qtd, unit: unit, categoryId: catId, checked: false });
     }
     iconeSelecionado = '';
+    salvarLista();
     render();
   }
 
@@ -171,6 +188,7 @@
     if (e.target.closest('[data-shop-limpar]')) {
       const list = dados();
       list.entries = list.entries.filter(function (x) { return !x.checked; });
+      salvarLista();
       render();
       return;
     }
@@ -207,6 +225,7 @@
       pedirConfirmacao('shop:' + id, function () {
         const list = dados();
         list.entries = list.entries.filter(function (x) { return x.id !== id; });
+        salvarLista();
         render();
       });
       return;
@@ -218,6 +237,7 @@
         const list = dados();
         list.categories = list.categories.filter(function (c) { return c.id !== id; });
         list.entries.forEach(function (r) { if (r.categoryId === id) r.categoryId = null; });
+        salvarLista();
         render();
       });
     }
@@ -227,7 +247,7 @@
     const chk = e.target.closest('[data-shop-check]');
     if (chk) {
       const row = dados().entries.find(function (x) { return x.id === chk.dataset.shopCheck; });
-      if (row) row.checked = chk.checked;
+      if (row) { row.checked = chk.checked; salvarLista(); }
       render();
       return;
     }

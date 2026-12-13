@@ -63,9 +63,13 @@
 /* Campo de entrada */
 .ia__entrada {
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
   padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
 }
 
@@ -109,4 +113,5 @@
 .ia__campo-btn:hover { background: var(--color-surface-muted); }
 .ia__campo-btn--enviar { background: var(--color-text); color: var(--color-surface); }
 .ia__campo-btn--enviar:hover { background: var(--color-text); opacity: 0.9; }
-.ia__campo-btn--ouvindo { background: var(--color-danger); color: #fff; }
+.ia__campo-btn--ouvindo { background: var(--color-danger); color: #fff; animation: ia-pulso 1.2s ease-in-out infinite; }
+@keyframes ia-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }

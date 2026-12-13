@@ -80,6 +80,7 @@
 
 .tc__corpo {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   width: 100%;
   max-width: 640px;
@@ -93,6 +94,7 @@ body.tc-bloqueio { overflow: hidden; }
 /* Exceção da Regra 4: Antevê Inteligente permanece em tela cheia. */
 .tc.tc--casca-excecao {
   inset: 0;
+  height: 100dvh;
   z-index: 55;
 }
 

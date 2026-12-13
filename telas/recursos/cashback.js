@@ -73,9 +73,31 @@
     const del=e.target.closest('[data-cashback-delete]');if(del){deleteId=del.dataset.cashbackDelete;render();return;}
     if(e.target.closest('[data-cashback-cancelar]')){formMode='';editingId=null;render();return;}
     if(e.target.closest('[data-cashback-cancelar-delete]')){deleteId=null;render();return;}
-    if(e.target.closest('[data-cashback-confirm-delete]')){const d=dados();d.registros=d.registros.filter(function(x){return x.id!==deleteId;});deleteId=null;render();return;}
+    if(e.target.closest('[data-cashback-confirm-delete]')){
+      const alvoId=deleteId;deleteId=null;
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          if(Array.isArray(l.cashbackEntries))l.cashbackEntries=l.cashbackEntries.filter(function(x){return x.id!==alvoId;});
+        });
+        render();return;
+      }
+      const d=dados();d.registros=d.registros.filter(function(x){return x.id!==alvoId;});render();return;
+    }
     if(e.target.closest('[data-cashback-cancelar-reversao]')){reversalId=null;render();return;}
-    if(e.target.closest('[data-cashback-confirm-reversao]')){const row=dados().conversoes.find(function(x){return x.id===reversalId;});if(row){row.reversedAt=new Date().toISOString();removeEntradaConversion(row.id);}reversalId=null;render();return;}
+    if(e.target.closest('[data-cashback-confirm-reversao]')){
+      const alvoId=reversalId;reversalId=null;
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          const conv=Array.isArray(l.cashbackConversions)&&l.cashbackConversions.find(function(x){return x.id===alvoId;});
+          if(conv){
+            conv.reversedAt=new Date().toISOString();
+            if(Array.isArray(l.records))l.records=l.records.filter(function(x){return x.id!==conv.recordId&&x.cashbackConversionId!==conv.id;});
+          }
+        });
+        render();return;
+      }
+      const row=dados().conversoes.find(function(x){return x.id===alvoId;});if(row){row.reversedAt=new Date().toISOString();removeEntradaConversion(row.id);}render();return;
+    }
     const rev=e.target.closest('[data-cashback-reverter]');if(rev){reversalId=rev.dataset.cashbackReverter;render();}
   }
   function change(e){

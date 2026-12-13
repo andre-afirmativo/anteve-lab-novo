@@ -3,7 +3,7 @@
 'use strict';
 const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v5:',GOOGLE='anteve-lab-google-attempt-v1';
 const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1','shopping-list-v1','juntar-v1','objectives-history-v1','objective-steps-v1'];
-let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='',baseLedgerHash='',conflict=null;
+let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},pendingNotes={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='',baseLedgerHash='',conflict=null;
 const clone=v=>JSON.parse(JSON.stringify(v));
 function appData(){return window.DADOS_FICTICIOS;}
 
@@ -87,7 +87,9 @@ function applyData(l,r,s){
  const totSaq=econSaq.reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
  const mesDep=econDep.filter(x=>String(x.date||'').startsWith(ym)).reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
  const mesSaq=econSaq.filter(x=>String(x.date||'').startsWith(ym)).reduce((acc,x)=>acc+(Number(x.amountCents)||0),0);
- root.recursos.economia={totalGuardado:Math.max(0,(totDep-totSaq)/100),metaMensal:0,realizadoMes:(mesDep-mesSaq)/100,aportes:econDep.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100})),registros:econDep.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100})),saques:econSaq.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100}))};
+ const econGoalPct=l.indicatorSettings&&Number.isSafeInteger(l.indicatorSettings.goalBasisPoints)?Math.max(10,Math.min(100,Math.round(l.indicatorSettings.goalBasisPoints/100))):10;
+ const econRegs=econDep.map(x=>({id:x.id,descricao:x.description||'Economia',valorCents:Number(x.amountCents)||0,data:x.date||'',tipo:'deposito'})).concat(econSaq.map(x=>({id:x.id,descricao:x.description||'Retirada de Economias',valorCents:Number(x.amountCents)||0,data:x.date||'',tipo:'retirada'})));
+ root.recursos.economia={totalGuardado:Math.max(0,(totDep-totSaq)/100),metaMensal:0,realizadoMes:(mesDep-mesSaq)/100,goalPercent:econGoalPct,rendimentoLiquido:0,aportes:econDep.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100})),registros:econRegs,saques:econSaq.map(x=>({id:x.id,nome:x.description,data:x.date,valor:(Number(x.amountCents)||0)/100}))};
  /* Cashback (cashbackEntries + cashbackConversions) */
  const cbEntries=Array.isArray(l.cashbackEntries)?clone(l.cashbackEntries):[];
  const cbConvs=Array.isArray(l.cashbackConversions)?clone(l.cashbackConversions):[];
@@ -118,7 +120,7 @@ function collectResources(){
   (a.rendaVariavel||[]).forEach(x=>{const old=x._v2||v.items.find(y=>y.id===x.id)||{},row=Object.assign({},old,{id:String(x.id||'rv-'+Date.now()),accountId:String(a.id),ticker:String(x.ticker||old.ticker||'').toUpperCase(),name:String(x.nome||old.name||'Ativo').trim(),kind:apiClass(x.classe||varClass(old.kind)),currency:'BRL',createdAt:old.createdAt||new Date().toISOString(),operations:Array.isArray(old.operations)?old.operations:[]});variable.push(row);x._v2=clone(row);});
  });
  const out={[RES[0]]:{schema:1,revision:a.revision||0,items:accountItems},[RES[1]]:{schema:1,revision:f.revision||0,items:fixed},[RES[2]]:{schema:1,revision:v.revision||0,items:variable}};
- RES.slice(3).forEach(k=>{const cur=resources[k]||{schema:1,revision:0,items:[]};out[k]={schema:cur.schema||1,revision:cur.revision||0,items:clone(cur.items||[])};});
+ RES.slice(3).forEach(k=>{const cur=resources[k]||{schema:1,revision:0,items:[]};const items=Object.prototype.hasOwnProperty.call(pendingNotes,k)?pendingNotes[k]:cur.items;out[k]={schema:cur.schema||1,revision:cur.revision||0,items:clone(items||[])};});
  return out;
 }
 function collectLedger(){
@@ -224,8 +226,7 @@ function mutarLedger(fn){
 }
 function salvarNota(key,items){
  if(!REAL||!user||!RES.includes(key)||!Array.isArray(items))return false;
- const cur=resources[key]||{schema:1,revision:0,items:[]};
- resources[key]={schema:cur.schema||1,revision:cur.revision||0,items:clone(items)};
+ pendingNotes[key]=clone(items);
  writeCache();
  agendar();
  return true;
@@ -250,6 +251,7 @@ async function saveCloud(){
    const r=await api('notes','PUT',{uid:user.uid,expectedRevision:prior.revision,items:next.items},{resource:key});
    if(r.uid!==user.uid||Number(r.revision)!==prior.revision+1||!Array.isArray(r.items))throw Error('Confirmação inesperada do recurso '+key+'.');
    resources[key]={schema:1,revision:Number(r.revision),items:clone(r.items)};
+   delete pendingNotes[key];
   }
   baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());pending=false;error='';conflict=null;writeCache();savedAt=new Date().toISOString();notify('salvo');return true;
  }catch(e){

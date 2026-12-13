@@ -34,8 +34,8 @@
       records.push({origin:'Saldo anterior',date:'2026-11-30',amountCents:cent(r.saldo)-total});
     }
     const converted=conversions.filter(function(row){return !row.reversedAt;}).reduce(function(sum,row){return sum+(Number(row.amountCents)||0);},0);
-    const balance=Array.isArray(r.registros)?Math.max(0,total-converted):Math.max(0,Number(r.saldo)||total/100);
-    return{balance:Math.max(0,cent(balance/100)-converted),records:records,conversions:conversions};
+    const balanceCents=Array.isArray(r.registros)?Math.max(0,total-converted):Math.max(0,cent(r.saldo)-converted);
+    return{balance:balanceCents,records:records,conversions:conversions};
   }
   function getData(){
     const p=periodo(),items=(p.registro&&p.registro.movimentacoes)||[];
@@ -52,8 +52,8 @@
     const r=p.registro&&p.registro.resumo||{inicial:0,saldo:0,previsto:0};
     const points=p.registro&&p.registro.serieSaldo||[];
     const lowest=points.reduce(function(best,row){return !best||Number(row.saldo)<Number(best.saldo)?row:best;},null);
-    const daily=recursos().diarios||{limite:180};
-    const limit=Math.max(0,Number(daily.limite)||180);
+    const daily=recursos().diarios||{limite:0};
+    const limit=Math.max(0,Number(daily.limite)||0);
     const spentToday=items.filter(function(item){return item.data===p.iso&&tipoLinha(item)==='diarios';}).reduce(function(s,item){return s+Math.abs(Number(item.valor)||0);},0);
     const spentMonth=items.filter(function(item){return tipoLinha(item)==='diarios'&&Number(item.valor)<0;}).reduce(function(s,item){return s+Math.abs(Number(item.valor)||0);},0);
     const econ=economiaDados(),periodRecords=econ.entries.filter(function(row){return String(row.data||'').slice(0,7)===p.iso.slice(0,7);});

@@ -37,6 +37,10 @@
     }
     return r.recursos.desafios;
   }
+  function salvarLista(lista){
+    window.DADOS_FICTICIOS.recursos.desafios=lista;
+    if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.salvarNota==='function')window.MotorSync.salvarNota('juntar-v1',lista);
+  }
   function total(g){return g.slots.reduce(function(s,x){return s+x.savedCents;},0);}
   function status(g){
     if(g.closedAt)return'closed';
@@ -94,20 +98,20 @@
     const f=e.target.closest('[data-desafio-filter]');if(f){filter=f.dataset.desafioFilter;selected=null;render();return;}
     if(e.target.closest('[data-desafio-novo]')){e.preventDefault();formMode='create';editingId=null;unit='date';render();return;}
     const edit=e.target.closest('[data-desafio-edit]');if(edit){formMode='edit';editingId=edit.dataset.desafioEdit;unit='date';render();return;}
-    const close=e.target.closest('[data-desafio-close]');if(close){const g=dados().find(function(x){return x.id===close.dataset.desafioClose;});if(g){g.closedAt=g.closedAt?null:new Date().toISOString();filter=g.closedAt?'closed':status(g);}render();return;}
+    const close=e.target.closest('[data-desafio-close]');if(close){const g=dados().find(function(x){return x.id===close.dataset.desafioClose;});if(g){g.closedAt=g.closedAt?null:new Date().toISOString();filter=g.closedAt?'closed':status(g);salvarLista(dados());}render();return;}
     const del=e.target.closest('[data-desafio-delete]');if(del){confirmId=del.dataset.desafioDelete;render();return;}
     if(e.target.closest('[data-desafio-cancelar]')){formMode='';confirmId=null;render();return;}
-    if(e.target.closest('[data-desafio-confirmar]')){const a=dados(),i=a.findIndex(function(g){return g.id===confirmId;});if(i>=0)a.splice(i,1);confirmId=null;render();return;}
+    if(e.target.closest('[data-desafio-confirmar]')){const a=dados(),i=a.findIndex(function(g){return g.id===confirmId;});if(i>=0){a.splice(i,1);salvarLista(a);}confirmId=null;render();return;}
     const sq=e.target.closest('[data-slot]');if(sq){const g=dados().find(function(x){return x.slots.some(function(s){return s.id===sq.dataset.slot;});});if(g){selected={goalId:g.id,slotId:sq.dataset.slot};render();}return;}
     const g=selected&&dados().find(function(x){return x.id===selected.goalId;});
-    const slot=g&&g.slots.find(function(x){return x.id===selected.slotId;});
-    const complete=e.target.closest('[data-slot-complete]');if(complete&&g&&slot){const missing=Math.max(0,slot.targetCents-slot.savedCents);if(missing){slot.savedCents+=missing;slot.status='done';g.events.push({id:'event-'+Date.now(),slotId:slot.id,amountCents:missing,date:hoje()});}render();return;}
-    const undo=e.target.closest('[data-slot-undo]');if(undo&&g&&slot){slot.savedCents=0;slot.status='pending';g.events.filter(function(x){return x.slotId===slot.id&&!x.voided;}).forEach(function(x){x.voided=true;});render();return;}
-    const missed=e.target.closest('[data-slot-missed]');if(missed&&slot){slot.status='missed';render();return;}
-    const reset=e.target.closest('[data-slot-reset]');if(reset&&slot){slot.status='pending';render();return;}
+    let slot=g&&g.slots.find(function(x){return x.id===selected.slotId;});
+    const complete=e.target.closest('[data-slot-complete]');if(complete&&g&&slot){const missing=Math.max(0,slot.targetCents-slot.savedCents);if(missing){slot.savedCents+=missing;slot.status='done';g.events.push({id:'event-'+Date.now(),slotId:slot.id,amountCents:missing,date:hoje()});salvarLista(dados());}render();return;}
+    const undo=e.target.closest('[data-slot-undo]');if(undo&&g&&slot){slot.savedCents=0;slot.status='pending';g.events.filter(function(x){return x.slotId===slot.id&&!x.voided;}).forEach(function(x){x.voided=true;});salvarLista(dados());render();return;}
+    const missed=e.target.closest('[data-slot-missed]');if(missed&&slot){slot.status='missed';salvarLista(dados());render();return;}
+    const reset=e.target.closest('[data-slot-reset]');if(reset&&slot){slot.status='pending';salvarLista(dados());render();return;}
     const partial=e.target.closest('[data-slot-partial]');if(partial&&slot){formMode='partial';render();return;}
     const adjust=e.target.closest('[data-slot-adjust]');if(adjust&&slot){formMode='adjust';render();return;}
-    const event=e.target.closest('[data-event-void]');if(event&&g){const ev=g.events.find(function(x){return x.id===event.dataset.eventVoid;});if(ev&&!ev.voided){ev.voided=true;slot=g.slots.find(function(x){return x.id===ev.slotId;});if(slot){slot.savedCents=Math.max(0,slot.savedCents-ev.amountCents);slot.status=slot.savedCents>=slot.targetCents?'done':slot.savedCents>0?'partial':'pending';}}render();}
+    const event=e.target.closest('[data-event-void]');if(event&&g){const ev=g.events.find(function(x){return x.id===event.dataset.eventVoid;});if(ev&&!ev.voided){ev.voided=true;slot=g.slots.find(function(x){return x.id===ev.slotId;});if(slot){slot.savedCents=Math.max(0,slot.savedCents-ev.amountCents);slot.status=slot.savedCents>=slot.targetCents?'done':slot.savedCents>0?'partial':'pending';}salvarLista(dados());}render();}
   }
   function mudar(e){
     if(e.target&&e.target.name==='unit'){
@@ -138,6 +142,7 @@
         }
       }
       else dados().push({id:'challenge-'+Date.now(),name:name,targetCents:target,start:start,end:end,slots:makeSlots(target,count,distribution),events:[],closedAt:null,distribution:distribution});
+      salvarLista(dados());
       formMode='';editingId=null;render();return;
     }
     const v=e.target.closest('[data-desafio-value]');
@@ -156,6 +161,7 @@
         targetSlot.targetCents=amount;
         targetSlot.status=targetSlot.savedCents>=amount?'done':targetSlot.savedCents>0?'partial':'pending';
       }
+      salvarLista(dados());
       formMode='';render();
     }
   }
