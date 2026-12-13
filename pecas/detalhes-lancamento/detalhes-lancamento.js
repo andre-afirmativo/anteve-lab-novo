@@ -25,12 +25,23 @@
   }
   function obterTela(){if(!tela){tela=window.TelaCheia.criar('detalhes-lancamento','Detalhes do lançamento');tela.corpo.addEventListener('click',acao);}return tela;}
   function abrir(id){const a=localizar(id);if(!a)return false;idAtual=id;const view=obterTela();desenhar(a.item,'');view.abrir();return true;}
-  function atualizar(data){if(window.MeuMes&&typeof window.MeuMes.atualizar==='function')window.MeuMes.atualizar(data);}
+  function atualizar(data){
+    if(window.MeuMes&&typeof window.MeuMes.atualizar==='function')window.MeuMes.atualizar(data);
+    document.dispatchEvent(new CustomEvent('movimentacoes-atualizadas',{detail:{data:data}}));
+  }
   function acao(evento){
     const b=evento.target.closest('[data-dl]');if(!b)return;const a=localizar(idAtual);if(!a)return;
     if(b.dataset.dl==='duplicar'){contador+=1;const copia=Object.assign({},a.item,{id:'mov-'+Date.now()+'-copia-'+contador,duplicadoDe:a.item.id});a.mes.movimentacoes.push(copia);atualizar(copia.data);desenhar(a.item,'Lançamento duplicado.');return;}
     if(b.dataset.dl==='editar'){const t=a.item.tipoLancamento||(a.item.tipo==='entrada'?'entrada':'saida');obterTela().fechar();if(window.FormularioLancamento)window.FormularioLancamento.abrir(t,a.item);return;}
-    if(b.dataset.dl==='excluir'){a.mes.movimentacoes.splice(a.indice,1);obterTela().fechar();atualizar(a.item.data);}
+    if(b.dataset.dl==='excluir'){
+      const raiz=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});
+      raiz.lixeira=Array.isArray(raiz.lixeira)?raiz.lixeira:[];
+      raiz.lixeira.unshift(Object.assign({},a.item,{excluidoEm:new Date().toISOString(),mesOrigem:{ano:a.mes.ano,mes:a.mes.mes}}));
+      a.mes.movimentacoes.splice(a.indice,1);
+      obterTela().fechar();
+      document.dispatchEvent(new CustomEvent('lixeira-atualizada'));
+      atualizar(a.item.data);
+    }
   }
   window.DetalhesLancamento={abrir:abrir};
 })();

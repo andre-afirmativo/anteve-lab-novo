@@ -48,6 +48,7 @@
     if(antigo){if(antigo.mes===mesDestino){Object.assign(antigo.item,registro);if(tipoAtual!=='cartao')delete antigo.item.parcelas;}else{antigo.mes.movimentacoes.splice(antigo.indice,1);mesDestino.movimentacoes.push(registro);}}
     else mesDestino.movimentacoes.push(registro);
     obterTela().fechar();if(window.MeuMes&&typeof window.MeuMes.atualizar==='function')window.MeuMes.atualizar(data);
+    document.dispatchEvent(new CustomEvent('movimentacoes-atualizadas',{detail:{data:data}}));
   }
   document.addEventListener('lancamento-escolhido',function(evento){const tipo=evento.detail&&evento.detail.tipo;if(tipo&&TIPOS[tipo])abrir(tipo,null);});
   window.FormularioLancamento={abrir:abrir};

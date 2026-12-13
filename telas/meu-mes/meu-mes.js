@@ -125,11 +125,7 @@
     if (!itens.length) return '<li class="mm__vazio">Nenhuma movimentação fictícia neste período.</li>';
     const visiveis = itens.slice(0, estado.limiteMovimentacoes);
     const linhas = visiveis.map(function (item) {
-      const data = dataLocal(item.data), tipo = item.tipo === 'entrada' ? 'entrada' : 'saida';
-      return '<li class="mm__movimento"><button type="button" class="mm__movimento-acionavel" data-mm-movimento="' + escapar(item.id) + '" aria-label="Ver detalhes de ' + escapar(item.nome) + '">'
-        + '<span class="mm__movimento-info"><strong>' + escapar(item.nome) + '</strong>'
-        + '<span>' + escapar(formatarData(data)) + ' · ' + escapar(item.categoria || 'Outros') + '</span></span>'
-        + '<strong class="mm__movimento-valor" data-tipo="' + tipo + '">' + escapar(formatarValor(item.valor)) + '</strong></button></li>';
+      return '<li class="lm__item mm__movimento">' + window.LinhaMovimentacao.render(item, { clicavel: true }) + '</li>';
     }).join('');
     const mais = itens.length > estado.limiteMovimentacoes
       ? '<li class="mm__mais-linha"><button type="button" class="mm__mostrar-mais" data-mm-mais>Mostrar mais movimentações</button></li>'
@@ -172,9 +168,9 @@
     return true;
   }
   function aoClicar(evento) {
-    const movimento = evento.target.closest('[data-mm-movimento]');
+    const movimento = evento.target.closest('[data-lm-movimento]');
     if (movimento && estado.container.contains(movimento)) {
-      if (window.DetalhesLancamento) window.DetalhesLancamento.abrir(movimento.dataset.mmMovimento);
+      if (window.DetalhesLancamento) window.DetalhesLancamento.abrir(movimento.getAttribute('data-lm-movimento'));
       return;
     }
     const mostrarMais = evento.target.closest('[data-mm-mais]');
@@ -185,8 +181,7 @@
     }
     const atividades = evento.target.closest('[data-mm-atividades]');
     if (atividades && estado.container.contains(atividades)) {
-      const aviso = estado.container.querySelector('[data-mm-atividades-aviso]');
-      if (aviso) aviso.textContent = 'Em breve';
+      if (window.SubtelaAtividades && typeof window.SubtelaAtividades.abrir === 'function') window.SubtelaAtividades.abrir();
       return;
     }
     const botaoVisao = evento.target.closest('[data-mm-visao]');

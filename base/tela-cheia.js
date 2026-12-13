@@ -43,15 +43,24 @@
     const tela = {
       el,
       corpo: el.querySelector('.tc__corpo'),
+      anterior: null,
       abrir() {
+        const aberta = Object.values(telas).find(t => t !== tela && t.el.classList.contains('tc--aberta'));
+        if (aberta) tela.anterior = aberta;
         Object.values(telas).forEach(t => t !== tela && t.el.classList.remove('tc--aberta'));
         el.classList.add('tc--aberta');
         document.body.classList.add('tc-bloqueio');
         tela.aoAbrir && tela.aoAbrir();
       },
       fechar() {
+        const retorno = tela.anterior;
+        tela.anterior = null;
         el.classList.remove('tc--aberta');
-        document.body.classList.remove('tc-bloqueio');
+        if (retorno) {
+          retorno.abrir();
+        } else if (!Object.values(telas).some(t => t.el.classList.contains('tc--aberta'))) {
+          document.body.classList.remove('tc-bloqueio');
+        }
       }
     };
 
@@ -70,7 +79,9 @@
   function abrir(id) { telas[id] && telas[id].abrir(); }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') Object.values(telas).forEach(t => t.fechar());
+    if (e.key !== 'Escape') return;
+    const aberta = Object.values(telas).find(t => t.el.classList.contains('tc--aberta'));
+    if (aberta) aberta.fechar();
   });
 
   document.addEventListener('alertas-atualizados', atualizarBadges);

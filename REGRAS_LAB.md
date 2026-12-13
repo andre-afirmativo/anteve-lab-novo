@@ -28,3 +28,15 @@ Site online (GitHub Pages): https://andre-afirmativo.github.io/anteve-lab-novo/
 5. **Versão e cache:**
    - Ao concluir uma entrega, incrementar `version` e `previousVersion` em `base/layout.js` e atualizar `?v=...` em `index.html` para o navegador carregar a versão nova automaticamente.
    - A versão só aparece dentro de **Menu lateral → Sobre e versão** (nunca fora dela).
+
+
+## Banco de Regras de Interface
+
+### Regra 1 — Movimentações
+
+Em qualquer tela que liste movimentações (Meu Mês, Atividades, Lixeira, Diários e demais listas equivalentes), cada linha deve seguir um padrão único:
+
+- À esquerda, um quadradinho com cantos arredondados contendo o ícone do tipo: `entrada`, `saida`, `diarios`, `cartao` ou `economia`, fornecido por `base/icones.js`.
+- No centro, o nome da movimentação na primeira linha e `Tipo · DD/MM` na segunda linha.
+- À direita, o valor formatado em moeda, com o sinal correspondente.
+- A estrutura da linha deve ser gerada pelo auxiliar reutilizável `window.LinhaMovimentacao`, definido junto aos ícones em `base/icones.js`; a aparência deve permanecer neutra e consistente entre as telas.

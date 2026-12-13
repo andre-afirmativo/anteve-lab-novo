@@ -73,7 +73,13 @@
           { id: 'mov-14', data: '2026-12-18', nome: 'Trabalho extra previsto', categoria: 'Renda', tipo: 'entrada', valor: 250.00 },
           { id: 'mov-15', data: '2026-12-20', nome: 'Presente', categoria: 'Pessoal', tipo: 'saida', valor: -80.00 },
           { id: 'mov-16', data: '2026-12-24', nome: 'Planejamento de viagem', categoria: 'Lazer', tipo: 'saida', valor: -340.00 },
-          { id: 'mov-17', data: '2026-12-28', nome: 'Rendimento previsto', categoria: 'Renda', tipo: 'entrada', valor: 35.20 }
+          { id: 'mov-17', data: '2026-12-28', nome: 'Rendimento previsto', categoria: 'Renda', tipo: 'entrada', valor: 35.20 },
+          { id: 'mov-18', data: '2026-12-12', nome: 'Café da manhã', categoria: 'Alimentação', tipo: 'saida', tipoLancamento: 'diarios', valor: -18.50 },
+          { id: 'mov-19', data: '2026-12-12', nome: 'Almoço', categoria: 'Alimentação', tipo: 'saida', tipoLancamento: 'diarios', valor: -32.00 },
+          { id: 'mov-20', data: '2026-12-12', nome: 'Transporte', categoria: 'Deslocamento', tipo: 'saida', tipoLancamento: 'diarios', valor: -12.30 },
+          { id: 'mov-21', data: '2026-12-12', nome: 'Lanche', categoria: 'Alimentação', tipo: 'saida', tipoLancamento: 'diarios', valor: -12.00 },
+          { id: 'mov-22', data: '2026-12-09', nome: 'Compra no cartão digital', categoria: 'Cartão', tipo: 'saida', tipoLancamento: 'cartao', valor: -320.00 },
+          { id: 'mov-23', data: '2026-12-14', nome: 'Aporte para reserva', categoria: 'Economia', tipo: 'saida', tipoLancamento: 'economia', valor: -250.00 }
         ]
       }
     ]
