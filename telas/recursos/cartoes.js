@@ -60,16 +60,18 @@
     }
     return {compras:compras,usada:usada,fatura:fatura,disponivel:c.limitCents===undefined?null:limite-usada,percentual:limite>0?Math.min(100,usada/limite*100):0};
   }
+  const CORES_V2=[['grafite','Grafite'],['preto','Preto'],['vermelho','Vermelho'],['verde','Verde'],['roxo','Roxo'],['azul','Azul'],['laranja','Laranja'],['amarelo','Amarelo'],['dourado','Dourado'],['prata','Prata'],['rosa','Rosa'],['azul-marinho','Azul-marinho']];
+  const CHIP_SVG='<svg class="rf__cartao-chip" viewBox="0 0 36 26" width="34" height="24" aria-hidden="true"><rect x="1" y="1" width="34" height="24" rx="5" fill="#d4b872" stroke="#8a7238" stroke-width="1.2"/><path d="M1 9h10M25 9h10M1 17h10M25 17h10M12 1v24M24 1v24" stroke="#8a7238" stroke-width="1"/></svg>';
   function formCartao(c) {
     const data=c&&c.history&&c.history.length?c.history[c.history.length-1].effectiveDate:hoje();
-    const opts=cores.map(function(k){return '<option value="'+k+'" '+((c&&c.color||'grafite')===k?'selected':'')+'>'+({grafite:'Grafite',cinza:'Cinza',prata:'Prata',claro:'Claro'}[k])+'</option>';}).join('');
+    const corAtual=(c&&c.color)||'grafite';
+    const opts=CORES_V2.map(function(par){return '<option value="'+par[0]+'" '+(corAtual===par[0]?'selected':'')+'>'+par[1]+'</option>';}).join('');
     return '<form class="rf__form" data-cartao-form>'
       +'<label>Nome do cartão<input type="text" name="name" maxlength="80" required value="'+esc(c&&c.name||'')+'" placeholder="Ex.: Cartão principal"></label>'
       +'<div class="rf__campos"><label>Fechamento<input type="number" inputmode="numeric" name="closing" min="1" max="31" step="1" required value="'+(c?config(c,hoje()).closingDay:20)+'"></label>'
       +'<label>Vencimento<input type="number" inputmode="numeric" name="due" min="1" max="31" step="1" required value="'+(c?config(c,hoje()).dueDay:5)+'"></label></div>'
       +(c?window.CampoData.html('effective','Vigência dos novos dias',data):'')
       +'<label>Cor do cartão<select name="color">'+opts+'</select></label>'
-      +'<label>Tonalidade<input type="range" name="tone" min="-30" max="30" step="1" value="'+(c&&c.tone||0)+'"></label>'
       +'<label>Limite (R$)<input type="number" inputmode="decimal" name="limit" min="0" step="0.01" placeholder="Opcional" value="'+(c&&c.limitCents!==undefined?(c.limitCents/100).toFixed(2):'')+'"></label>'
       +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-cartao-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+(c?'Salvar cartão':'Cadastrar cartão')+'</button></div></form>';
   }
@@ -79,14 +81,16 @@
       +'<label>Valor (R$)<input type="number" inputmode="decimal" name="amount" min="0.01" step="0.01" required placeholder="0,00"></label>'
       +'<div class="rf__campos">'+window.CampoData.html('date','Data',hoje())+'<label>Parcelas<input type="number" inputmode="numeric" name="installments" min="1" max="36" step="1" value="1" required></label></div>'
       +'<label>Modo do valor<select name="mode"><option value="total">Valor total</option><option value="per-installment">Valor por parcela</option></select></label>'
-      +'<button class="rf__botao" type="submit">Registrar compra</button></form>';
+      +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-cartao-cancelar>Cancelar</button><button class="rf__botao" type="submit">Registrar compra</button></div></form>';
   }
   function render() {
     if(!tela)return;
     const lista=dados();
     const cards=lista.map(function(c){
       const r=resumoCartao(c),cfg=config(c,hoje()),tone=esc(c.color||'grafite');
-      const available=r.disponivel===null?'<strong>—</strong>':moeda.format(Math.max(0,r.disponivel)/100);
+      const excedido=c.limitCents!==undefined&&r.usada>c.limitCents?r.usada-c.limitCents:0;
+      const dispClasse=r.disponivel===null?'':(r.disponivel<=0?'val--neg':'val--pos');
+      const available=r.disponivel===null?'—':moeda.format(Math.max(0,r.disponivel)/100);
       const compras=r.compras.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
       const due=mesRef()+'-'+String(cfg.dueDay).padStart(2,'0');
       const faturas='<details class="rf__manage"><summary>Faturas do mês · 1</summary><div class="rf__manage-body"><div class="rf__metric-row"><span>Vencimento</span><strong>'+dataBR(due)+'</strong></div><div class="rf__metric-row"><span>Valor da fatura</span><strong>'+moeda.format(r.fatura/100)+'</strong></div></div></details>';
@@ -102,20 +106,23 @@
       });
       upcoming.sort(function(a,b){return a.date.localeCompare(b.date);});
       const futureList='<details class="rf__manage"><summary>Próximas faturas · '+upcoming.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(upcoming.map(function(p){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-p.amountCents/100},{clicavel:false})+'</li>';}).join('')||'<li class="rf__vazio">Nenhuma fatura futura registrada.</li>')+'</ul></div></details>';
-      return '<article class="rf__cartao rf__cartao--'+tone+'"><div class="rf__cartao-topo"><strong>'+esc(c.name)+'</strong>'+window.ICONES.cartao+'</div>'
-        +'<div class="rf__cartao-dias"><div><small>Fechamento</small><strong>Dia '+cfg.closingDay+'</strong></div><div><small>Vencimento</small><strong>Dia '+cfg.dueDay+'</strong></div></div>'
-        +'<div class="rf__cartao-metricas"><div><small>Fatura do mês</small><strong>'+moeda.format(r.fatura/100)+'</strong></div><div><small>Limite disponível</small><strong>'+available+'</strong></div></div>'
-        +(c.limitCents===undefined?'<p class="rf__nota">Limite não informado.</p>':'<div class="rf__progresso"><div class="rf__trilho"><span style="width:'+r.percentual.toFixed(1)+'%"></span></div><div class="rf__cartao-limites"><span>Total: '+moeda.format(c.limitCents/100)+'</span><span>Utilizado: '+moeda.format(r.usada/100)+'</span></div></div>')
+      const inlineForm=cartaoAtual===c.id?(formulario==='editar'?formCartao(c):formulario==='compra'?formCompra(c):''):'';
+      return '<article class="rf__cartao rf__cartao--'+tone+'"><div class="rf__cartao-topo"><strong>'+esc(c.name)+'</strong>'+CHIP_SVG+'</div>'
+        +'<div class="rf__cartao-dias"><div><small>Fechamento</small><strong>Dia '+cfg.closingDay+'</strong></div><div class="rf__cartao-dir"><small>Vencimento</small><strong>Dia '+cfg.dueDay+'</strong></div></div>'
+        +'<div class="rf__cartao-metricas"><div><small>Fatura do mês</small><strong>'+moeda.format(r.fatura/100)+'</strong></div><div class="rf__cartao-dir"><small>Limite disponível</small><strong class="'+dispClasse+'">'+available+'</strong></div></div>'
+        +(c.limitCents===undefined?'<p class="rf__nota">Limite não informado.</p>':'<div class="rf__progresso"><div class="rf__trilho"><span style="width:'+r.percentual.toFixed(1)+'%"></span></div><div class="rf__cartao-limites"><span>Total: '+moeda.format(c.limitCents/100)+'</span><span>Utilizado: '+moeda.format(r.usada/100)+'</span></div>'+(excedido>0?'<p class="rf__cartao-excedido">Limite estimado excedido em <strong>'+moeda.format(excedido/100)+'</strong>.</p>':'')+'</div>')
         +'<div class="ct__barra-icones"><button type="button" class="ct__btn-icone" data-cartao-editar="'+c.id+'" aria-label="Editar cartão" title="Editar cartão">'+IC_CARTAO.editar+'</button><button type="button" class="ct__btn-icone'+(excluirId===c.id?' ct__btn-icone--confirmar':'')+'" data-cartao-excluir="'+c.id+'" aria-label="'+(excluirId===c.id?'Toque novamente para confirmar exclusão':'Excluir cartão')+'" title="'+(excluirId===c.id?'Confirmar exclusão':'Excluir cartão')+'">'+IC_CARTAO.excluir+(excluirId===c.id?'<span class="ct__confirmar-txt">Confirmar?</span>':'')+'</button></div>'
+        +inlineForm
         +'<details class="rf__manage"><summary>Registrar compra</summary><div class="rf__manage-body"><button type="button" class="rf__texto-botao" data-cartao-compra="'+c.id+'">Registrar compra</button></div></details>'
         +faturas+purchaseList+futureList+'</article>';
     }).join('');
-    tela.corpo.innerHTML='<section class="rf"><button class="rf__botao" type="button" data-cartao-novo>Cadastrar cartão</button><h3 class="rf__titulo-secao">Meus cartões</h3>'
+    tela.corpo.innerHTML='<section class="rf"><button class="rf__botao" type="button" data-cartao-novo>Cadastrar cartão</button>'
+      +(formulario==='novo'?formCartao(null):'')
+      +'<h3 class="rf__titulo-secao">Meus cartões</h3>'
       +(cards||'<p class="rf__vazio">Nenhum cartão ativo cadastrado.</p>')
-      +(formulario==='novo'?formCartao(null):formulario==='editar'?formCartao(lista.find(function(c){return c.id===cartaoAtual;})):formulario==='compra'?formCompra(lista.find(function(c){return c.id===cartaoAtual;})):'')
-
       +'</section>';
     window.CampoData.iniciar(tela.corpo);
+    if(formulario){const f=tela.corpo.querySelector('[data-cartao-form],[data-compra-cartao]');if(f&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'});}
   }
   function submit(e) {
     const cardForm=e.target.closest('[data-cartao-form]');
@@ -124,15 +131,30 @@
       const nome=cardForm.elements.name.value.trim(),closing=Number(cardForm.elements.closing.value),due=Number(cardForm.elements.due.value);
       const color=cardForm.elements.color.value,limit=cardForm.elements.limit.value;
       if(!nome||closing<1||closing>31||due<1||due>31)return;
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          if(!Array.isArray(l.cards))l.cards=[];
+          const existing=cartaoAtual?l.cards.find(function(x){return x.id===cartaoAtual;}):null;
+          if(existing){
+            existing.name=nome;existing.closingDay=closing;existing.dueDay=due;existing.color=color;
+            if(limit!=='')existing.limitCents=centavos(limit);
+          }else{
+            const novo={id:'cartao-'+Date.now(),name:nome,closingDay:closing,dueDay:due,color:color};
+            if(limit!=='')novo.limitCents=centavos(limit);
+            l.cards.push(novo);
+          }
+        });
+        formulario='';cartaoAtual=null;render();return;
+      }
       const lista=dados(),c=lista.find(function(x){return x.id===cartaoAtual;});
       if(c){
         if(closing!==config(c,hoje()).closingDay||due!==config(c,hoje()).dueDay){
           c.history=c.history||[];c.history.push({closingDay:closing,dueDay:due,effectiveDate:cardForm.elements.effective.value});
         }
-        c.name=nome;c.color=color;c.tone=Number(cardForm.elements.tone.value)||0;
+        c.name=nome;c.color=color;
         if(limit!=='')c.limitCents=centavos(limit);
       }else{
-        lista.push({id:'cartao-'+Date.now(),name:nome,closingDay:closing,dueDay:due,color:color,tone:Number(cardForm.elements.tone.value)||0,limitCents:limit===''?undefined:centavos(limit),purchases:[],history:[]});
+        lista.push({id:'cartao-'+Date.now(),name:nome,closingDay:closing,dueDay:due,color:color,limitCents:limit===''?undefined:centavos(limit),purchases:[],history:[]});
       }
       marcarAlteracao();formulario='';cartaoAtual=null;render();return;
     }
@@ -143,6 +165,13 @@
       if(!c)return;
       const amount=Number(buy.elements.amount.value),installments=Number(buy.elements.installments.value);
       if(!Number.isFinite(amount)||amount<=0||!Number.isInteger(installments)||installments<1||installments>36)return;
+      if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
+        window.MotorSync.mutarLedger(function(l){
+          if(!Array.isArray(l.purchases))l.purchases=[];
+          l.purchases.push({id:'compra-'+Date.now(),cardId:c.id,description:buy.elements.description.value.trim(),date:buy.elements.date.value,amountCents:centavos(amount),installments:installments,amountMode:buy.elements.mode.value==='per-installment'?'parcela':'total'});
+        });
+        formulario='';cartaoAtual=null;render();return;
+      }
       c.purchases.push({id:'compra-'+Date.now(),description:buy.elements.description.value.trim(),date:buy.elements.date.value,amountCents:centavos(amount),installments:installments,installmentMode:buy.elements.mode.value});
       marcarAlteracao();
       formulario='';cartaoAtual=null;render();
@@ -150,8 +179,8 @@
   }
   function click(e){
     const t=e.target.closest('[data-cartao-novo]');if(t){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='novo';cartaoAtual=null;render();return;}
-    const ed=e.target.closest('[data-cartao-editar]');if(ed){clearTimeout(confirmarTimer);excluirId=null;formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
-    const pu=e.target.closest('[data-cartao-compra]');if(pu){clearTimeout(confirmarTimer);excluirId=null;formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
+    const ed=e.target.closest('[data-cartao-editar]');if(ed){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
+    const pu=e.target.closest('[data-cartao-compra]');if(pu){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
     const de=e.target.closest('[data-cartao-excluir]');if(de){const id=de.dataset.cartaoExcluir;if(excluirId===id){clearTimeout(confirmarTimer);const a=dados(),i=a.findIndex(function(x){return x.id===id;});if(i>=0)a.splice(i,1);marcarAlteracao();formulario='';cartaoAtual=null;excluirId=null;render();return;}clearTimeout(confirmarTimer);excluirId=id;render();confirmarTimer=setTimeout(function(){excluirId=null;if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();},4500);return;}
     if(e.target.closest('[data-cartao-cancelar]')){clearTimeout(confirmarTimer);formulario='';excluirId=null;render();return;}
   }

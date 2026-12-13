@@ -463,3 +463,25 @@
 .ct__item-topo>.ct__faixa{display:flex;justify-content:flex-start;overflow:hidden}
 .ct__item-topo>.ct__faixa strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ct__item-topo>.ct__acessar{display:inline-flex;align-items:center;justify-content:center}
+
+/* Cartões — 12 cores oficiais V2 + alinhamentos e aviso de limite excedido */
+.rf__cartao-dir{text-align:right}
+.rf__cartao-excedido{margin-top:6px;font-size:.8125rem;color:var(--color-negative)}
+.rf__cartao--grafite{background:linear-gradient(145deg,#2b2e35,#1b1d22);color:#f3f3f6}
+.rf__cartao--preto{background:linear-gradient(145deg,#191a1f,#0c0d10);color:#f3f3f6}
+.rf__cartao--vermelho{background:linear-gradient(145deg,#a92632,#6e1620);color:#fff}
+.rf__cartao--verde{background:linear-gradient(145deg,#1d7a4f,#114c31);color:#fff}
+.rf__cartao--roxo{background:linear-gradient(145deg,#6f3bb3,#462278);color:#fff}
+.rf__cartao--azul{background:linear-gradient(145deg,#1f5fc4,#123a7d);color:#fff}
+.rf__cartao--laranja{background:linear-gradient(145deg,#c9560a,#8f3904);color:#fff}
+.rf__cartao--amarelo{background:linear-gradient(145deg,#b58812,#7d5c09);color:#fff}
+.rf__cartao--dourado{background:linear-gradient(145deg,#a88532,#6e551c);color:#fff}
+.rf__cartao--prata{background:linear-gradient(145deg,#666d78,#424750);color:#fff}
+.rf__cartao--rosa{background:linear-gradient(145deg,#b83a74,#7a214b);color:#fff}
+.rf__cartao--azul-marinho{background:linear-gradient(145deg,#1c3264,#0f1d3d);color:#fff}
+/* Diários — grade 2x2 oficial V2 */
+.rf__diarios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rf__diarios-kpi{padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);display:flex;flex-direction:column;gap:4px}
+.rf__diarios-kpi span{font-size:.78125rem;color:var(--color-text-muted)}
+.rf__diarios-kpi strong{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.rf__trilho--diarios span{background:var(--color-daily)!important}
