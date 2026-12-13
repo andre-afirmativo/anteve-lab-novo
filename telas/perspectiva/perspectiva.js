@@ -58,5 +58,11 @@
     if (estado.container && estado.container.querySelector('.perspectiva')) render(estado.container);
   });
 
+  document.addEventListener('motor-principal-atualizado', function () {
+    if (estado.container && estado.container.querySelector('.perspectiva')) render(estado.container);
+  });
+  document.addEventListener('motor-sync-dados-carregados', function () {
+    if (estado.container && estado.container.querySelector('.perspectiva')) render(estado.container);
+  });
   window.Perspectiva = { render: render };
 })();

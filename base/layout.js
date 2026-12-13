@@ -1,5 +1,5 @@
 (function(){let done=false;function remove(){const s=document.getElementById('anteve-splash');if(s&&s.parentNode)s.parentNode.removeChild(s)}function liberar(){if(done)return;done=true;const s=document.getElementById('anteve-splash');if(!s)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){remove();return}s.setAttribute('data-finished','');s.addEventListener('transitionend',remove,{once:true});window.setTimeout(remove,260)}window.AnteveSplash=Object.freeze({liberar:liberar})})();
-window.ANTEVE_LAB={appName:'Antevê',version:'v0.79',previousVersion:'v0.78',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê',version:'v0.80',previousVersion:'v0.79',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 
 (function(){
   function dataISO(value){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -33,3 +33,28 @@ function renderAppShell(activeId){
  if(window.AnteveInteligente)window.AnteveInteligente.iniciar();
  if(typeof window.renderCabecalho==='function')window.renderCabecalho(activeId||'meu-mes');
 }
+
+/* Auto-ocultar global (3,5s) para mensagens de status/aviso no app */
+(function(){
+  if(typeof MutationObserver!=='function')return;
+  const timers=new WeakMap();
+  function agendar(el){
+    if(!el||!el.textContent||!el.textContent.trim())return;
+    if(el.id==='anteve-splash'||el.classList.contains('anteve-birthday-overlay'))return;
+    clearTimeout(timers.get(el));
+    timers.set(el,setTimeout(function(){if(el.isConnected){el.textContent='';el.classList.remove('rec__aviso--visivel');}},3500));
+  }
+  function boot(){
+    if(!document.body)return;
+    new MutationObserver(function(recs){
+      recs.forEach(function(r){
+        const el=r.target&&r.target.nodeType===3?r.target.parentElement:r.target;
+        if(el&&el.closest){
+          const st=el.closest('[role="status"],.ml__note,.rec__aviso,.mm__atividades-aviso');
+          if(st)agendar(st);
+        }
+      });
+    }).observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();

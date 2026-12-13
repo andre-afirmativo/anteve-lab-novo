@@ -89,15 +89,43 @@
     if (!item || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.data || ''))) return null;
     if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
       const id = String(item.id || ('mov-' + Date.now()));
+      const sym = item.simbolo || item.icone || item.symbol;
+      if (item.tipoLancamento === 'cartao' || item.tipo === 'cartao') {
+        const cardId = String(item.cartao || item.cardId || '');
+        const installments = Math.max(1, Math.min(36, parseInt(item.parcelas || item.installments || 1, 10) || 1));
+        const compra = {
+          id: 'compra-' + Date.now(),
+          cardId: cardId,
+          description: String(item.nome || 'Compra no cartão').trim(),
+          date: String(item.data),
+          amountCents: Math.max(1, Math.round(Math.abs(Number(item.valor) || 0) * 100)),
+          installments: installments,
+          amountMode: (item.modalidade === 'parcela' || item.amountMode === 'parcela') ? 'parcela' : 'total'
+        };
+        if (simboloValido(sym)) compra.symbol = String(sym).trim();
+        const okC = window.MotorSync.mutarLedger(function (l) {
+          if (!Array.isArray(l.purchases)) l.purchases = [];
+          if (!compra.cardId && Array.isArray(l.cards) && l.cards[0]) compra.cardId = l.cards[0].id;
+          l.purchases.push(compra);
+        });
+        return okC ? Object.assign({ id: compra.id }, item) : null;
+      }
+      const freq = item.frequencia || 'unico';
       const novo = {
         id: id,
         type: tipoParaV2(item),
         description: String(item.nome || 'Lançamento').trim(),
         date: String(item.data),
         amountCents: Math.max(1, Math.round(Math.abs(Number(item.valor) || 0) * 100)),
-        frequency: item.frequencia || 'unico'
+        frequency: freq
       };
-      if (simboloValido(item.icone || item.symbol || item.categoria)) novo.symbol = String(item.icone || item.symbol || item.categoria).trim();
+      if (item.termino && /^\d{4}-\d{2}-\d{2}$/.test(String(item.termino))) novo.endDate = String(item.termino);
+      if (freq === 'parcelado') {
+        novo.installments = Math.max(2, Math.min(360, parseInt(item.parcelas || item.installments || 2, 10) || 2));
+        novo.amountMode = (item.modalidade === 'parcela' || item.amountMode === 'parcela') ? 'parcela' : 'total';
+      }
+      if (item.orcamento && novo.type === 'Diários') novo.budgetId = String(item.orcamento);
+      if (simboloValido(sym)) novo.symbol = String(sym).trim();
       const ok=window.MotorSync.mutarLedger(function (l) {
         if (!Array.isArray(l.records)) l.records = [];
         l.records.forEach(function (r) { if (r && r.symbol !== undefined && !simboloValido(r.symbol)) delete r.symbol; });
@@ -1197,11 +1225,11 @@ function calcularDadosFinanceiros(source,reference){
  const today=dataLocalISO(reference),year=Number(today.slice(0,4));
  if(year<MIN_YEAR||year>9998)throw Error('Ano de referência fora do intervalo do motor financeiro.');
  const input={records:Array.isArray(source.records)?source.records:[],cards:Array.isArray(source.cards)?source.cards:[],purchases:Array.isArray(source.purchases)?source.purchases:[],...(Array.isArray(source.budgets)?{budgets:source.budgets}:{})};
- const finalDate=year+'-12-31',projection=projectLedger(input,MIN_DATE,finalDate,0);
+ const finalDate=(year+1)+'-12-31',projection=projectLedger(input,MIN_DATE,finalDate,0);
  const saldoPorDia=new Map(projection.daily.map(day=>[day.date,day.balanceCents])),eventosPorMes=new Map();
  projection.occurrences.forEach(row=>{const key=row.date.slice(0,7);if(!eventosPorMes.has(key))eventosPorMes.set(key,[]);eventosPorMes.get(key).push(row);});
  const meses=[],mesesPorChave=new Map();
- for(let ano=MIN_YEAR;ano<=year;ano++)for(let mes=1;mes<=12;mes++){
+ for(let ano=MIN_YEAR;ano<=year+1;ano++)for(let mes=1;mes<=12;mes++){
   const start=mesInicio(ano,mes),end=mesFim(ano,mes),previous=start===MIN_DATE?null:addDays(start,-1);
   const initialCents=previous===null?projection.openingCents:(saldoPorDia.get(previous)??projection.openingCents);
   const forecastCents=saldoPorDia.get(end);
@@ -1216,11 +1244,19 @@ function calcularDadosFinanceiros(source,reference){
   const item={ano:ano,mes:mes,resumo:{inicial:initialCents/100,saldo:currentCents===null?null:currentCents/100,previsto:forecastCents/100},serieSaldo:serieSaldo,movimentacoes:movimentacoes};
   meses.push(item);mesesPorChave.set(start.slice(0,7),item);
  }
- const previsoesMensais=Array.from({length:12},(_,index)=>{const mes=index+1,key=String(year).padStart(4,'0')+'-'+String(mes).padStart(2,'0'),item=mesesPorChave.get(key);return {ano:year,mes:mes,previsto:item?item.resumo.previsto:0};});
+ const previsoesMensais=[];
+ for(let ano=Math.max(MIN_YEAR,year-1);ano<=year+1;ano++)for(let mes=1;mes<=12;mes++){const key=String(ano).padStart(4,'0')+'-'+String(mes).padStart(2,'0'),item=mesesPorChave.get(key);previsoesMensais.push({ano:ano,mes:mes,previsto:item?item.resumo.previsto:0});}
  const atual=mesesPorChave.get(today.slice(0,7)),startAtual=mesInicio(year,Number(today.slice(5,7))),endAtual=mesFim(year,Number(today.slice(5,7)));
  const projecaoAtual=projectLedger(input,startAtual,endAtual,0);
  const relatorioAtual=monthlyFinancialReport(input,startAtual,endAtual,projecaoAtual);
- const dashboard={receitas:relatorioAtual.Entrada/100,despesas:(relatorioAtual['Saída']+relatorioAtual['Diários']+relatorioAtual.Cartão)/100,saldo:atual&&atual.resumo.saldo!==null?atual.resumo.saldo:0,economia:relatorioAtual.Economias/100,categorias:[]};
+ const porDesc=new Map();
+ (projecaoAtual.occurrences||[]).forEach(row=>{
+  if(row.type==='Entrada'||row.type==='Economias')return;
+  const nome=String(row.description||row.type||'Outros').trim();
+  porDesc.set(nome,(porDesc.get(nome)||0)+(Number(row.amountCents)||0));
+ });
+ const categorias=Array.from(porDesc.entries()).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([nome,cents])=>({nome:nome,valor:cents/100}));
+ const dashboard={receitas:relatorioAtual.Entrada/100,despesas:(relatorioAtual['Saída']+relatorioAtual['Diários']+relatorioAtual.Cartão)/100,saldo:atual&&atual.resumo.saldo!==null?atual.resumo.saldo:0,economia:relatorioAtual.Economias/100,categorias:categorias};
  return {meses:meses,previsoesMensais:previsoesMensais,dashboard:dashboard,projection:projection};
 }
 function validarLedgerOficial(source){
