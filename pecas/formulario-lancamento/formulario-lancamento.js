@@ -49,7 +49,7 @@
     atual=atual||{};
     const config=TIPOS[tipoAtual],titulo=idEdicao?'Editar lançamento':config.titulo;
     const data=atual.data||(window.MeuMes&&window.MeuMes.dataSelecionada?window.MeuMes.dataSelecionada():hojeISO());
-    const valor=atual.valor==null?'':Math.abs(Number(atual.valor));
+    const numeroValor=Number(atual.valor);const valor=atual.valor==null?'':(Number.isFinite(numeroValor)?Math.abs(numeroValor).toFixed(2):'');
     const frequencia=atual.frequencia||'unico';
     const exigeParcelas=tipoAtual==='cartao'||frequencia==='parcelado';
     const permiteTermino=['diaria','semanal','mensal'].indexOf(frequencia)>=0;
@@ -115,7 +115,8 @@
     }
   }
   function abrir(tipo,item){
-    tipoAtual=TIPOS[tipo]?tipo:'saida';idEdicao=item&&item.id?item.id:null;
+    const tipoNormalizado=TIPOS[tipo]?tipo:((item&&item.tipoLancamento==='normal')?(item.tipo==='entrada'?'entrada':'saida'):((item&&item.tipo==='entrada')?'entrada':'saida'));
+    tipoAtual=tipoNormalizado;idEdicao=item&&item.id?item.id:null;
     tipoAberto=false;simboloAtual=item&&item.simbolo?item.simbolo:'';
     const view=obterTela();renderizar(view,item||{});view.abrir();
   }
@@ -164,13 +165,8 @@
     const antigo=idEdicao?localizarItem(dados,idEdicao):null,mesDestino=localizarMes(dados,data,true);
     if(!mesDestino){erro.textContent='A data informada não é válida.';return;}
     if(window.MotorPrincipal){
-      if(antigo&&antigo.mes===mesDestino){
-        ['parcelas','modalidade','cartao','contaEconomia','orcamento'].forEach(function(chave){delete antigo.item[chave];});
-        window.MotorPrincipal.atualizarMovimentacao(idEdicao,registro);
-      }else{
-        if(antigo)window.MotorPrincipal.excluirMovimentacao(idEdicao);
-        window.MotorPrincipal.adicionarMovimentacao(registro);
-      }
+      if(antigo){const atualizado=window.MotorPrincipal.atualizarMovimentacao(idEdicao,registro);if(!atualizado){erro.textContent='Não foi possível localizar e atualizar o lançamento original. Nenhuma alteração foi confirmada.';return;}}
+      else{const criado=window.MotorPrincipal.adicionarMovimentacao(registro);if(!criado){erro.textContent='Não foi possível salvar o lançamento. Tente novamente.';return;}}
     }else if(antigo){
       if(antigo.mes===mesDestino){
         ['parcelas','modalidade','cartao','contaEconomia','orcamento'].forEach(function(chave){delete antigo.item[chave];});
