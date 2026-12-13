@@ -48,7 +48,7 @@
       +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-economia-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+titulo+'</button></div></form>';
   }
   const IC_EXCLUIR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
-  let excluir=null;
+  let excluir=null,manterAberto=false;
   function linhaRegisto(x){
     return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:x.id,nome:x.descricao,data:x.data,tipo:'saida',tipoLancamento:'economia',valor:(x.tipo==='retirada'?-1:1)*x.valorCents/100},{clicavel:false})+'</div>'
       +(x.tipo==='retirada'&&!x.revertida?'<button class="rf__texto-botao" type="button" data-economia-reverter="'+esc(x.id)+'">Reverter retirada</button>':'')
@@ -71,7 +71,7 @@
       +'<div class="rf__acoes-duplas"><button type="button" class="rf__botao" data-economia-acao="deposito">+ Guardar</button><button type="button" class="rf__botao rf__botao--secundario" data-economia-acao="retirada">↗ Retirar</button></div>'
       +'<p class="rf__nota">Retirado: <strong>'+moeda.format(r.retiradas/100)+'</strong></p>'
       +(formulario?formularioHTML(formulario):'')
-      +'<details class="rf__manage"'+(excluir?' open':'')+'><summary>Registros de Economias · '+historyDeposit.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(historyDeposit.map(linhaRegisto).join('')||'<li class="rf__vazio">Nenhum depósito registrado neste mês.</li>')+'</ul></div></details>'
+      +'<details class="rf__manage"'+((excluir||manterAberto)?' open':'')+'><summary>Registros de Economias · '+historyDeposit.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(historyDeposit.map(linhaRegisto).join('')||'<li class="rf__vazio">Nenhum depósito registrado neste mês.</li>')+'</ul></div></details>'
       +'<details class="rf__manage"><summary>Retiradas de Economias · '+historyWithdraw.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(historyWithdraw.map(linhaRegisto).join('')||'<li class="rf__vazio">Nenhuma retirada registrada neste mês.</li>')+'</ul></div></details>'
       +(reverter?'<div class="rf__confirmar"><p>O valor de '+moeda.format(reverter.valorCents/100)+' voltará às Economias.</p><button type="button" class="rf__botao rf__botao--secundario" data-economia-cancelar-reversao>Cancelar</button><button type="button" class="rf__texto-botao" data-economia-confirmar-reversao>Reverter retirada</button></div>':'')
       +'</section>';
@@ -132,9 +132,10 @@
     }
     const slider=e.target.closest('[data-economia-slider]');
     if(slider)alterar({target:slider,closest:function(){return slider;}});
-    const exc=e.target.closest('[data-economia-excluir]');if(exc){excluir=dados().registros.find(function(x){return x.id===exc.dataset.economiaExcluir;})||null;render();return;}
+    const exc=e.target.closest('[data-economia-excluir]');if(exc){manterAberto=true;excluir=dados().registros.find(function(x){return x.id===exc.dataset.economiaExcluir;})||null;render();return;}
     if(e.target.closest('[data-economia-cancelar-exclusao]')){excluir=null;render();return;}
     if(e.target.closest('[data-economia-confirmar-exclusao]')&&excluir){
+      manterAberto=true;
       const alvoId=excluir.id,alvoVal=excluir.valorCents/100;
       if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.mutarLedger==='function'){
         window.MotorSync.mutarLedger(function(l){
@@ -157,7 +158,7 @@
       dados().totalGuardado+=reverter.valorCents/100;reverter.revertida=true;reverter=null;if(window.MotorPrincipal)window.MotorPrincipal.marcarAlteracao();render();
     }
   }
-  function abrir(){limparTemporizador();percentualRascunho=null;tela=window.TelaInterna.abrir('Economia','economia');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);tela.el.addEventListener('input',alterar);formulario='';reverter=null;excluir=null;render();}
+  function abrir(){limparTemporizador();percentualRascunho=null;tela=window.TelaInterna.abrir('Economia','economia');if(!tela)return;tela.el.addEventListener('click',clicar);tela.el.addEventListener('submit',submit);tela.el.addEventListener('input',alterar);formulario='';reverter=null;excluir=null;manterAberto=false;render();}
   document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('economia'))render();});
   document.addEventListener('tela-interna-saiu',function(evento){if(evento.detail&&evento.detail.id==='economia'){limparTemporizador();percentualRascunho=null;}});
   window.SubtelaEconomia={abrir:abrir};
