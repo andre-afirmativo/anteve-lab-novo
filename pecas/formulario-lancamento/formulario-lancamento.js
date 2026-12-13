@@ -75,7 +75,7 @@
       '<div class="flf__campos-duplos"><label class="flf__campo"><span>Parcelas</span><input name="parcelas" type="number" inputmode="numeric" min="1" max="600" step="1" required value="'+escapar(atual.parcelas||1)+'"></label>'+
       '<label class="flf__campo"><span>Modalidade</span>'+opcoesSelect('modoValor',[['parcela','Valor da parcela'],['total','Valor total']],atual.modoValor||'parcela')+'</label></div>':'';
     view.el.setAttribute('aria-label',titulo);
-    const tituloInterno=view.el.querySelector('.tc__titulo');if(tituloInterno)tituloInterno.textContent=titulo;
+    const tituloInterno=view.el.querySelector('.tc__titulo');if(tituloInterno)tituloInterno.textContent='';
     view.corpo.innerHTML='<form class="flf__form" novalidate>'+
       '<div class="flf__tipo-wrap"><button type="button" class="flf__tipo-atual" data-flf-tipo-toggle aria-expanded="'+tipoAberto+'">'+
       '<span class="flf__tipo-label">Tipo</span><span class="flf__tipo-valor"><span class="flf__tipo-icone">'+iconeTipo(tipoAtual)+'</span><strong>'+config.nome+'</strong></span>'+
