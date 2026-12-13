@@ -492,3 +492,5 @@
 
 .mm__grafico-semana{overflow:visible}
 .mm__grafico{margin-inline:calc(var(--space-4) * -1);width:calc(100
+.mm__grafico-semana{overflow:visible}
+.mm__grafico{margin-inline:calc(var(--space-4) * -1);width:calc(100% + var(--space-4) * 2)}
