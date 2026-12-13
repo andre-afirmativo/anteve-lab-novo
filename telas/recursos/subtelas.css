@@ -456,3 +456,10 @@
 .rf__dados dt,.rf__dados dd,.rf__resumo span,.rf__resumo strong,.rf__destaque span,.rf__destaque strong,.rf__calc-resultado span,.rf__calc-resultado strong,.ct-det__metrica span,.ct-det__metrica strong{width:100%;text-align:center}
 .ct-rv__linhas p{justify-content:center;text-align:center}
 .ct-rv__linhas strong{text-align:center}
+
+/* v0.53 — faixa da conta e botão de acesso em colunas equivalentes. */
+.ct__item-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:10px}
+.ct__item-topo>.ct__faixa,.ct__item-topo>.ct__acessar{width:100%;min-width:0;min-height:44px;height:44px;box-sizing:border-box}
+.ct__item-topo>.ct__faixa{display:flex;justify-content:flex-start;overflow:hidden}
+.ct__item-topo>.ct__faixa strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct__item-topo>.ct__acessar{display:inline-flex;align-items:center;justify-content:center}

@@ -82,6 +82,16 @@
   }
 
   function abrir(id) { telas[id] && telas[id].abrir(); }
+  function fecharTodas() {
+    Object.entries(telas).forEach(([id, tela]) => {
+      const estavaAberta = tela.el.classList.contains('tc--aberta');
+      tela.anterior = null;
+      tela.el.classList.remove('tc--aberta');
+      if (estavaAberta) document.dispatchEvent(new CustomEvent('tela-cheia-fechada', { detail: { id } }));
+    });
+    document.querySelectorAll('.tc--aberta').forEach(el => el.classList.remove('tc--aberta'));
+    document.body.classList.remove('tc-bloqueio');
+  }
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -91,5 +101,5 @@
 
   document.addEventListener('alertas-atualizados', atualizarBadges);
 
-  window.TelaCheia = { criar, abrir, ICONES, atualizarBadges };
+  window.TelaCheia = { criar, abrir, fecharTodas, ICONES, atualizarBadges };
 })();

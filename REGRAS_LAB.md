@@ -89,3 +89,10 @@ As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o
 - `motor/principal.js` centraliza movimentações, resumos, Cartões, Diários, Economia e alertas sobre `window.DADOS_FICTICIOS`.
 - `motor/contas.js` administra exclusivamente Contas, Renda Fixa e Renda Variável, sem dependência do MotorPrincipal.
 - `motor/sync.js` mantém cache local separado por UID, debounce de 2000 ms e hash SHA-256 do JSON canônico; em `*.workers.dev`, usa `/api/v49/` com cookie de sessão, revisão/geração e recursos financeiros; em `github.io`, permanece demonstrativo.
+
+
+### Regra 17 — Menu inferior sempre soberano
+- A seleção de qualquer aba principal pelo Menu inferior encerra, sem restaurar camadas anteriores, todas as telas e modais abertos: `.tc--aberta`, `TelaInterna`, `AlertasFinanceiros`, `FolhaLancamentos` e `MenuLateral`.
+- Após o encerramento, a aba escolhida é renderizada imediatamente; o estado ativo do Menu inferior é atualizado e a rolagem retorna ao topo.
+- Cabeçalho e Menu inferior permanecem fixos e acessíveis enquanto telas internas e modais estiverem abertos. O conteúdo de fundo não pode rolar; a rolagem deve ocorrer somente no conteúdo interno da camada.
+- A navegação usa a casca global existente, sem criar Cabeçalho, Menu inferior ou Menu lateral duplicados.

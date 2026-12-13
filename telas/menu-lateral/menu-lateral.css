@@ -62,3 +62,21 @@
 .ml__pin-form{margin-top:18px;padding:15px;border:1px solid var(--color-border);border-radius:var(--radius-md)}
 .ml__pin-form[hidden]{display:none}
 @media(max-width:380px){.ml__options button{padding:8px 9px}.ml__device{gap:8px}.ml__actions>*{width:100%}}
+
+
+/* Segurança local: modal de PIN e confirmação biométrica do aparelho. */
+.seg__overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);overscroll-behavior:contain}
+.seg__dialog{width:min(100%,380px);display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface);color:var(--color-text);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.seg__dialog h2{font-size:1.2rem;font-weight:750}
+.seg__dialog>p{color:var(--color-text-muted);font-size:.9rem}
+.seg__form{display:flex;flex-direction:column;gap:12px}
+.seg__form input{width:100%;min-height:52px;padding:12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-bg);color:var(--color-text);font:inherit;font-size:1.3rem;letter-spacing:.35em;text-align:center}
+.seg__feedback{min-height:20px;color:var(--color-danger);font-size:.82rem}
+.seg__actions{display:flex;justify-content:flex-end;gap:10px}
+.seg__actions button,.seg__bio{min-height:42px;padding:9px 15px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-muted);color:var(--color-text);font:inherit;font-weight:650;cursor:pointer}
+.seg__actions button[type=submit]{background:var(--color-text);color:var(--color-bg)}
+.seg__bio{width:100%;background:transparent}
+.seg__actions button:disabled,.seg__bio:disabled{opacity:.55;cursor:wait}
+
+
+body.modo-discreto input[name="amount"],body.modo-discreto input[name="valor"],body.modo-discreto input[name="limit"],body.modo-discreto [data-financial-value]{filter:blur(6px);user-select:none}

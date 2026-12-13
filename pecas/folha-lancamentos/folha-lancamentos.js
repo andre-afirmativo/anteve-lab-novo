@@ -37,8 +37,8 @@
     document.dispatchEvent(new CustomEvent('folha-lancamentos', { detail: { aberta } }));
   }
 
-  function abrir() { iniciar(); raiz.classList.add('fl-raiz--aberta'); aviso(true); }
-  function fechar() { if (!raiz) return; raiz.classList.remove('fl-raiz--aberta'); aviso(false); }
+  function abrir() { iniciar(); raiz.classList.add('fl-raiz--aberta'); document.body.classList.add('fl-bloqueio'); aviso(true); }
+  function fechar() { if (!raiz) return; raiz.classList.remove('fl-raiz--aberta'); document.body.classList.remove('fl-bloqueio'); aviso(false); }
   function alternar() { iniciar(); raiz.classList.contains('fl-raiz--aberta') ? fechar() : abrir(); }
 
   function iniciar() {

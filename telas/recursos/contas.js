@@ -321,7 +321,7 @@
 
   function clicar(e) {
     const acessar = e.target.closest('[data-conta-acessar]');
-    if (acessar) { contaAbertaId = acessar.dataset.contaAcessar; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; render(); return; }
+    if (acessar) { const id = acessar.dataset.contaAcessar; const abrirConta = function(){ contaAbertaId = id; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; render(); }; if (window.SegurancaApp && typeof window.SegurancaApp.autorizarConta === 'function') { window.SegurancaApp.autorizarConta().then(function(ok){ if(ok) abrirConta(); }); } else abrirConta(); return; }
 
     const aba = e.target.closest('[data-inv-aba]');
     if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; confirmarExcluir = null; clearTimeout(confirmarTimer); render(); return; }

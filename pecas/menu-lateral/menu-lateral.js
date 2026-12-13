@@ -57,11 +57,13 @@
     atualizarPerfil();
     mostrarSobre(false);
     raiz.classList.add('menu-raiz--aberto');
+    document.body.classList.add('menu-lateral-aberto');
   }
 
   function fechar() {
     if (!raiz) return;
     raiz.classList.remove('menu-raiz--aberto');
+    document.body.classList.remove('menu-lateral-aberto');
   }
 
   function mostrarSobre(sim) {

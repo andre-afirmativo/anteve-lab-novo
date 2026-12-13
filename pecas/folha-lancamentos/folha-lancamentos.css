@@ -127,3 +127,7 @@
 }
 
 .fl__seta { width: 16px; height: 16px; color: var(--color-text-muted); }
+
+
+.fl-raiz--aberta{overscroll-behavior:contain}
+.fl-raiz--aberta .fl__folha{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

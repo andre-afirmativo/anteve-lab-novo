@@ -4,6 +4,8 @@
   let formulario = '';
   let cartaoAtual = null;
   let excluirId = null;
+  let confirmarTimer = null;
+  const IC_CARTAO = {editar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4Z"/></svg>',excluir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>'};
   const moeda = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   const cores = ['grafite','cinza','prata','claro'];
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -96,13 +98,14 @@
         +'<div class="rf__cartao-dias"><div><small>Fechamento</small><strong>Dia '+cfg.closingDay+'</strong></div><div><small>Vencimento</small><strong>Dia '+cfg.dueDay+'</strong></div></div>'
         +'<div class="rf__cartao-metricas"><div><small>Fatura do mês</small><strong>'+moeda.format(r.fatura/100)+'</strong></div><div><small>Limite disponível</small><strong>'+available+'</strong></div></div>'
         +(c.limitCents===undefined?'<p class="rf__nota">Limite não informado.</p>':'<div class="rf__progresso"><div class="rf__trilho"><span style="width:'+r.percentual.toFixed(1)+'%"></span></div><div class="rf__cartao-limites"><span>Total: '+moeda.format(c.limitCents/100)+'</span><span>Utilizado: '+moeda.format(r.usada/100)+'</span></div></div>')
-        +'<details class="rf__manage"><summary>Gerenciar cartão</summary><div class="rf__manage-body"><button type="button" class="rf__texto-botao" data-cartao-compra="'+c.id+'">Registrar compra</button><button type="button" class="rf__texto-botao" data-cartao-editar="'+c.id+'">Editar cartão</button><button type="button" class="rf__texto-botao" data-cartao-excluir="'+c.id+'">Excluir cartão</button></div></details>'
+        +'<div class="ct__barra-icones"><button type="button" class="ct__btn-icone" data-cartao-editar="'+c.id+'" aria-label="Editar cartão" title="Editar cartão">'+IC_CARTAO.editar+'</button><button type="button" class="ct__btn-icone'+(excluirId===c.id?' ct__btn-icone--confirmar':'')+'" data-cartao-excluir="'+c.id+'" aria-label="'+(excluirId===c.id?'Toque novamente para confirmar exclusão':'Excluir cartão')+'" title="'+(excluirId===c.id?'Confirmar exclusão':'Excluir cartão')+'">'+IC_CARTAO.excluir+(excluirId===c.id?'<span class="ct__confirmar-txt">Confirmar?</span>':'')+'</button></div>'
+        +'<details class="rf__manage"><summary>Registrar compra</summary><div class="rf__manage-body"><button type="button" class="rf__texto-botao" data-cartao-compra="'+c.id+'">Registrar compra</button></div></details>'
         +faturas+purchaseList+futureList+'</article>';
     }).join('');
     tela.corpo.innerHTML='<section class="rf"><button class="rf__botao" type="button" data-cartao-novo>Cadastrar cartão</button><h3 class="rf__titulo-secao">Meus cartões</h3>'
       +(cards||'<p class="rf__vazio">Nenhum cartão ativo cadastrado.</p>')
       +(formulario==='novo'?formCartao(null):formulario==='editar'?formCartao(lista.find(function(c){return c.id===cartaoAtual;})):formulario==='compra'?formCompra(lista.find(function(c){return c.id===cartaoAtual;})):'')
-      +(excluirId?'<div class="rf__confirmar"><p>Confirma a exclusão deste cartão?</p><button type="button" class="rf__botao rf__botao--secundario" data-cartao-cancelar>Cancelar</button><button type="button" class="rf__texto-botao" data-cartao-confirmar>Excluir cartão</button></div>':'')
+
       +'</section>';
     window.CampoData.iniciar(tela.corpo);
   }
@@ -138,14 +141,14 @@
     }
   }
   function click(e){
-    const t=e.target.closest('[data-cartao-novo]');if(t){e.preventDefault();formulario='novo';cartaoAtual=null;render();return;}
-    const ed=e.target.closest('[data-cartao-editar]');if(ed){formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
-    const pu=e.target.closest('[data-cartao-compra]');if(pu){formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
-    const de=e.target.closest('[data-cartao-excluir]');if(de){excluirId=de.dataset.cartaoExcluir;render();return;}
-    if(e.target.closest('[data-cartao-cancelar]')){formulario='';excluirId=null;render();return;}
-    if(e.target.closest('[data-cartao-confirmar]')){const a=dados(),i=a.findIndex(function(x){return x.id===excluirId;});if(i>=0)a.splice(i,1);marcarAlteracao();formulario='';excluirId=null;render();}
+    const t=e.target.closest('[data-cartao-novo]');if(t){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='novo';cartaoAtual=null;render();return;}
+    const ed=e.target.closest('[data-cartao-editar]');if(ed){clearTimeout(confirmarTimer);excluirId=null;formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
+    const pu=e.target.closest('[data-cartao-compra]');if(pu){clearTimeout(confirmarTimer);excluirId=null;formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}
+    const de=e.target.closest('[data-cartao-excluir]');if(de){const id=de.dataset.cartaoExcluir;if(excluirId===id){clearTimeout(confirmarTimer);const a=dados(),i=a.findIndex(function(x){return x.id===id;});if(i>=0)a.splice(i,1);marcarAlteracao();formulario='';cartaoAtual=null;excluirId=null;render();return;}clearTimeout(confirmarTimer);excluirId=id;render();confirmarTimer=setTimeout(function(){excluirId=null;if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();},4500);return;}
+    if(e.target.closest('[data-cartao-cancelar]')){clearTimeout(confirmarTimer);formulario='';excluirId=null;render();return;}
   }
-  function abrir(){tela=window.TelaInterna.abrir('Cartões','cartoes');if(!tela)return;tela.el.addEventListener('click',click);tela.el.addEventListener('submit',submit);formulario='';cartaoAtual=null;excluirId=null;render();}
+  function abrir(){clearTimeout(confirmarTimer);confirmarTimer=null;excluirId=null;tela=window.TelaInterna.abrir('Cartões','cartoes');if(!tela)return;tela.el.addEventListener('click',click);tela.el.addEventListener('submit',submit);formulario='';cartaoAtual=null;excluirId=null;render();}
+  document.addEventListener('tela-interna-saiu',function(){clearTimeout(confirmarTimer);confirmarTimer=null;excluirId=null;});
   document.addEventListener('periodo-alterado',function(){if(window.TelaInterna&&window.TelaInterna.estaAtiva('cartoes'))render();});
   window.SubtelaCartoes={abrir:abrir};
 })();
