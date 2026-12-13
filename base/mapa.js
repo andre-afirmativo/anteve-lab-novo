@@ -26,9 +26,15 @@
   if(window.FolhaLancamentos&&typeof window.FolhaLancamentos.fechar==='function')window.FolhaLancamentos.fechar();
   if(window.MenuLateral&&typeof window.MenuLateral.fechar==='function')window.MenuLateral.fechar();
   if(window.TelaInterna&&typeof window.TelaInterna.encerrar==='function')window.TelaInterna.encerrar();
-  if(document.querySelector('.cab')&&window.CabecalhoApp&&typeof window.CabecalhoApp.definirPeriodo==='function'){
-   const modoAtual=aba.id==='perspectiva'?'ano':'mes';
-   window.CabecalhoApp.definirPeriodo(new Date(),modoAtual);
+  if(document.querySelector('.cab')&&window.CabecalhoApp){
+   if(typeof window.CabecalhoApp.definirCentro==='function'){
+    if(aba.id==='recursos')window.CabecalhoApp.definirCentro('titulo','Recursos');
+    else window.CabecalhoApp.definirCentro('calendario');
+   }
+   if(typeof window.CabecalhoApp.definirPeriodo==='function'){
+    const modoAtual=aba.id==='perspectiva'?'ano':'mes';
+    window.CabecalhoApp.definirPeriodo(new Date(),modoAtual);
+   }
   }
   tela.render(principal);atualizarMenuInferior(abaAtiva);
   window.scrollTo(0,0);

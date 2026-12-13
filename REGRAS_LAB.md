@@ -65,3 +65,8 @@ As únicas exceções autorizadas a cobrir o Cabeçalho e o Menu inferior são o
 - **Regra 7 (Proteção contra exclusão acidental):** Todo botão de excluir (lixeira) exige confirmação simples de toque único (1º toque muda para "Confirmar?" por ~4s; 2º toque confirma, sem `window.confirm()`).
 - **Regra 8 (Topo ao navegar):** Ao abrir, sair ou voltar para qualquer página, a rolagem inicia sempre no topo (`window.scrollTo(0, 0)`).
 - **Regra 9 (Voltar ao período atual):** Ao navegar entre as abas principais, o calendário do cabeçalho retorna ao dia/mês/ano atual.
+
+- **Regra 10 (Centro do Cabeçalho Único):** O Cabeçalho único alterna o centro entre dois modos, sem duplicar a peça:
+  - **Modo Calendário:** usado nas telas que dependem de período — Meu Mês, Perspectiva, Dashboard, Tela do Dia, Cartões, Diários, Economia, Cashback, Resumo, Atividades e Exportar informações. Exibe o navegador de período `‹ Dezembro ›` com o seletor `⌄`.
+  - **Modo Título:** usado nas demais telas — Recursos, Contas, Objetivos, Desafios, Calculadoras e simuladores, Notas, Lista de Compras, Lixeira e telas do Menu lateral. Exibe o nome da página centralizado no mesmo eixo do calendário, ocultando o navegador de período.
+  - O Menu permanece à esquerda e as ações Antevê Inteligente e Alerta Financeiro permanecem à direita em ambos os modos.

@@ -37,3 +37,10 @@
 .cab__toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);background:var(--cab-bg);color:var(--cab-text);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);box-shadow:var(--shadow-md);font-size:var(--font-size-sm);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:60}
 .cab__toast--visivel{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:380px){.cab__mes{width:min(250px,calc(100% - 176px))}.cab__mes-nome{font-size:1rem}}
+
+
+/* Centro alternável do cabeçalho único — navegador de período ou título da página. */
+.cab__mes--oculto{display:none!important}
+.cab__titulo-pagina{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,calc(100% - 176px));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:clamp(1rem,4.5vw,1.25rem);font-weight:700;line-height:1.15;pointer-events:none}
+.cab__titulo-pagina[hidden]{display:none!important}
+@media(max-width:380px){.cab__titulo-pagina{width:min(250px,calc(100% - 176px));font-size:1rem}}
