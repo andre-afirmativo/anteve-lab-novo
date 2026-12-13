@@ -145,7 +145,7 @@
             <div class="menu__sobre-linha"><span>Versão atual</span><span>${versao}</span></div>
             <div class="menu__sobre-linha"><span>Versão anterior</span><span>${lab.previousVersion || '—'}</span></div>
             <div class="menu__sobre-linha"><span>Atualização</span><span>${atualizada}</span></div>
-            <div class="menu__sobre-linha"><span>Ambiente</span><span>Dados fictícios</span></div>
+            <div class="menu__sobre-linha"><span>Ambiente</span><span>Antevê</span></div>
           </div>
           <button type="button" class="btn btn--secondary" data-menu-acao="recarregar">
             Forçar atualização (limpar cache)

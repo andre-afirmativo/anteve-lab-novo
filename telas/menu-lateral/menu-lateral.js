@@ -34,6 +34,10 @@ function aplicarAparencia(value){
  const tema=a.theme==='sistema'?'sistema':a.theme==='escuro'||a.theme==='dark'?'escuro':a.theme==='claro'||a.theme==='light'?'claro':'original';
  root.setAttribute('data-tema',tema);
  if(['blue','green','purple'].includes(a.accent))root.setAttribute('data-destaque',a.accent);else root.removeAttribute('data-destaque');
+ root.setAttribute('data-icones',['outline','bold'].includes(a.icons)?a.icons:'standard');
+ root.setAttribute('data-indicadores',['compact','comfortable'].includes(a.indicators)?a.indicators:'standard');
+ root.setAttribute('data-icones-lancamentos',a.customIcons===false?'off':'on');
+ root.setAttribute('data-resumo-padrao',['day','week','month'].includes(a.summary)?a.summary:'day');
  root.setAttribute('data-animacoes',a.motion===false?'off':'on');
  const sistemaEscuro=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
  const resolvido=tema==='sistema'?(sistemaEscuro?'escuro':'claro'):tema;
@@ -195,8 +199,8 @@ const list=read(K.devices,D);
 function row(d){return'<article class="ml__device"><div><strong>'+esc(d.name)+'</strong><small>'+esc(d.platform)+' · '+esc(d.last||'Sem registro')+'</small></div>'+(d.current?'<span class="ml__device-current">Atual</span>':'')+'<button type="button" class="ml__text-action" data-ml-action="device-rename" data-ml-id="'+esc(d.id)+'">Renomear</button>'+(d.current?'':'<button type="button" class="ml__text-action" data-ml-action="device-remove" data-ml-id="'+esc(d.id)+'">Desconectar</button>')+'</article>';}
 return head('Meus aparelhos','Gerencie os nomes e registros locais de aparelhos. As alterações são persistidas neste navegador.')+
 section('Este aparelho',list.filter(d=>d.current).map(row).join('')||'<p class="ml__help">Nenhum aparelho atual registrado.</p>')+
-section('Outros aparelhos',list.filter(d=>!d.current).map(row).join('')||'<p class="ml__help">Não há outros aparelhos fictícios conectados.</p>')+
-'<button type="button" class="ml__secondary" data-ml-action="devices-reset">Restaurar aparelhos de demonstração</button>'+note();
+section('Outros aparelhos',list.filter(d=>!d.current).map(row).join('')||'<p class="ml__help">Não há outros aparelhos conectados.</p>')+
+'<button type="button" class="ml__secondary" data-ml-action="devices-reset">Restaurar lista de aparelhos</button>'+note();
 }
 function backupPage(){return head('Cópias de segurança','Gere, compartilhe ou restaure um arquivo JSON com os dados atualmente carregados.')+
 section('Cópia de segurança completa','<div class="ml__actions"><button type="button" class="ml__primary" data-ml-action="backup-download">Baixar cópia JSON</button><button type="button" class="ml__secondary" data-ml-action="backup-share">Compartilhar cópia</button></div><p class="ml__help">Inclui os dados carregados em DADOS_FICTICIOS e preferências de aparência, notificações, privacidade e aparelhos. PINs e credenciais biométricas não são exportados.</p>')+

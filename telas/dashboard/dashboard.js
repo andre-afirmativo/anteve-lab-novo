@@ -17,7 +17,7 @@
   const cards=[{n:'Receitas',v:DASH.receitas},{n:'Despesas',v:DASH.despesas},{n:'Saldo',v:DASH.saldo},{n:'Economia',v:DASH.economia}];
   container.innerHTML='<section class="dashboard" aria-label="Dashboard"><div class="dash__resumos">'
    +cards.map(function(i){return '<article class="dash__card"><span>'+i.n+'</span><strong>'+MOEDA.format(Number(i.v)||0)+'</strong></article>';}).join('')
-   +'</div><section class="dash__categorias"><div class="dash__secao-titulo"><h2>Despesas por categoria</h2><span>Valores fictícios</span></div>'+desenharBarras()
+   +'</div><section class="dash__categorias"><div class="dash__secao-titulo"><h2>Despesas por categoria</h2><span>Por categoria</span></div>'+desenharBarras()
    +'<ul class="dash__lista-categorias">'+(DASH.categorias||[]).map(function(i){return '<li><span>'+escapar(i.nome)+'</span><strong>'+MOEDA.format(i.valor)+'</strong></li>';}).join('')+'</ul></section></section>';
   return true;
  }

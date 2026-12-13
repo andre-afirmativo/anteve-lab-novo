@@ -215,7 +215,7 @@
     const itens = movimentacoesDoPeriodo().slice().sort(function (a, b) {
       return a.data !== b.data ? b.data.localeCompare(a.data) : String(b.id).localeCompare(String(a.id));
     });
-    if (!itens.length) return '<li class="mm__vazio">Nenhuma movimentação fictícia neste período.</li>';
+    if (!itens.length) return '<li class="mm__vazio">Nenhuma movimentação neste período.</li>';
     const visiveis = itens.slice(0, estado.limiteMovimentacoes);
     const linhas = visiveis.map(function (item) {
       return '<li class="lm__item mm__movimento">' + window.LinhaMovimentacao.render(item, { clicavel: true }) + '</li>';
@@ -234,19 +234,20 @@
   }
   function desenhar() {
     const resumo = resumoMensal(), totais = somarPeriodo();
+    const corSaldo = function (v) { return v === null || v === undefined ? '' : Number(v) < 0 ? 'val--neg' : Number(v) > 0 ? 'val--pos' : ''; };
     return '<section class="meu-mes" aria-label="Meu Mês">'
       + '<div class="mm__resumo" aria-label="Resumo de saldos">'
-      + '<article class="mm__saldo"><span>Inicial</span><strong>' + MOEDA.format(resumo.inicial) + '</strong></article>'
-      + '<article class="mm__saldo"><span>Saldo</span><strong>' + MOEDA.format(resumo.saldo) + '</strong></article>'
-      + '<article class="mm__saldo"><span>Previsto</span><strong>' + MOEDA.format(resumo.previsto) + '</strong></article></div>'
+      + '<article class="mm__saldo"><span>Inicial</span><strong class="' + corSaldo(resumo.inicial) + '">' + MOEDA.format(resumo.inicial) + '</strong></article>'
+      + '<article class="mm__saldo"><span>Saldo</span><strong class="' + corSaldo(resumo.saldo) + '">' + MOEDA.format(resumo.saldo) + '</strong></article>'
+      + '<article class="mm__saldo"><span>Previsto</span><strong class="' + corSaldo(resumo.previsto) + '">' + MOEDA.format(resumo.previsto) + '</strong></article></div>'
       + '<div class="mm__grafico-semana" aria-label="Gráfico e faixa semanal">' + (estado.simplificado?desenharGraficoSemanasMes():desenharGrafico()) + '<section class="mm__calendario" aria-label="' + (estado.simplificado?'Semanas do mês':'Dias da semana') + '">' + (estado.simplificado?desenharFaixaSemanasMes():desenharSemana()) + '</section><span class="mm__grafico-conector" data-mm-graf-conector aria-hidden="true"></span></div>'
       + (estado.simplificado ? '' : '<nav class="mm__visoes" aria-label="Visão das movimentações">'
       + '<button type="button" data-mm-visao="dia" class="' + (estado.visao === 'dia' ? 'mm__visao--ativa' : '') + '">Dia</button>'
       + '<button type="button" data-mm-visao="semana" class="' + (estado.visao === 'semana' ? 'mm__visao--ativa' : '') + '">Semana</button>'
       + '<button type="button" data-mm-visao="mes" class="' + (estado.visao === 'mes' ? 'mm__visao--ativa' : '') + '">Mês</button></nav>')
       + '<section class="mm__periodo" aria-label="Resumo do período"><div class="mm__periodo-titulo">Resumo do período <span>' + escapar(rotuloPeriodo()) + '</span></div>'
-      + '<div class="mm__metricas"><article class="mm__metrica"><span>Entradas</span><strong>' + MOEDA.format(totais.entradas) + '</strong></article>'
-      + '<article class="mm__metrica"><span>Resultado</span><strong>' + formatarValor(totais.resultado) + '</strong></article></div></section>'
+      + '<div class="mm__metricas"><article class="mm__metrica"><span>Entradas</span><strong class="val--pos">' + MOEDA.format(totais.entradas) + '</strong></article>'
+      + '<article class="mm__metrica"><span>Resultado</span><strong class="' + corSaldo(totais.resultado) + '">' + formatarValor(totais.resultado) + '</strong></article></div></section>'
       + (estado.simplificado ? '' : desenharCalendarioMensal())
       + '<section class="mm__movimentacoes" aria-label="Movimentações do período">'
       + '<div class="mm__movimentacoes-cabecalho"><h2>Movimentações diárias do mês</h2><button type="button" class="mm__atividades" data-mm-atividades>Atividades</button></div>'
@@ -257,11 +258,17 @@ function animarTracadoGrafico(container){
  const linhas=container&&container.querySelectorAll('[data-mm-graf-linha]');if(!linhas||!linhas.length)return;
  const reduzir=document.documentElement.getAttribute('data-animacoes')==='off'||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  linhas.forEach(function(linha){
-  if(reduzir||typeof linha.getTotalLength!=='function'){linha.style.strokeDasharray='none';linha.style.strokeDashoffset='0';return;}
-  let length=0;try{length=linha.getTotalLength()}catch(_){}
-  if(!(length>0)){linha.style.strokeDasharray='none';linha.style.strokeDashoffset='0';return;}
-  linha.style.strokeDasharray=length+' '+length;linha.style.strokeDashoffset=String(length);
-  requestAnimationFrame(function(){linha.style.strokeDashoffset='0'});
+  linha.setAttribute('pathLength','1');
+  if(reduzir){linha.style.strokeDasharray='none';linha.style.strokeDashoffset='0';return;}
+  linha.style.transition='none';
+  linha.style.strokeDasharray='1';
+  linha.style.strokeDashoffset='1';
+  void linha.getBoundingClientRect();
+  requestAnimationFrame(function(){
+   linha.style.transition='stroke-dashoffset 380ms ease-out';
+   linha.style.strokeDashoffset='0';
+   setTimeout(function(){linha.style.strokeDasharray='none';linha.style.strokeDashoffset='0';},410);
+  });
  });
 }
   function renderizar(container, opcoes) {

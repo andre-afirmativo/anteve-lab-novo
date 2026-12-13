@@ -132,7 +132,7 @@
   function aviso(texto){const el=tela&&tela.corpo.querySelector('[data-exportar-aviso]');if(el)el.textContent=texto;}
   function render(){
     const date=selecionado();
-    tela.corpo.innerHTML='<section class="rf"><p class="rf__apoio">Gere arquivos de demonstração usando somente os lançamentos fictícios disponíveis neste Lab.</p>'
+    tela.corpo.innerHTML='<section class="rf"><p class="rf__apoio">Gere arquivos CSV, PDF ou XLSX com as movimentações do período selecionado.</p>'
       +'<form class="rf__form" data-exportar-form>'
       +'<label>Formato<select name="formato"><option value="xlsx">Planilha Excel (.xlsx)</option><option value="pdf">Relatório em PDF (.pdf)</option><option value="csv">Planilha simples (.csv)</option></select></label>'
       +'<label>Período<select name="modo" data-exportar-modo><option value="current">Mês selecionado ('+escapar(new Date(date+'T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))+')</option><option value="month">Outro mês</option><option value="year">Ano inteiro</option></select></label>'
