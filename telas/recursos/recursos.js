@@ -21,7 +21,10 @@
       + SECOES.map(function (secao) {
         return '<section class="rec__secao"><h2>' + escapar(secao.titulo) + '</h2><div class="rec__itens">'
           + secao.itens.map(function (nome) {
+            const icones = { 'Contas':'carteira', 'Cartões':'cartao', 'Diários':'calendario', 'Economia':'economia', 'Objetivos':'alvo', 'Desafios':'desafio', 'Cashback':'cashback' };
+            const icone = window.ICONES && icones[nome] ? window.ICONES[icones[nome]] : '';
             return '<button type="button" class="rec__item" data-recurso="' + escapar(nome) + '">'
+              + '<span class="rec__item-icone">' + icone + '</span>'
               + '<span class="rec__item-texto"><strong>' + escapar(nome) + '</strong></span>'
               + '<span class="rec__seta" aria-hidden="true">›</span></button>';
           }).join('') + '</div></section>';
@@ -32,8 +35,21 @@
       container.addEventListener('click', function (evento) {
         const item = evento.target.closest('[data-recurso]');
         if (!item || !container.contains(item)) return;
+        const nome = item.getAttribute('data-recurso');
+        const subtelas = {
+          'Cartões': window.SubtelaCartoes,
+          'Diários': window.SubtelaDiarios,
+          'Economia': window.SubtelaEconomia,
+          'Objetivos': window.SubtelaObjetivos,
+          'Desafios': window.SubtelaDesafios,
+          'Cashback': window.SubtelaCashback
+        };
+        if (subtelas[nome] && typeof subtelas[nome].abrir === 'function') {
+          subtelas[nome].abrir();
+          return;
+        }
         const aviso = container.querySelector('.rec__aviso');
-        if (aviso) aviso.textContent = item.getAttribute('data-recurso') + ' — Em breve';
+        if (aviso) aviso.textContent = nome + ' — Em breve';
         if (aviso) aviso.classList.add('rec__aviso--visivel');
       });
       container._recursosDelegado = true;

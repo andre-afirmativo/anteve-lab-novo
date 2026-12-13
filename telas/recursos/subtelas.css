@@ -1,0 +1,40 @@
+/* SUBTELAS FINANCEIRAS — estilo neutro compartilhado. */
+.rf{display:flex;flex-direction:column;gap:var(--space-4);padding-bottom:var(--space-3)}
+.rf__apoio{color:var(--color-text-muted);font-size:var(--font-size-sm)}
+.rf__card{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface)}
+.rf__card-topo{display:flex;align-items:center;gap:var(--space-3)}
+.rf__card-topo strong{font-size:var(--font-size-base);font-weight:650}
+.rf__icone{width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted)}
+.rf__icone svg{width:24px;height:24px}
+.rf__dados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:0}
+.rf__dados div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.rf__dados dt,.rf__resumo span,.rf__destaque span{color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.rf__dados dd{font-size:var(--font-size-sm);font-weight:650;overflow-wrap:anywhere}
+.rf__resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.rf__resumo div{min-width:0;display:flex;flex-direction:column;gap:5px;padding:12px 10px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}
+.rf__resumo strong{font-size:clamp(.82rem,3.4vw,1.05rem);overflow-wrap:anywhere}
+.rf__destaque{display:flex;flex-direction:column;gap:6px;padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface)}
+.rf__destaque strong{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:700}
+.rf__progresso{display:flex;flex-direction:column;gap:8px}
+.rf__progresso-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);font-size:var(--font-size-sm)}
+.rf__progresso-topo span{color:var(--color-text-muted)}
+.rf__trilho{height:8px;overflow:hidden;border-radius:var(--radius-full);background:var(--color-surface-muted)}
+.rf__trilho span{display:block;height:100%;border-radius:inherit;background:var(--color-text-muted)}
+.rf__titulo-secao{font-size:var(--font-size-base);font-weight:650;margin-top:var(--space-2)}
+.rf__lista{list-style:none;border-top:1px solid var(--color-border)}
+.rf__lista li{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:12px 2px;border-bottom:1px solid var(--color-border)}
+.rf__lista li>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rf__lista strong,.rf__lista b{font-size:var(--font-size-sm);font-weight:600}
+.rf__lista small,.rf__nota{color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.rf__lista b{white-space:nowrap}
+.rf__botao{width:100%;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:11px 14px;border:1px solid var(--color-text);border-radius:var(--radius-md);background:var(--color-text);color:var(--color-bg);font:inherit;font-size:var(--font-size-sm);font-weight:650;cursor:pointer}
+.rf__botao svg{width:19px;height:19px}
+.rf__botao:hover{opacity:.88}
+.rf__botao--secundario{background:transparent;color:var(--color-text);border-color:var(--color-border)}
+.rf__botao:disabled{opacity:.55;cursor:default}
+.rf__form{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-muted)}
+.rf__form label{display:flex;flex-direction:column;gap:6px;font-size:var(--font-size-sm);font-weight:600}
+.rf__form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-weight:400}
+.rf__form input:focus{outline:2px solid var(--color-text-muted);outline-offset:2px}
+.rf__vazio{padding:var(--space-3) 0;color:var(--color-text-muted);font-size:var(--font-size-sm)}
+@media(max-width:390px){.rf__dados{grid-template-columns:repeat(2,minmax(0,1fr))}.rf__resumo{gap:6px}.rf__resumo div{padding:10px 7px}}

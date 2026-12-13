@@ -80,3 +80,20 @@
 .rec__aviso--visivel {
   opacity: 1;
 }
+
+
+/* Ícones do catálogo Financeiro: escala e alinhamento uniformes */
+.rec__item-icone {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+.rec__item-icone svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
