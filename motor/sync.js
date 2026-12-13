@@ -1,7 +1,7 @@
 /* MOTOR DE CONTA E SINCRONIZAÇÃO — /api/v49/ */
 (function(){
 'use strict';
-const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v4:',GOOGLE='anteve-lab-google-attempt-v1';
+const API='/api/v49/',APP='novo-app-do-andre-laboratorio',DEMO='anteve-lab-motor-sync-v1',USER='anteve-lab-conta-v5:',GOOGLE='anteve-lab-google-attempt-v1';
 const REAL=!!(window.location&&/\.workers\.dev$/i.test(window.location.hostname)),WAIT=2000,RES=['financial-accounts-v1','fixed-income-v1','investments-v1','shopping-list-v1','juntar-v1','objectives-history-v1','objective-steps-v1'];
 let timer=null,state='ocioso',pending=false,error='',savedAt=null,user=null,ledger=null,resources={},revision=0,generation=0,ready=false,saving=false,baseHash='',viewHash='',baseLedgerHash='',conflict=null;
 const clone=v=>JSON.parse(JSON.stringify(v));
@@ -131,7 +131,7 @@ function collectLedger(){
  return out;
 }
 function view(){return {ledger:collectLedger(),resources:collectResources()};}
-async function getResources(s){const out={};await Promise.all(RES.map(async key=>{try{const x=await api('notes','GET',undefined,{resource:key});if(x&&x.uid===s.uid&&Array.isArray(x.items)){out[key]={schema:1,revision:Number(x.revision)||0,items:clone(x.items)};return;}}catch(_){}out[key]={schema:1,revision:0,items:[]};}));return out;}
+async function getResources(s){const out={};await Promise.all(RES.map(async key=>{try{const x=await api('notes','GET',undefined,{resource:key});const arr=x&&(Array.isArray(x.items)?x.items:Array.isArray(x.goals)?x.goals:Array.isArray(x.entries)?x.entries:Array.isArray(x.objectives)?x.objectives:Array.isArray(x.steps)?x.steps:(x.data&&Array.isArray(x.data.items)?x.data.items:x.data&&Array.isArray(x.data.goals)?x.data.goals:null));if(x&&(!x.uid||x.uid===s.uid)&&arr){out[key]={schema:1,revision:Number(x.revision)||0,items:clone(arr)};return;}}catch(_){}out[key]={schema:1,revision:0,items:[]};}));return out;}
 function applyBundle(b,s){ledger=clone(b.ledger);resources=clone(b.resources);revision=b.revision;generation=b.generation;applyData(ledger,resources,s);}
 function restaurarConta(s){if(!REAL||!s||!uidOk(s.uid))return false;user=s;const c=readCache(s.uid);if(!c){ledger=emptyLedger();resources=emptyResources();revision=0;generation=0;ready=false;applyData(ledger,resources,s);return false;}applyBundle({ledger:c.ledger,resources:c.resources,revision:c.revision,generation:c.generation},s);baseHash=c.baseHash||'';viewHash=c.viewHash||'';ready=true;return true;}
 function validarAntesDeEnviar(alvo){

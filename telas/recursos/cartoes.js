@@ -47,9 +47,17 @@
   }
   function resumoCartao(c) {
     const compras=comprasDoMes(c);
-    const usada=compras.reduce(function(s,p){return s+valorCompra(p);},0);
-    const fatura=compras.reduce(function(s,p){return s+valorCompra(p);},0);
+    let usada=compras.reduce(function(s,p){return s+valorCompra(p);},0);
+    let fatura=usada;
     const limite=Number(c.limitCents)||0;
+    if(window.MODO_DADOS_REAIS&&window.MotorFinanceiroV2&&window.DADOS_OFICIAIS&&Array.isArray(window.DADOS_OFICIAIS.cards)){
+      try{
+        const bills=window.MotorFinanceiroV2.invoiceSchedule(window.DADOS_OFICIAIS.cards,window.DADOS_OFICIAIS.purchases||[]).filter(function(b){return b.cardId===c.id;});
+        const ym=mesRef(),hojeIso=hoje();
+        fatura=bills.filter(function(b){return String(b.dueDate||'').slice(0,7)===ym;}).reduce(function(s,b){return s+(Number(b.amountCents)||0);},0);
+        usada=bills.filter(function(b){return String(b.dueDate||'')>=hojeIso;}).reduce(function(s,b){return s+(Number(b.amountCents)||0);},0);
+      }catch(_){}
+    }
     return {compras:compras,usada:usada,fatura:fatura,disponivel:c.limitCents===undefined?null:limite-usada,percentual:limite>0?Math.min(100,usada/limite*100):0};
   }
   function formCartao(c) {
