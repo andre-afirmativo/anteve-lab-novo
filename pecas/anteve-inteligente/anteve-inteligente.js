@@ -43,7 +43,7 @@
   function iniciar() {
     if (tela) return;
     tela = window.TelaCheia.criar('ia', 'ANTEVÊ Inteligente');
-    const nome = window.DADOS_FICTICIOS.usuario.nome;
+    const nome = (window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.usuario && window.DADOS_FICTICIOS.usuario.nome) || 'Usuário';
 
     tela.corpo.innerHTML = `
       <div class="ia__dicas">Dicas rápidas <button type="button" class="ia__info" data-ia="info" aria-label="Sobre as dicas">i</button></div>

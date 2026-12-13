@@ -5,7 +5,38 @@
 
 (function () {
   window.DADOS_FICTICIOS = {
+    usuario: { nome: 'Usuário' },
     alertasNaoLidos: 2,
+
+    previsoesMensais: [
+      { ano: 2026, mes: 1, previsto: 5120.00 },
+      { ano: 2026, mes: 2, previsto: 4980.00 },
+      { ano: 2026, mes: 3, previsto: 5350.00 },
+      { ano: 2026, mes: 4, previsto: 5480.00 },
+      { ano: 2026, mes: 5, previsto: 5620.00 },
+      { ano: 2026, mes: 6, previsto: 5810.00 },
+      { ano: 2026, mes: 7, previsto: 5960.00 },
+      { ano: 2026, mes: 8, previsto: 6080.00 },
+      { ano: 2026, mes: 9, previsto: 6170.00 },
+      { ano: 2026, mes: 10, previsto: 6040.00 },
+      { ano: 2026, mes: 11, previsto: 6280.00 },
+      { ano: 2026, mes: 12, previsto: 6420.00 }
+    ],
+
+    dashboard: {
+      receitas: 9600.00,
+      despesas: 6100.00,
+      saldo: 3500.00,
+      economia: 1500.00,
+      categorias: [
+        { nome: 'Alimentação', valor: 1850.00 },
+        { nome: 'Moradia', valor: 2400.00 },
+        { nome: 'Transporte', valor: 640.00 },
+        { nome: 'Saúde', valor: 380.00 },
+        { nome: 'Serviços', valor: 520.00 },
+        { nome: 'Lazer', valor: 310.00 }
+      ]
+    },
     meses: [
       {
         ano: 2026,
