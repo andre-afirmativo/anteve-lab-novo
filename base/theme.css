@@ -64,3 +64,63 @@ input,textarea{user-select:text;-webkit-user-select:text}
 /* Barra de progresso de Diários (Ciano <80%, Amarelo 80-99%, Vermelho >=100%) */
 .rf__trilho--warn span{background:var(--color-warning)!important}
 .rf__trilho--danger span{background:var(--color-negative)!important}
+
+/* Cores oficiais V2 dos ícones — Recursos */
+.rec__item-icone{color:var(--resource-tone,var(--color-primary));background:color-mix(in srgb,currentColor 14%,var(--color-surface))!important;border-color:transparent!important}
+[data-recurso="Contas"] .rec__item-icone{--resource-tone:#65d6a8}
+[data-recurso="Cartões"] .rec__item-icone{--resource-tone:var(--credit-card)}
+[data-recurso="Diários"] .rec__item-icone{--resource-tone:var(--daily)}
+[data-recurso="Economia"] .rec__item-icone{--resource-tone:var(--savings)}
+[data-recurso="Objetivos"] .rec__item-icone{--resource-tone:var(--objective)}
+[data-recurso="Desafios"] .rec__item-icone{--resource-tone:var(--challenge)}
+[data-recurso="Cashback"] .rec__item-icone{--resource-tone:var(--cashback)}
+[data-recurso="Resumo"] .rec__item-icone{--resource-tone:#82b7f5}
+[data-recurso="Atividades"] .rec__item-icone{--resource-tone:#b3da76}
+[data-recurso="Exportar"] .rec__item-icone{--resource-tone:#f0a44e}
+[data-recurso="Notas"] .rec__item-icone{--resource-tone:#d7c1f5}
+[data-recurso="Lista de compras"] .rec__item-icone{--resource-tone:#a1d9ef}
+[data-recurso="Calculadora"] .rec__item-icone{--resource-tone:#9ed3af}
+[data-recurso="Porcentagem"] .rec__item-icone{--resource-tone:#f8aca5}
+[data-recurso="Juros compostos"] .rec__item-icone{--resource-tone:#71e0cd}
+[data-recurso="Parcelas"] .rec__item-icone{--resource-tone:#c1acff}
+[data-recurso="Simulador de metas"] .rec__item-icone{--resource-tone:#f7cc8a}
+[data-recurso="Lixeira"] .rec__item-icone{--resource-tone:var(--negative)}
+:root[data-tema="claro"] [data-recurso="Contas"] .rec__item-icone{--resource-tone:#167454}
+:root[data-tema="claro"] [data-recurso="Resumo"] .rec__item-icone{--resource-tone:#326b9c}
+:root[data-tema="claro"] [data-recurso="Atividades"] .rec__item-icone{--resource-tone:#527517}
+:root[data-tema="claro"] [data-recurso="Exportar"] .rec__item-icone{--resource-tone:#a15b0d}
+:root[data-tema="claro"] [data-recurso="Notas"] .rec__item-icone{--resource-tone:#6a4294}
+:root[data-tema="claro"] [data-recurso="Lista de compras"] .rec__item-icone{--resource-tone:#176b8a}
+:root[data-tema="claro"] [data-recurso="Calculadora"] .rec__item-icone{--resource-tone:#466c50}
+:root[data-tema="claro"] [data-recurso="Porcentagem"] .rec__item-icone{--resource-tone:#983d38}
+:root[data-tema="claro"] [data-recurso="Juros compostos"] .rec__item-icone{--resource-tone:#156859}
+:root[data-tema="claro"] [data-recurso="Parcelas"] .rec__item-icone{--resource-tone:#6550a3}
+:root[data-tema="claro"] [data-recurso="Simulador de metas"] .rec__item-icone{--resource-tone:#875b28}
+
+/* Cores oficiais V2 dos ícones — Menu lateral */
+[data-menu-item="aparencia"] .menu__item-icone{color:var(--credit-card)}
+[data-menu-item="notificacoes"] .menu__item-icone{color:#ffd24a}
+[data-menu-item="privacidade"] .menu__item-icone{color:#82b7f5}
+[data-menu-item="bloqueio"] .menu__item-icone{color:var(--negative)}
+[data-menu-item="aparelhos"] .menu__item-icone{color:var(--challenge)}
+[data-menu-item="copias"] .menu__item-icone{color:var(--positive)}
+[data-menu-item="sobre"] .menu__item-icone{color:var(--info)}
+[data-menu-item="ajuda"] .menu__item-icone{color:var(--cashback)}
+:root[data-tema="claro"] [data-menu-item="notificacoes"] .menu__item-icone{color:#9a710b}
+:root[data-tema="claro"] [data-menu-item="privacidade"] .menu__item-icone{color:#326b9c}
+
+/* Cores oficiais V2 dos ícones — Folha de lançamentos (+) */
+[data-fl-tipo="entrada"] .fl__icone{color:var(--positive)}
+[data-fl-tipo="saida"] .fl__icone{color:var(--negative)}
+[data-fl-tipo="diarios"] .fl__icone{color:var(--daily)}
+[data-fl-tipo="economia"] .fl__icone{color:var(--savings)}
+[data-fl-tipo="cartao"] .fl__icone{color:var(--credit-card)}
+
+/* Celebração de aniversário oficial V2 (leve, não bloqueia toques) */
+.anteve-birthday-overlay{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;padding-top:max(72px,env(safe-area-inset-top))}
+.anteve-birthday-banner{padding:12px 20px;border-radius:999px;background:color-mix(in srgb,var(--color-surface) 92%,var(--color-primary));border:1px solid var(--color-primary);color:var(--color-text);font-weight:700;font-size:1rem;box-shadow:var(--shadow-md);animation:anteve-birthday-banner 5.5s cubic-bezier(.22,1,.36,1) forwards}
+.anteve-birthday-balloons{position:absolute;inset:0;pointer-events:none}
+.anteve-birthday-balloon{position:absolute;bottom:-48px;font-size:28px;animation:anteve-birthday-rise 5.2s ease-in forwards}
+@keyframes anteve-birthday-banner{0%{opacity:0;transform:translateY(-18px) scale(.94)}12%,82%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.96)}}
+@keyframes anteve-birthday-rise{0%{opacity:0;transform:translateY(0) translateX(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-110vh) translateX(18px)}}
+:root[data-animacoes="off"] .anteve-birthday-balloons{display:none}

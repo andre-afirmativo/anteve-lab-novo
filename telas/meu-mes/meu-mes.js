@@ -205,18 +205,33 @@
     }
     linha+=' C '+meioFim+' '+ys[6]+', '+meioFim+' '+fimY+', 100 '+fimY;
     const area=grafico.querySelector('[data-mm-graf-area]'),stroke=grafico.querySelector('[data-mm-graf-linha]');
-    if(area)area.setAttribute('d','M 0 100 L 0 '+inicioY+linha.slice(('M 0 '+inicioY).length)+' L 100 100 Z');
-    if(stroke)stroke.setAttribute('d',linha);
+    const svg=grafico.querySelector('svg');
+    if(svg){
+      const corBand=function(v){
+        const b=faixaSaldo(v);
+        return b==='vermelho-intenso'?'#e04752':b==='vermelho-claro'?'#f06c74':b==='amarelo-muito-claro'?'#ffe88a':b==='amarelo-forte'?'#ffd24a':b==='verde-claro'?'#34cb85':'#1ea866';
+      };
+      const res=resumoMensal();
+      const cIni=corBand(res.inicial),cMeio=corBand(res.saldo!==null?res.saldo:res.inicial),cFim=corBand(res.previsto);
+      let defs=svg.querySelector('defs[data-mm-defs]');
+      if(!defs){defs=document.createElementNS('http://www.w3.org/2000/svg','defs');defs.setAttribute('data-mm-defs','1');svg.insertBefore(defs,svg.firstChild);}
+      defs.innerHTML='<linearGradient id="mm-grad-linha" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="'+cIni+'"/><stop offset="55%" stop-color="'+cMeio+'"/><stop offset="100%" stop-color="'+cFim+'"/></linearGradient>'
+        +'<linearGradient id="mm-grad-area" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="'+cIni+'" stop-opacity="0.22"/><stop offset="55%" stop-color="'+cMeio+'" stop-opacity="0.18"/><stop offset="100%" stop-color="'+cFim+'" stop-opacity="0.22"/></linearGradient>';
+    }
+    if(area){area.setAttribute('d','M 0 100 L 0 '+inicioY+linha.slice(('M 0 '+inicioY).length)+' L 100 100 Z');area.style.fill='url(#mm-grad-area)';}
+    if(stroke){stroke.setAttribute('d',linha);stroke.style.stroke='url(#mm-grad-linha)';}
     const selecionado=pontos.find(function(p){return p.dataset.mmGrafDia===dataISO(estado.data);});
     const diaSelecionado=wrapper.querySelector('[data-mm-dia="'+dataISO(estado.data)+'"]');
     const conector=wrapper.querySelector('[data-mm-graf-conector]');
     if(selecionado&&diaSelecionado&&conector){
       const retWrapper=wrapper.getBoundingClientRect(),retDia=diaSelecionado.getBoundingClientRect();
-      const yInicio=(Number(selecionado.dataset.mmGrafY)||50)/100*retGrafico.height;
-      const yFim=retDia.top+retDia.height/2-retWrapper.top;
-      conector.style.left=xs[Number(selecionado.dataset.mmGrafCol)]+'%';
-      conector.style.top=yInicio+'px';
-      conector.style.height=Math.max(0,yFim-yInicio)+'px';
+      const xCentro=(retDia.left+retDia.width/2)-retWrapper.left;
+      const yTopo=(retGrafico.top-retWrapper.top)+(Number(selecionado.dataset.mmGrafY)||50)/100*retGrafico.height;
+      const yBase=retDia.top-retWrapper.top;
+      conector.style.left=xCentro+'px';
+      conector.style.transform='translateX(-50%)';
+      conector.style.top=yTopo+'px';
+      conector.style.height=Math.max(0,yBase-yTopo)+'px';
     }
   }
   function desenharMovimentacoes() {
@@ -350,6 +365,31 @@ function animarTracadoGrafico(container){
     else estado.visao = 'mes';
     if (estado.container && estado.container.querySelector('.meu-mes')) renderizar(estado.container);
   });
+  function verificarAniversario() {
+    try {
+      const hoje = new Date();
+      const ddmm = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0');
+      const chaveSessao = 'anteve-birthday-shown-' + hoje.getFullYear() + '-' + ddmm;
+      if (sessionStorage.getItem(chaveSessao) === '1') return;
+      const perfil = JSON.parse(localStorage.getItem('anteve-lab-demo-profile-v1') || '{}') || {};
+      if (String(perfil.birthday || '').trim() !== ddmm) return;
+      sessionStorage.setItem(chaveSessao, '1');
+      const sessao = window.MotorSync && window.MotorSync.obterSessao ? window.MotorSync.obterSessao() : null;
+      const nome = (sessao && sessao.firstName) || perfil.firstName || '';
+      const saudacao = nome && nome !== 'Usuário' ? 'Feliz aniversário, ' + nome + '!' : 'Feliz aniversário!';
+      const overlay = document.createElement('div');
+      overlay.className = 'anteve-birthday-overlay';
+      overlay.setAttribute('role', 'status');
+      overlay.setAttribute('aria-live', 'polite');
+      const icones = ['🎈', '🎉', '🎈', '✨', '🎈', '🎊', '🎈', '✨'];
+      const baloes = icones.map(function (ic, i) {
+        return '<span class="anteve-birthday-balloon" style="left:' + (8 + i * 11.5) + '%;animation-delay:' + (i * 0.25) + 's">' + ic + '</span>';
+      }).join('');
+      overlay.innerHTML = '<div class="anteve-birthday-banner">' + escapar(saudacao) + '</div><div class="anteve-birthday-balloons" aria-hidden="true">' + baloes + '</div>';
+      document.body.appendChild(overlay);
+      setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 5800);
+    } catch (_) {}
+  }
   window.MeuMes = {
     render: renderizar,
     atualizar: function (data) {
@@ -361,4 +401,6 @@ function animarTracadoGrafico(container){
     },
     dataSelecionada: function () { return dataISO(estado.data); }
   };
+  document.addEventListener('motor-sync-dados-carregados', verificarAniversario);
+  setTimeout(verificarAniversario, 900);
 })();

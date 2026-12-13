@@ -1,5 +1,5 @@
 (function(){let done=false;function remove(){const s=document.getElementById('anteve-splash');if(s&&s.parentNode)s.parentNode.removeChild(s)}function liberar(){if(done)return;done=true;const s=document.getElementById('anteve-splash');if(!s)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){remove();return}s.setAttribute('data-finished','');s.addEventListener('transitionend',remove,{once:true});window.setTimeout(remove,260)}window.AnteveSplash=Object.freeze({liberar:liberar})})();
-window.ANTEVE_LAB={appName:'Antevê',version:'v0.69',previousVersion:'v0.68',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
+window.ANTEVE_LAB={appName:'Antevê',version:'v0.70',previousVersion:'v0.69',updatedAt:'13/12/2026',sectors:[{id:'meu-mes',label:'Meu Mês',href:'index.html',status:'Ativo'}]};
 
 (function(){
   function dataISO(value){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
