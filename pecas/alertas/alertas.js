@@ -57,7 +57,7 @@
     tela.corpo.innerHTML = `
       <div class="al__topo">
         <span class="al__titulo">Avisos ativos</span>
-        <button type="button" class="al__info" data-al="info" aria-label="Sobre os alertas">i</button>
+
       </div>
       <div class="al__acoes">
         <button type="button" class="btn btn--secondary" data-al="marcar">Marcar lidos</button>
@@ -95,7 +95,6 @@
       if (!b) return;
       if (b.dataset.al === 'marcar') { todos().forEach(a => { a.lido = true; }); sincronizar(); render(); }
       if (b.dataset.al === 'configurar') alert('Configurar alertas — em breve (fictício).');
-      if (b.dataset.al === 'info') alert('Alertas avisam saldo negativo previsto e contas dos próximos 3 dias. Toque em um aviso para marcar como lido/não lido.');
       if (b.dataset.al === 'mes') alert('Atividades — em breve.');
     });
 

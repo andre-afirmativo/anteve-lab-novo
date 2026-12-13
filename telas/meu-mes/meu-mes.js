@@ -8,7 +8,7 @@
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const CABECALHO_MES = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
   const FERIADOS_FICTICIOS = { '12': { dia: 25, nome: 'Natal' } };
-  const estado = { data: new Date(), visao: 'mes', modoCabecalho: 'mes', container: null };
+  const estado = { data: new Date(), visao: 'mes', modoCabecalho: 'mes', container: null, limiteMovimentacoes: 10 };
 
   function escapar(valor) {
     return String(valor).replace(/[&<>"']/g, function (c) {
@@ -119,16 +119,22 @@
       + '<p class="mm__feriado">' + escapar(linhaFeriado) + '</p></section>';
   }
   function desenharMovimentacoes() {
-    const itens = movimentacoesDoPeriodo().sort(function (a, b) {
-      return a.data !== b.data ? b.data.localeCompare(a.data) : b.id.localeCompare(a.id);
+    const itens = movimentacoesDoPeriodo().slice().sort(function (a, b) {
+      return a.data !== b.data ? b.data.localeCompare(a.data) : String(b.id).localeCompare(String(a.id));
     });
     if (!itens.length) return '<li class="mm__vazio">Nenhuma movimentação fictícia neste período.</li>';
-    return itens.map(function (item) {
+    const visiveis = itens.slice(0, estado.limiteMovimentacoes);
+    const linhas = visiveis.map(function (item) {
       const data = dataLocal(item.data), tipo = item.tipo === 'entrada' ? 'entrada' : 'saida';
-      return '<li class="mm__movimento"><div class="mm__movimento-info"><strong>' + escapar(item.nome) + '</strong>'
-        + '<span>' + escapar(formatarData(data)) + ' · ' + escapar(item.categoria) + '</span></div>'
-        + '<strong class="mm__movimento-valor" data-tipo="' + tipo + '">' + escapar(formatarValor(item.valor)) + '</strong></li>';
+      return '<li class="mm__movimento"><button type="button" class="mm__movimento-acionavel" data-mm-movimento="' + escapar(item.id) + '" aria-label="Ver detalhes de ' + escapar(item.nome) + '">'
+        + '<span class="mm__movimento-info"><strong>' + escapar(item.nome) + '</strong>'
+        + '<span>' + escapar(formatarData(data)) + ' · ' + escapar(item.categoria || 'Outros') + '</span></span>'
+        + '<strong class="mm__movimento-valor" data-tipo="' + tipo + '">' + escapar(formatarValor(item.valor)) + '</strong></button></li>';
     }).join('');
+    const mais = itens.length > estado.limiteMovimentacoes
+      ? '<li class="mm__mais-linha"><button type="button" class="mm__mostrar-mais" data-mm-mais>Mostrar mais movimentações</button></li>'
+      : '';
+    return linhas + mais;
   }
   function somarPeriodo() {
     return movimentacoesDoPeriodo().reduce(function (total, item) {
@@ -144,7 +150,7 @@
       + '<article class="mm__saldo"><span>Inicial</span><strong>' + MOEDA.format(resumo.inicial) + '</strong></article>'
       + '<article class="mm__saldo"><span>Saldo</span><strong>' + MOEDA.format(resumo.saldo) + '</strong></article>'
       + '<article class="mm__saldo"><span>Previsto</span><strong>' + MOEDA.format(resumo.previsto) + '</strong></article></div>'
-      + '<section class="mm__grafico" aria-label="Evolução do saldo"><div class="mm__secao-cabecalho"><h2>Saldo ao longo do mês</h2></div>' + desenharGrafico() + '</section>'
+      + '<section class="mm__grafico" aria-label="Evolução do saldo">' + desenharGrafico() + '</section>'
       + '<section class="mm__calendario" aria-label="Dias da semana">' + desenharSemana() + '</section>'
       + '<nav class="mm__visoes" aria-label="Visão das movimentações">'
       + '<button type="button" data-mm-visao="dia" class="' + (estado.visao === 'dia' ? 'mm__visao--ativa' : '') + '">Dia</button>'
@@ -166,6 +172,17 @@
     return true;
   }
   function aoClicar(evento) {
+    const movimento = evento.target.closest('[data-mm-movimento]');
+    if (movimento && estado.container.contains(movimento)) {
+      if (window.DetalhesLancamento) window.DetalhesLancamento.abrir(movimento.dataset.mmMovimento);
+      return;
+    }
+    const mostrarMais = evento.target.closest('[data-mm-mais]');
+    if (mostrarMais && estado.container.contains(mostrarMais)) {
+      estado.limiteMovimentacoes += 10;
+      renderizar(estado.container);
+      return;
+    }
     const atividades = evento.target.closest('[data-mm-atividades]');
     if (atividades && estado.container.contains(atividades)) {
       const aviso = estado.container.querySelector('[data-mm-atividades-aviso]');
@@ -173,21 +190,22 @@
       return;
     }
     const botaoVisao = evento.target.closest('[data-mm-visao]');
-    if (botaoVisao && estado.container.contains(botaoVisao)) { estado.visao = botaoVisao.dataset.mmVisao; renderizar(estado.container); return; }
+    if (botaoVisao && estado.container.contains(botaoVisao)) { estado.visao = botaoVisao.dataset.mmVisao; estado.limiteMovimentacoes = 10; renderizar(estado.container); return; }
     const botaoCalendario = evento.target.closest('[data-mm-cal-dia]');
     if (botaoCalendario && estado.container.contains(botaoCalendario)) {
       estado.data = dataLocal(botaoCalendario.dataset.mmCalDia);
       estado.visao = 'dia';
+      estado.limiteMovimentacoes = 10;
       renderizar(estado.container);
       return;
     }
     const botaoDia = evento.target.closest('[data-mm-dia]');
-    if (botaoDia && estado.container.contains(botaoDia)) { estado.data = dataLocal(botaoDia.dataset.mmDia); renderizar(estado.container); return; }
+    if (botaoDia && estado.container.contains(botaoDia)) { estado.data = dataLocal(botaoDia.dataset.mmDia); estado.limiteMovimentacoes = 10; renderizar(estado.container); return; }
     const deslocamento = evento.target.closest('[data-mm-deslocamento]');
     if (deslocamento && estado.container.contains(deslocamento)) {
       const novaData = new Date(estado.data);
       novaData.setDate(novaData.getDate() + Number(deslocamento.dataset.mmDeslocamento));
-      estado.data = novaData; renderizar(estado.container);
+      estado.data = novaData; estado.limiteMovimentacoes = 10; renderizar(estado.container);
     }
   }
   document.addEventListener('periodo-alterado', function (evento) {
@@ -195,10 +213,21 @@
     const novaData = evento.detail.data instanceof Date ? new Date(evento.detail.data) : dataLocal(evento.detail.data);
     if (Number.isNaN(novaData.getTime())) return;
     estado.data = novaData;
+    estado.limiteMovimentacoes = 10;
     estado.modoCabecalho = evento.detail.modo || 'mes';
     if (estado.modoCabecalho === 'dia') estado.visao = 'dia';
     else estado.visao = 'mes';
     if (estado.container && estado.container.querySelector('.meu-mes')) renderizar(estado.container);
   });
-  window.MeuMes = { render: renderizar };
+  window.MeuMes = {
+    render: renderizar,
+    atualizar: function (data) {
+      if (data) estado.data = dataLocal(data);
+      estado.visao = 'mes';
+      estado.limiteMovimentacoes = 10;
+      if (estado.container) renderizar(estado.container);
+      return true;
+    },
+    dataSelecionada: function () { return dataISO(estado.data); }
+  };
 })();

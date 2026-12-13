@@ -26,7 +26,7 @@
       icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>'
     },
     {
-      id: 'economia', titulo: 'Economia', texto: 'Lorem ipsum, lorem, ipsum',
+      id: 'economia', titulo: 'Economia', texto: 'Reserva, poupança ou dinheiro guardado',
       icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0-3.3-3.1-6-7-6S5 6.7 5 10c0 2 1 3.7 2.5 4.8V18h3v-1.5h3V18h3v-3.2C18 13.7 19 12 19 10z"/><path d="M15 9h.01"/></svg>'
     }
   ];

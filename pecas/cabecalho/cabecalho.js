@@ -140,20 +140,10 @@
       toast(evento.detail.id.charAt(0).toUpperCase() + evento.detail.id.slice(1) + ' — em breve');
     });
 
-    const NOMES = {
-      entrada: 'Entrada',
-      saida: 'Saída',
-      diarios: 'Diários',
-      cartao: 'Cartão',
-      economia: 'Economia',
-      ia: 'Antevê Inteligente'
-    };
-
     document.addEventListener('lancamento-escolhido', function (evento) {
-      if (evento.detail.tipo === 'ia') {
-        return window.AnteveInteligente && window.AnteveInteligente.abrir();
+      if (evento.detail && evento.detail.tipo === 'ia') {
+        window.AnteveInteligente && window.AnteveInteligente.abrir();
       }
-      toast((NOMES[evento.detail.tipo] || evento.detail.tipo) + ' — em breve');
     });
 
     document.addEventListener('keydown', function (evento) {

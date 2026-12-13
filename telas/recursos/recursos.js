@@ -18,7 +18,6 @@
   function render(container) {
     if (!container) return false;
     container.innerHTML = '<section class="recursos" aria-label="Recursos">'
-      + '<header class="rec__cabecalho"><h1>Recursos</h1><p>Acesse as áreas e ferramentas do Antevê.</p></header>'
       + SECOES.map(function (secao) {
         return '<section class="rec__secao"><h2>' + escapar(secao.titulo) + '</h2><div class="rec__itens">'
           + secao.itens.map(function (nome) {

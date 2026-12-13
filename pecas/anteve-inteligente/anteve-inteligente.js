@@ -46,7 +46,7 @@
     const nome = (window.DADOS_FICTICIOS && window.DADOS_FICTICIOS.usuario && window.DADOS_FICTICIOS.usuario.nome) || 'Usuário';
 
     tela.corpo.innerHTML = `
-      <div class="ia__dicas">Dicas rápidas <button type="button" class="ia__info" data-ia="info" aria-label="Sobre as dicas">i</button></div>
+      <div class="ia__dicas">Dicas rápidas</div>
       <div class="ia__ola">Olá, ${nome}!</div>
       <p class="ia__sub">Fale ou escreva direto — ex.: “registre uma compra hoje de 15 reais”.</p>
       <div>
@@ -75,7 +75,6 @@
       if (sug) { const s = SUGESTOES[sug.dataset.iaSug]; return perguntar(s.texto, s.resposta); }
       const a = e.target.closest('[data-ia]');
       if (!a) return;
-      if (a.dataset.ia === 'info') adicionarMsg('Toque em uma sugestão ou escreva/fale seu pedido. Tudo aqui usa dados fictícios.', 'ia');
       if (a.dataset.ia === 'anexo') adicionarMsg('Anexos (foto de nota, comprovante) — em breve.', 'ia');
       if (a.dataset.ia === 'mic') {
         a.classList.add('ia__campo-btn--ouvindo');
