@@ -34,6 +34,13 @@
     if(b.dataset.dl==='duplicar'){contador+=1;const copia=Object.assign({},a.item,{id:'mov-'+Date.now()+'-copia-'+contador,duplicadoDe:a.item.id});a.mes.movimentacoes.push(copia);atualizar(copia.data);desenhar(a.item,'Lançamento duplicado.');return;}
     if(b.dataset.dl==='editar'){const t=a.item.tipoLancamento||(a.item.tipo==='entrada'?'entrada':'saida');obterTela().fechar();if(window.FormularioLancamento)window.FormularioLancamento.abrir(t,a.item);return;}
     if(b.dataset.dl==='excluir'){
+      if(window.MODO_DADOS_REAIS&&window.MotorPrincipal&&typeof window.MotorPrincipal.excluirMovimentacao==='function'){
+        const ok=window.MotorPrincipal.excluirMovimentacao(idAtual);
+        if(!ok){desenhar(a.item,'Não foi possível enviar esta movimentação para a Lixeira.');return;}
+        obterTela().fechar();
+        document.dispatchEvent(new CustomEvent('lixeira-atualizada'));
+        atualizar(a.item.data);return;
+      }
       const raiz=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});
       raiz.lixeira=Array.isArray(raiz.lixeira)?raiz.lixeira:[];
       raiz.lixeira.unshift(Object.assign({},a.item,{excluidoEm:new Date().toISOString(),mesOrigem:{ano:a.mes.ano,mes:a.mes.mes}}));
