@@ -67,7 +67,7 @@
       +'<div class="rf__acoes-duplas"><button type="button" class="rf__botao" data-economia-acao="deposito">+ Guardar</button><button type="button" class="rf__botao rf__botao--secundario" data-economia-acao="retirada">↗ Retirar</button></div>'
       +'<p class="rf__nota">Retirado: <strong>'+moeda.format(r.retiradas/100)+'</strong></p>'
       +(formulario?formularioHTML(formulario):'')
-      +'<details class="rf__manage"><summary>Registros de Economias · '+historyDeposit.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(historyDeposit.map(linhaRegisto).join('')||'<li class="rf__vazio">Nenhum depósito registrado neste mês.</li>')+'</ul></div></details>'
+      +'<details class="rf__manage"'+(excluir?' open':'')+'><summary>Registros de Economias · '+historyDeposit.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(historyDeposit.map(linhaRegisto).join('')||'<li class="rf__vazio">Nenhum depósito registrado neste mês.</li>')+'</ul></div></details>'
       +'<details class="rf__manage"><summary>Retiradas de Economias · '+historyWithdraw.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(historyWithdraw.map(linhaRegisto).join('')||'<li class="rf__vazio">Nenhuma retirada registrada neste mês.</li>')+'</ul></div></details>'
       +(reverter?'<div class="rf__confirmar"><p>O valor de '+moeda.format(reverter.valorCents/100)+' voltará às Economias.</p><button type="button" class="rf__botao rf__botao--secundario" data-economia-cancelar-reversao>Cancelar</button><button type="button" class="rf__texto-botao" data-economia-confirmar-reversao>Reverter retirada</button></div>':'')
       +'</section>';
