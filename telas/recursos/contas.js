@@ -305,10 +305,10 @@
       + '<div class="ct-det__metrica"><span>Resultado aberto</span><strong>' + MOEDA.format(resultadoAberto) + '</strong></div>'
       + '</div>'
       + '<hr class="ct-det__divisoria" />'
-      + '<div class="ct-rv__titulo"><h3 class="ct-det__secao">Renda Variável</h3>'
-      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
-      + (lista.length && podeConsultarCotacoes() ? '<button type="button" class="rf__botao rf__botao--secundario" data-rv-atualizar' + (rvCotando ? ' disabled' : '') + '>' + (rvCotando ? 'Atualizando...' : 'Atualizar cotações') + '</button>' : '')
-      + '<button type="button" class="rf__botao" data-rv-novo>+ Comprar ativo</button></div></div>'
+      + '<div class="ct-rv__titulo" style="flex-wrap:wrap;gap:8px"><h3 class="ct-det__secao" style="margin:0">Renda Variável</h3>'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">'
+      + (lista.length && podeConsultarCotacoes() ? '<button type="button" class="rf__botao rf__botao--secundario" style="flex:1" data-rv-atualizar' + (rvCotando ? ' disabled' : '') + '>' + (rvCotando ? 'Atualizando...' : 'Atualizar cotações') + '</button>' : '')
+      + '<button type="button" class="rf__botao" style="flex:1" data-rv-novo>+ Comprar ativo</button></div></div>'
       + (textoStatus ? '<p style="margin:-4px 0 10px;font-size:var(--font-size-xs);color:var(--color-text-muted)">' + esc(textoStatus) + '</p>' : '')
       + (rvModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rvEditId ? 'Editar ativo' : 'Comprar / adicionar ativo') + '</h3>' + formularioRendaVariavel(c) + '</section>' : '')
       + (lista.length
