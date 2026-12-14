@@ -386,6 +386,26 @@
     return true;
   }
 
+  function atualizarCotacoesRV(contaId, mapaCotacoes) {
+    if (!contaId || !mapaCotacoes || typeof mapaCotacoes !== 'object') return false;
+    const lista = renda(contaId, 'rendaVariavel');
+    let alterou = false;
+    lista.forEach(function (ativo) {
+      const tk = String(ativo && ativo.ticker || '').trim().toUpperCase();
+      const info = tk ? mapaCotacoes[tk] : null;
+      const preco = Number(info && info.price);
+      if (!Number.isFinite(preco) || preco <= 0) return;
+      const q = Number(ativo.quantidade) || 0;
+      ativo.cotacaoAtual = preco;
+      ativo.valorAtual = q > 0 ? Number((q * preco).toFixed(2)) : preco;
+      ativo.cotacaoAtualizadaEm = (info && info.fetchedAt) || new Date().toISOString();
+      if (info && info.source) ativo.cotacaoFonte = String(info.source);
+      alterou = true;
+    });
+    if (alterou) sincronizar();
+    return alterou;
+  }
+
   window.MotorContas = Object.freeze({
     listar: colecao,
     ativas: ativas,
@@ -404,6 +424,7 @@
     venderAtivo: venderAtivo,
     aplicarRendaFixa: aplicarRendaFixa,
     resgatarRendaFixa: resgatarRendaFixa,
+    atualizarCotacoesRV: atualizarCotacoesRV,
     rendaFixa: function (id) { return renda(id, 'rendaFixa'); },
     rendaVariavel: function (id) { return renda(id, 'rendaVariavel'); },
     salvarRendaFixa: function (contaId, registro, registroId) { return salvarInvestimento(contaId, 'rendaFixa', registro, registroId, 'rf-'); },

@@ -6,6 +6,9 @@
   let rfModo = '', rfEditId = null;
   let rvModo = '', rvEditId = null, rvVenderId = null;
   let acaoConta = '', erroConta = '', b3Timer = null;
+  let rvCotando = false, rvCotacaoStatus = '';
+  const rvUltimaBuscaPorConta = {};
+  const TTL_COTACAO_MS = 15 * 60 * 1000;
   let confirmarExcluir = null, confirmarTimer = null;
 
   const CORES = [
@@ -264,22 +267,37 @@
       const id = esc(ativo.id), chave = 'rv:' + ativo.id, conf = confirmarExcluir === chave;
       const q = Number(ativo.quantidade) || 0, pm = (Number(ativo.precoMedioCents) || 0) / 100;
       const tot = q * pm;
+      const cot = Number(ativo.cotacaoAtual) || 0;
+      const valAt = cot > 0 && q > 0 ? (q * cot) : (Number(ativo.valorAtual) || tot);
+      const diff = valAt - tot;
+      const pct = tot > 0 ? (diff / tot) * 100 : 0;
+      const corRes = diff > 0.005 ? 'var(--positive)' : (diff < -0.005 ? 'var(--negative)' : 'var(--color-text-muted)');
       const vendendo = rvVenderId === ativo.id;
       return '<article class="ct-rv__item" style="flex-direction:column;align-items:stretch;gap:8px">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
         + '<div class="ct-rv__identidade"><strong>' + esc(ativo.ticker) + '</strong>'
         + '<span>' + esc(ativo.nome) + ' · ' + esc(ativo.classeNome || ativo.classe) + '</span>'
-        + (q > 0 ? '<span>' + q + ' un · PM ' + MOEDA.format(pm) + ' · Total ' + MOEDA.format(tot) + '</span>' : '') + '</div>'
+        + (q > 0 ? '<span>' + q + ' un · PM ' + MOEDA.format(pm) + ' · Invest. ' + MOEDA.format(tot) + '</span>' : '')
+        + (cot > 0 && q > 0 ? '<span style="color:' + corRes + '">Cotação ' + MOEDA.format(cot) + ' · Atual ' + MOEDA.format(valAt) + ' (' + (diff >= 0 ? '+' : '') + MOEDA.format(diff) + ' / ' + (pct >= 0 ? '+' : '') + pct.toFixed(2).replace('.', ',') + '%)</span>' : '')
+        + '</div>'
         + '<div class="ct-rv__acoes">'
         + (q > 0 ? '<button type="button" class="rf__texto-botao" data-rv-vender="' + id + '">Vender</button>' : '')
         + '<button type="button" class="ct__btn-icone" data-rv-editar="' + id + '" aria-label="Editar ativo ' + esc(ativo.ticker) + '" title="Editar">' + IC_ACAO.editar + '</button>'
         + '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-rv-excluir="' + id + '" aria-label="' + (conf ? 'Toque novamente para confirmar exclusão' : 'Excluir ativo ' + esc(ativo.ticker)) + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>'
         + '</div></div>'
-        + (vendendo ? '<form class="ct__form" data-rv-venda-form="' + id + '"><div class="ct__acoes"><label class="ct__campo">Qtd (máx ' + q + ')<input type="number" inputmode="decimal" name="quantidade" min="0.0001" max="' + q + '" step="any" required value="' + q + '"></label><label class="ct__campo">Preço venda (R$)<input type="text" inputmode="decimal" name="preco" required value="' + pm.toFixed(2).replace('.', ',') + '"></label></div>'
+        + (vendendo ? '<form class="ct__form" data-rv-venda-form="' + id + '"><div class="ct__acoes"><label class="ct__campo">Qtd (máx ' + q + ')<input type="number" inputmode="decimal" name="quantidade" min="0.0001" max="' + q + '" step="any" required value="' + q + '"></label><label class="ct__campo">Preço venda (R$)<input type="text" inputmode="decimal" name="preco" required value="' + (cot > 0 ? cot : pm).toFixed(2).replace('.', ',') + '"></label></div>'
           + (erroConta ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
           + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rv-venda-cancelar>Cancelar</button><button type="submit" class="rf__botao">Confirmar venda</button></div></form>' : '')
         + '</article>';
     }).join('');
+
+    let ultimaIso = '';
+    lista.forEach(function (x) {
+      if (x && x.cotacaoAtualizadaEm && (!ultimaIso || x.cotacaoAtualizadaEm > ultimaIso)) ultimaIso = x.cotacaoAtualizadaEm;
+    });
+    const textoStatus = rvCotando
+      ? 'Atualizando cotações...'
+      : (rvCotacaoStatus || (ultimaIso ? 'Cotações atualizadas às ' + horaBR(ultimaIso) : ''));
 
     return '<div class="ct-det__metricas ct-rv__metricas">'
       + '<div class="ct-det__metrica"><span>Valor investido</span><strong>' + MOEDA.format(valorInvestido) + '</strong></div>'
@@ -288,7 +306,10 @@
       + '</div>'
       + '<hr class="ct-det__divisoria" />'
       + '<div class="ct-rv__titulo"><h3 class="ct-det__secao">Renda Variável</h3>'
-      + '<button type="button" class="rf__botao" data-rv-novo>+ Comprar ativo</button></div>'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+      + (lista.length && podeConsultarCotacoes() ? '<button type="button" class="rf__botao rf__botao--secundario" data-rv-atualizar' + (rvCotando ? ' disabled' : '') + '>' + (rvCotando ? 'Atualizando...' : 'Atualizar cotações') + '</button>' : '')
+      + '<button type="button" class="rf__botao" data-rv-novo>+ Comprar ativo</button></div></div>'
+      + (textoStatus ? '<p style="margin:-4px 0 10px;font-size:var(--font-size-xs);color:var(--color-text-muted)">' + esc(textoStatus) + '</p>' : '')
       + (rvModo ? '<section class="ct__editor"><h3 class="rf__titulo-secao">' + (rvEditId ? 'Editar ativo' : 'Comprar / adicionar ativo') + '</h3>' + formularioRendaVariavel(c) + '</section>' : '')
       + (lista.length
         ? '<div class="ct-rv__lista">' + itensHtml + '</div>'
@@ -430,6 +451,75 @@
     }, 280);
   }
 
+  function podeConsultarCotacoes() {
+    if (window.MODO_DADOS_REAIS) return true;
+    try {
+      return !/github\.io$/i.test(String(window.location && window.location.hostname || ''));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function horaBR(iso) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function atualizarCotacoesConta(contaId, forcar) {
+    if (!contaId || !podeConsultarCotacoes() || rvCotando) return;
+    if (!window.MotorContas || typeof window.MotorContas.rendaVariavel !== 'function') return;
+    const lista = window.MotorContas.rendaVariavel(contaId);
+    if (!lista || !lista.length) return;
+    const agora = Date.now();
+    if (!forcar && rvUltimaBuscaPorConta[contaId] && (agora - rvUltimaBuscaPorConta[contaId]) < TTL_COTACAO_MS) return;
+
+    const tickers = [];
+    lista.forEach(function (a) {
+      const tk = String(a && a.ticker || '').trim().toUpperCase();
+      if (tk && tickers.indexOf(tk) < 0) tickers.push(tk);
+    });
+    if (!tickers.length) return;
+
+    rvCotando = true;
+    rvCotacaoStatus = 'Atualizando cotações...';
+    if (contaAbertaId === contaId && abaInvest === 'variavel' && !rvModo && !rvVenderId) render();
+
+    Promise.all(tickers.map(function (tk) {
+      return fetch('/api/v49/notes?resource=investment-quote-v1&symbol=' + encodeURIComponent(tk), { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          const preco = Number(data && data.price);
+          return (Number.isFinite(preco) && preco > 0) ? { tk: tk, data: data } : { tk: tk, data: null };
+        })
+        .catch(function () { return { tk: tk, data: null }; });
+    })).then(function (resultados) {
+      const mapa = {};
+      let okCount = 0;
+      resultados.forEach(function (r) {
+        if (r && r.data) { mapa[r.tk] = r.data; okCount += 1; }
+      });
+      if (okCount > 0 && typeof window.MotorContas.atualizarCotacoesRV === 'function') {
+        window.MotorContas.atualizarCotacoesRV(contaId, mapa);
+      }
+      rvUltimaBuscaPorConta[contaId] = Date.now();
+      rvCotando = false;
+      if (okCount === tickers.length) {
+        rvCotacaoStatus = 'Cotações atualizadas às ' + horaBR(new Date().toISOString());
+      } else if (okCount > 0) {
+        rvCotacaoStatus = okCount + ' de ' + tickers.length + ' cotações atualizadas às ' + horaBR(new Date().toISOString());
+      } else {
+        rvCotacaoStatus = 'Não foi possível atualizar as cotações agora.';
+      }
+      if (contaAbertaId === contaId && abaInvest === 'variavel' && !rvModo && !rvVenderId) render();
+    });
+  }
+
   function clicar(e) {
     const b3Item = e.target.closest('[data-b3-item]');
     if (b3Item) {
@@ -446,15 +536,16 @@
     }
 
     const acessar = e.target.closest('[data-conta-acessar]');
-    if (acessar) { const id = acessar.dataset.contaAcessar; const abrirConta = function(){ contaAbertaId = id; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; acaoConta = ''; erroConta = ''; render(); }; if (window.SegurancaApp && typeof window.SegurancaApp.autorizarConta === 'function') { window.SegurancaApp.autorizarConta().then(function(ok){ if(ok) abrirConta(); }); } else abrirConta(); return; }
+    if (acessar) { const id = acessar.dataset.contaAcessar; const abrirConta = function(){ contaAbertaId = id; abaInvest = 'variavel'; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; acaoConta = ''; erroConta = ''; rvCotacaoStatus = ''; render(); atualizarCotacoesConta(id, false); }; if (window.SegurancaApp && typeof window.SegurancaApp.autorizarConta === 'function') { window.SegurancaApp.autorizarConta().then(function(ok){ if(ok) abrirConta(); }); } else abrirConta(); return; }
 
     if (e.target.closest('[data-conta-transf]')) { acaoConta = acaoConta === 'transf' ? '' : 'transf'; erroConta = ''; render(); return; }
     if (e.target.closest('[data-conta-resgate]')) { acaoConta = acaoConta === 'resgate' ? '' : 'resgate'; erroConta = ''; render(); return; }
     if (e.target.closest('[data-acao-conta-cancelar]')) { acaoConta = ''; erroConta = ''; render(); return; }
 
     const aba = e.target.closest('[data-inv-aba]');
-    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; erroConta = ''; confirmarExcluir = null; clearTimeout(confirmarTimer); render(); return; }
+    if (aba) { abaInvest = aba.dataset.invAba; rfModo = ''; rfEditId = null; rvModo = ''; rvEditId = null; rvVenderId = null; erroConta = ''; confirmarExcluir = null; clearTimeout(confirmarTimer); render(); if (abaInvest === 'variavel') atualizarCotacoesConta(contaAbertaId, false); return; }
 
+    if (e.target.closest('[data-rv-atualizar]')) { atualizarCotacoesConta(contaAbertaId, true); return; }
     if (e.target.closest('[data-rv-novo]')) { rvModo = 'novo'; rvEditId = null; rvVenderId = null; rfModo = ''; rfEditId = null; erroConta = ''; render(); rolarParaFormulario(); return; }
     const rvEdit = e.target.closest('[data-rv-editar]');
     if (rvEdit) { rvModo = 'editar'; rvEditId = rvEdit.dataset.rvEditar; rvVenderId = null; rfModo = ''; rfEditId = null; erroConta = ''; render(); rolarParaFormulario(); return; }
