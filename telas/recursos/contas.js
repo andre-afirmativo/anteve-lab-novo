@@ -521,6 +521,23 @@
     });
   }
 
+  function inferirClassePorTicker(tk) {
+    const t = String(tk || '').trim().toUpperCase();
+    if (!t) return '';
+    if (/(34|35|39)$/.test(t)) return 'bdr';
+    if (/11$/.test(t)) return 'etf';
+    if (/[3456]$/.test(t)) return 'acao';
+    return '';
+  }
+
+  function definirClasseSelect(form, valor) {
+    if (!form || !form.elements.classe || !valor) return;
+    if (form.elements.classe.value !== valor) {
+      form.elements.classe.value = valor;
+      form.elements.classe.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
   function clicar(e) {
     const b3Item = e.target.closest('[data-b3-item]');
     if (b3Item) {
@@ -528,7 +545,7 @@
       if (form) {
         if (form.elements.ticker) form.elements.ticker.value = b3Item.dataset.ticker || '';
         if (form.elements.nome) form.elements.nome.value = b3Item.dataset.nome || '';
-        if (form.elements.classe) form.elements.classe.value = b3Item.dataset.classe || 'acao';
+        definirClasseSelect(form, b3Item.dataset.classe || inferirClassePorTicker(b3Item.dataset.ticker) || 'acao');
         if (form.elements.busca) form.elements.busca.value = b3Item.dataset.ticker || '';
       }
       const box = tela && tela.corpo.querySelector('[data-b3-lista]');
@@ -621,6 +638,14 @@
 
   function entrada(e) {
     if (e.target && e.target.matches('[data-b3-busca]')) { buscarB3(e.target); return; }
+    if (e.target && e.target.name === 'ticker' && e.target.closest('[data-rv-form]')) {
+      const form = e.target.closest('[data-rv-form]');
+      if (form && form.elements.classe && !form.elements.classe.value) {
+        const inf = inferirClassePorTicker(e.target.value);
+        if (inf) definirClasseSelect(form, inf);
+      }
+      return;
+    }
     if (e.target.closest('[data-conta-form]') && (e.target.name === 'nome' || e.target.name === 'tonalidade')) atualizarPreview();
   }
 
