@@ -225,7 +225,8 @@
       + '<label class="ct__campo">Nome do ativo<input type="text" name="nome" required maxlength="100" placeholder="Ex.: Petrobras PN" value="' + esc(edit ? edit.nome : '') + '"></label>'
       + '<label class="ct__campo">Classe<select name="classe" required aria-label="Classe do ativo">' + opcoes + '</select></label>'
       + (!edit ? '<div class="ct__acoes"><label class="ct__campo">Quantidade<input type="number" inputmode="decimal" name="quantidade" min="0.0001" step="any" required placeholder="Ex.: 1"></label>'
-        + '<label class="ct__campo">Preço unitário (R$)<input type="text" inputmode="decimal" name="preco" required placeholder="Ex.: 10,90"></label></div>' : '')
+        + '<label class="ct__campo">Preço unitário (R$)<input type="text" inputmode="decimal" name="preco" required placeholder="Ex.: 10,90"></label></div>'
+        + '<div class="ct__campo">' + (window.CampoData && typeof window.CampoData.render === 'function' ? window.CampoData.render({ nome: 'dataCompra', valor: hojeISO(), label: 'Data da compra' }) : '<label class="ct__campo">Data da compra<input type="date" name="dataCompra" value="' + esc(hojeISO()) + '"></label>') + '</div>' : '')
       + (erroConta ? '<p class="ct-erro">' + esc(erroConta) + '</p>' : '')
       + '<div class="ct__acoes"><button type="button" class="rf__botao rf__botao--secundario" data-rv-cancelar>Cancelar</button>'
       + '<button type="submit" class="rf__botao">' + (edit ? 'Salvar alterações' : 'Comprar ativo') + '</button></div>'
@@ -576,7 +577,8 @@
       } else {
         const qtd = Number(fRv.elements.quantidade && fRv.elements.quantidade.value);
         const preco = parseValor(fRv.elements.preco && fRv.elements.preco.value);
-        const res = window.MotorContas.comprarAtivo(c.id, { ticker: ticker, nome: nome, classe: nomesClasse[classe], quantidade: qtd, preco: preco, data: hojeISO() });
+        const dtCompra = (fRv.elements.dataCompra && fRv.elements.dataCompra.value) || hojeISO();
+        const res = window.MotorContas.comprarAtivo(c.id, { ticker: ticker, nome: nome, classe: nomesClasse[classe], quantidade: qtd, preco: preco, data: dtCompra });
         if (!res.ok) { erroConta = res.erro; render(); return; }
       }
       rvModo = ''; rvEditId = null; erroConta = ''; render();
