@@ -118,7 +118,7 @@ function collectResources(){
  const known=new Set(accountItems.map(x=>x.id)),fixed=[],variable=[];
  accounts.forEach(a=>{
   (a.rendaFixa||[]).forEach(x=>{const old=x._v2||f.items.find(y=>y.id===x.id)||{},kind=fixKind(x.modalidade||old.kind),row=Object.assign({},old,{id:String(x.id||'rf-'+Date.now()),accountId:String(a.id),name:String(x.nome||old.name||'Aplicação').trim(),issuer:String(x.emissor||old.issuer||'Não informado').trim(),kind:kind,principalCents:Math.round((Number(x.valor)||0)*100),since:x.data||old.since||new Date().toISOString().slice(0,10),taxExempt:old.taxExempt!==undefined?old.taxExempt:(kind==='lci-lca'||kind==='savings')});if(kind==='savings')delete row.rate;else row.rate=Number(String(x.taxa||old.rate||'100').replace(',','.'));if(x.vencimento||old.maturityDate)row.maturityDate=x.vencimento||old.maturityDate;else delete row.maturityDate;if(known.has(row.accountId)){fixed.push(row);x._v2=clone(row);}});
-  (a.rendaVariavel||[]).forEach(x=>{const old=x._v2||v.items.find(y=>y.id===x.id)||{},q=Number(x.quantidade)||0,pm=Math.round(Number(x.precoMedioCents)||0),ops=(q>0&&pm>0)?[{id:'op-'+String(x.id||'rv'),side:'buy',date:new Date().toISOString().slice(0,10),quantityMilli:Math.round(q*1000),priceCents:pm,feesCents:0}]:(Array.isArray(x.operations)?x.operations:(Array.isArray(old.operations)?old.operations:[])),row={id:String(x.id||'rv-'+Date.now()),accountId:String(a.id),ticker:String(x.ticker||old.ticker||'').toUpperCase(),name:String(x.nome||old.name||'Ativo').trim(),kind:apiClass(x.classe||varClass(old.kind)),currency:'BRL',createdAt:old.createdAt||new Date().toISOString(),operations:ops};const cotCents=Math.round((Number(x.cotacaoAtual)||0)*100);if(cotCents>0)row.manualQuoteCents=cotCents;else if(old.manualQuoteCents>0)row.manualQuoteCents=old.manualQuoteCents;variable.push(row);x._v2=clone(row);});
+  (a.rendaVariavel||[]).forEach(x=>{const old=x._v2||v.items.find(y=>y.id===x.id)||{},q=Number(x.quantidade)||0,pm=Math.round(Number(x.precoMedioCents)||0),nowIso=new Date().toISOString(),ops=(q>0&&pm>0)?[{id:'op-'+String(x.id||'rv').replace(/[^a-zA-Z0-9-]/g,'-'),side:'buy',date:nowIso.slice(0,10),quantityMilli:Math.round(q*1000),priceCents:pm,feesCents:0,dayTrade:false}]:(Array.isArray(x.operations)?x.operations:(Array.isArray(old.operations)?old.operations:[])),row={id:String(x.id||'rv-'+Date.now()),accountId:String(a.id),ticker:String(x.ticker||old.ticker||'').toUpperCase(),name:String(x.nome||old.name||'Ativo').trim(),kind:apiClass(x.classe||varClass(old.kind)),currency:'BRL',createdAt:old.createdAt||nowIso,operations:ops};const cotCents=Math.round((Number(x.cotacaoAtual)||0)*100);if(cotCents>0){row.manualQuoteCents=cotCents;row.manualQuoteUpdatedAt=x.cotacaoAtualizadaEm||old.manualQuoteUpdatedAt||nowIso;}else if(old.manualQuoteCents>0&&old.manualQuoteUpdatedAt){row.manualQuoteCents=old.manualQuoteCents;row.manualQuoteUpdatedAt=old.manualQuoteUpdatedAt;}variable.push(row);x._v2=clone(row);});
  });
  const out={[RES[0]]:{schema:1,revision:a.revision||0,items:accountItems},[RES[1]]:{schema:1,revision:f.revision||0,items:fixed},[RES[2]]:{schema:1,revision:v.revision||0,items:variable}};
  RES.slice(3).forEach(k=>{const cur=resources[k]||{schema:1,revision:0,items:[]};const items=Object.prototype.hasOwnProperty.call(pendingNotes,k)?pendingNotes[k]:cur.items;out[k]={schema:cur.schema||1,revision:cur.revision||0,items:clone(items||[])};});
@@ -259,7 +259,7 @@ function salvarNota(key,items){
  if(!REAL||!user||!RES.includes(key)||!Array.isArray(items))return false;
  pendingNotes[key]=clone(items);
  writeCache();
- agendar();
+ if(ready&&!saving&&!conflict)Promise.resolve(salvarAgora()); else agendar();
  return true;
 }
 async function saveCloud(){
@@ -276,14 +276,21 @@ async function saveCloud(){
    if(Number(r.revision)!==revision+1||Number(r.generation)!==generation)throw Error('Confirmação inesperada do histórico financeiro.');
    revision=Number(r.revision);ledger=clone(current.ledger);baseLedgerHash=await hash(ledger);
   }
+  let resErr=null;
   for(const key of RES){
    const next=current.resources[key],prior=resources[key]||{revision:0,items:[]};
    if(canonical(next.items)===canonical(prior.items))continue;
-   const r=await api('notes','PUT',{uid:user.uid,expectedRevision:prior.revision,items:next.items},{resource:key});
-   if(r.uid!==user.uid||Number(r.revision)!==prior.revision+1||!Array.isArray(r.items))throw Error('Confirmação inesperada do recurso '+key+'.');
-   resources[key]={schema:1,revision:Number(r.revision),items:clone(r.items)};
-   delete pendingNotes[key];
+   try{
+    const r=await api('notes','PUT',{uid:user.uid,expectedRevision:prior.revision,items:next.items},{resource:key});
+    if(r.uid!==user.uid||Number(r.revision)!==prior.revision+1||!Array.isArray(r.items))throw Error('Confirmação inesperada do recurso '+key+'.');
+    resources[key]={schema:1,revision:Number(r.revision),items:clone(r.items)};
+    delete pendingNotes[key];
+   }catch(err){
+    if(Number(err&&err.status)===409)throw err;
+    resErr=err;
+   }
   }
+  if(resErr)throw resErr;
   baseHash=await hash({ledger:ledger,resources:resources});viewHash=await hash(view());pending=false;error='';conflict=null;writeCache();savedAt=new Date().toISOString();notify('salvo');return true;
  }catch(e){
   if(Number(e&&e.status)===409){
