@@ -45,6 +45,11 @@
   function removeEntradaConversion(id){
     (window.DADOS_FICTICIOS.meses||[]).forEach(function(m){m.movimentacoes=(m.movimentacoes||[]).filter(function(x){return x.cashbackConversionId!==id;});});
   }
+  const IC_CB={
+    editar:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    excluir:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+    reverter:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
   let abaAtiva='registros';
   function render(){
     if(!tela)return;
@@ -52,8 +57,8 @@
     const conversions=d.conversoes.filter(function(x){return x.date.slice(0,7)===mes();});
     const balance=disponivel(''),origins=d.registros.map(function(x){return x.origin;}).filter(function(x,i,a){return a.indexOf(x)===i;});
     const registros=entries.filter(function(x){return !originFilter||x.origin===originFilter;}).sort(function(a,b){return b.date.localeCompare(a.date);});
-    const history=registros.map(function(x){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:x.origin,data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+'<div class="rf__item-actions"><span class="rf__nota">'+(disponivel(x.origin)===x.amountCents?'Disponível':'Já convertido')+'</span>'+(podeEditar(x)?'<button type="button" class="rf__texto-botao" data-cashback-edit="'+x.id+'">Editar</button><button type="button" class="rf__texto-botao" data-cashback-delete="'+x.id+'">Excluir</button>':'')+'</div></li>';}).join('');
-    const conversionRows=conversions.map(function(x){return'<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:'Conversão · '+(x.origin||'Todas as origens'),data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+(x.reversedAt?'<small class="rf__nota">Estornada</small>':'<button type="button" class="rf__texto-botao" data-cashback-reverter="'+x.id+'">Reverter</button>')+'</li>';}).join('');
+    const history=registros.map(function(x){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:x.origin,data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+'<div class="rf__item-actions"><span class="rf__nota">'+(disponivel(x.origin)===x.amountCents?'Disponível':'Já convertido')+'</span>'+(podeEditar(x)?'<button type="button" class="rf__icone-acao" data-cashback-edit="'+x.id+'" aria-label="Editar" title="Editar">'+IC_CB.editar+'</button><button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-cashback-delete="'+x.id+'" aria-label="Excluir" title="Excluir">'+IC_CB.excluir+'</button>':'')+'</div></li>';}).join('');
+    const conversionRows=conversions.map(function(x){return'<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:x.id,nome:'Conversão · '+(x.origin||'Todas as origens'),data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+'</div>'+(x.reversedAt?'<small class="rf__nota">Estornada</small>':'<button type="button" class="rf__icone-acao" data-cashback-reverter="'+x.id+'" aria-label="Reverter conversão" title="Reverter conversão">'+IC_CB.reverter+'</button>')+'</li>';}).join('');
     let corpoAba='';
     if(abaAtiva==='conversoes'){
       corpoAba='<ul class="lm__lista">'+(conversionRows||'<li class="rf__vazio">Nenhuma conversão neste mês.</li>')+'</ul>';

@@ -96,7 +96,8 @@
       const abaCard=abasCartao[c.id]||'compras';
       const purchaseRows=compras.map(function(p){
         const conf=excluirId==='compra:'+p.id;
-        return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-valorCompra(p)/100},{clicavel:false})+'</div><button type="button" class="rf__texto-botao" data-compra-excluir="'+esc(p.id)+'" data-compra-cartao-id="'+esc(c.id)+'">'+(conf?'Confirmar?':'Excluir')+'</button></li>';
+        return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-valorCompra(p)/100},{clicavel:false})+'</div><button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-compra-excluir="'+esc(p.id)+'" data-compra-cartao-id="'+esc(c.id)+'" aria-label="Excluir compra" title="Excluir compra">'+IC_CARTAO.excluir+'</button></li>'
+          +(conf?'<li class="rf__confirmar"><p>Excluir compra?</p><button type="button" class="rf__texto-botao" data-cartao-cancelar>Cancelar</button><button type="button" class="rf__texto-botao" data-compra-excluir="'+esc(p.id)+'" data-compra-cartao-id="'+esc(c.id)+'">Confirmar exclusão</button></li>':'');
       }).join('');
       let upcoming=[];
       if(window.MODO_DADOS_REAIS&&window.MotorFinanceiroV2&&typeof window.MotorFinanceiroV2.invoiceSchedule==='function'&&window.DADOS_OFICIAIS){

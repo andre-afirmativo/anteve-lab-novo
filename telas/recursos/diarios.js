@@ -33,7 +33,10 @@
     const editBudget=editBudgetId?budgetsMes.find(function(b){return b.id===editBudgetId;}):null;
     const budgetsHtml=budgetsMes.map(function(b){
       const conf=delBudgetId===b.id;
-      return '<li><span><strong>'+esc(b.description||b.name||'Diário')+'</strong><small>Mês cadastrado: '+esc(nomeMes(ym))+'</small></span><span class="rf__inline-acoes"><b class="val--daily">'+moeda.format((Number(b.amountCents)||0)/100)+'</b><button type="button" class="rf__texto-botao" data-budget-edit="'+esc(b.id)+'">Editar</button><button type="button" class="rf__texto-botao" data-budget-del="'+esc(b.id)+'">'+(conf?'Confirmar?':'Excluir')+'</button></span></li>';
+      const icEd='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      const icEx='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+      return '<li><span><strong>'+esc(b.description||b.name||'Diário')+'</strong><small>Mês cadastrado: '+esc(nomeMes(ym))+'</small></span><span class="rf__inline-acoes"><b class="val--daily">'+moeda.format((Number(b.amountCents)||0)/100)+'</b><button type="button" class="rf__icone-acao" data-budget-edit="'+esc(b.id)+'" aria-label="Editar orçamento" title="Editar">'+icEd+'</button><button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-budget-del="'+esc(b.id)+'" aria-label="Excluir orçamento" title="Excluir">'+icEx+'</button></span></li>'
+        +(conf?'<li class="rf__confirmar"><p>Excluir orçamento?</p><button type="button" class="rf__texto-botao" data-diario-cancelar>Cancelar</button><button type="button" class="rf__texto-botao" data-budget-del="'+esc(b.id)+'">Confirmar exclusão</button></li>':'');
     }).join('');
     const rows=movs.map(function(m){return '<li class="lm__item">'+window.LinhaMovimentacao.render(m,{clicavel:true})+'</li>';}).join('');
     tela.corpo.innerHTML='<section class="rf">'

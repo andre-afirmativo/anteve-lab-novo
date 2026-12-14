@@ -142,6 +142,7 @@
       + (comprados ? '<button type="button" class="rf__botao rf__botao--secundario" data-shop-limpar>Limpar comprados (' + comprados + ')</button>' : '')
       + '<button type="button" class="rf__botao rf__botao--secundario" data-shop-exportar>Exportar</button>'
       + '</div>'
+      + (confirmarLimpar && comprados ? '<div class="rf__confirmar"><p>Remover ' + comprados + ' ' + (comprados === 1 ? 'item comprado' : 'itens comprados') + '?</p><button type="button" class="rf__texto-botao" data-shop-limpar-cancelar>Cancelar</button><button type="button" class="rf__texto-botao" data-shop-limpar-confirmar>Confirmar exclusão</button></div>' : '')
       + gerenciarHtml
       + (gruposHtml || '<p class="rf__vazio">Nenhum item na lista de compras.</p>')
       + '</section>';
@@ -181,11 +182,15 @@
     render();
   }
 
+  let confirmarLimpar = false;
   function clicar(e) {
     if (e.target.closest('[data-shop-mais]')) { mostrarMais = !mostrarMais; render(); return; }
     if (e.target.closest('[data-shop-cancelar]')) { editando = null; iconeSelecionado = ''; render(); return; }
     if (e.target.closest('[data-shop-cats]')) { gerenciar = !gerenciar; render(); return; }
-    if (e.target.closest('[data-shop-limpar]')) {
+    if (e.target.closest('[data-shop-limpar]')) { confirmarLimpar = true; render(); return; }
+    if (e.target.closest('[data-shop-limpar-cancelar]')) { confirmarLimpar = false; render(); return; }
+    if (e.target.closest('[data-shop-limpar-confirmar]')) {
+      confirmarLimpar = false;
       const list = dados();
       list.entries = list.entries.filter(function (x) { return !x.checked; });
       salvarLista();

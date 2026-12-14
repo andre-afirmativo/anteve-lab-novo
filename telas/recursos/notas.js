@@ -18,6 +18,12 @@
       +'<label>Anotação<textarea name="conteudo" rows="5" maxlength="12000" placeholder="Escreva sua anotação">'+escapar(item?item.content:'')+'</textarea></label>'
       +'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-nota-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+(item?'Salvar alterações':'Salvar nota')+'</button></div></form>';
   }
+  const IC_NOTA={
+    editar:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    excluir:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+    restaurar:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
+  let apagarId=null;
   function render(){
     if(!tela)return;
     const todos=dados(),ativos=todos.filter(function(n){return !n.deleted;}),excluidos=todos.filter(function(n){return n.deleted;});
@@ -25,27 +31,31 @@
     const lista=(aba==='ativas'?ativos:excluidos).filter(function(n){return !needle||(n.title+' '+n.content).toLocaleLowerCase('pt-BR').includes(needle);});
     const selected=editando?todos.find(function(n){return n.id===editando&&!n.deleted;}):null;
     const cards=lista.map(function(n){
-      return '<article class="rf__card rf__nota-card"><div class="rf__nota-topo"><strong>'+escapar(n.title||'Sem título')+'</strong><small>'+dataBR(n.updatedAt)+'</small></div>'
-        +'<p>'+escapar(n.content)+'</p><div class="rf__item-actions">'
-        +(aba==='ativas'?'<button type="button" class="rf__texto-botao" data-nota-editar="'+escapar(n.id)+'">Editar</button><button type="button" class="rf__texto-botao" data-nota-excluir="'+escapar(n.id)+'">Mover para lixeira</button>':
-          '<button type="button" class="rf__texto-botao" data-nota-restaurar="'+escapar(n.id)+'">Restaurar</button><button type="button" class="rf__texto-botao" data-nota-apagar="'+escapar(n.id)+'">Apagar definitivamente</button>')
-        +'</div></article>';
+      const idEsc=escapar(n.id);
+      return '<article class="rf__card rf__nota-card"><div class="rf__nota-topo"><strong>'+escapar(n.title||'Sem título')+'</strong><div class="rf__inline-acoes"><small>'+dataBR(n.updatedAt)+'</small>'
+        +(aba==='ativas'?'<button type="button" class="rf__icone-acao" data-nota-editar="'+idEsc+'" aria-label="Editar nota" title="Editar">'+IC_NOTA.editar+'</button><button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-nota-excluir="'+idEsc+'" aria-label="Mover para lixeira" title="Mover para lixeira">'+IC_NOTA.excluir+'</button>':
+          '<button type="button" class="rf__icone-acao" data-nota-restaurar="'+idEsc+'" aria-label="Restaurar nota" title="Restaurar">'+IC_NOTA.restaurar+'</button><button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-nota-apagar="'+idEsc+'" aria-label="Apagar definitivamente" title="Apagar definitivamente">'+IC_NOTA.excluir+'</button>')
+        +'</div></div>'
+        +(apagarId===n.id?'<div class="rf__confirmar"><p>Apagar nota definitivamente?</p><button type="button" class="rf__texto-botao" data-nota-cancelar-apagar>Cancelar</button><button type="button" class="rf__texto-botao" data-nota-confirmar-apagar="'+idEsc+'">Confirmar exclusão</button></div>':'')
+        +'<p>'+escapar(n.content)+'</p></article>';
     }).join('');
-    tela.corpo.innerHTML='<section class="rf"><p class="rf__apoio">Anotações locais de demonstração. O conteúdo fica apenas na memória desta sessão do Lab.</p>'
-      +'<nav class="rf__filtros" role="tablist" aria-label="Notas"><button type="button" data-nota-aba="ativas" aria-pressed="'+(aba==='ativas')+'" class="'+(aba==='ativas'?'rf__filtro--ativo':'')+'">Notas ('+ativos.length+')</button><button type="button" data-nota-aba="lixeira" aria-pressed="'+(aba==='lixeira')+'" class="'+(aba==='lixeira'?'rf__filtro--ativo':'')+'">Lixeira ('+excluidos.length+')</button></nav>'
+    tela.corpo.innerHTML='<section class="rf">'
+      +'<div class="ct-det__abas" role="tablist" aria-label="Notas"><button type="button" data-nota-aba="ativas" class="ct-det__aba'+(aba==='ativas'?' ct-det__aba--ativa':'')+'">Notas · '+ativos.length+'</button><button type="button" data-nota-aba="lixeira" class="ct-det__aba'+(aba==='lixeira'?' ct-det__aba--ativa':'')+'">Lixeira · '+excluidos.length+'</button></div>'
       +'<label class="rf__busca">Pesquisar notas<input type="text" data-nota-busca value="'+escapar(busca)+'" placeholder="Pesquisar título ou conteúdo"></label>'
       +(aba==='ativas'?'<button type="button" class="rf__botao" data-nota-nova>Nova nota</button>':'')
       +(formulario&&aba==='ativas'?formHTML(selected):'')
       +(cards||'<p class="rf__vazio">'+(busca?'Nenhuma nota encontrada.':aba==='ativas'?'Nenhuma nota cadastrada.':'A lixeira de notas está vazia.')+'</p>')+'</section>';
   }
   function clicar(evento){
-    const tab=evento.target.closest('[data-nota-aba]');if(tab){aba=tab.getAttribute('data-nota-aba');formulario=false;editando=null;render();return;}
+    const tab=evento.target.closest('[data-nota-aba]');if(tab){aba=tab.getAttribute('data-nota-aba');formulario=false;editando=null;apagarId=null;render();return;}
     if(evento.target.closest('[data-nota-nova]')){formulario=true;editando=null;render();return;}
     if(evento.target.closest('[data-nota-cancelar]')){formulario=false;editando=null;render();return;}
     const edit=evento.target.closest('[data-nota-editar]');if(edit){editando=edit.getAttribute('data-nota-editar');formulario=true;render();return;}
     const remove=evento.target.closest('[data-nota-excluir]');if(remove){const note=dados().find(function(n){return n.id===remove.getAttribute('data-nota-excluir');});if(note){note.deleted=true;note.deletedAt=Date.now();note.updatedAt=Date.now();}formulario=false;editando=null;render();return;}
-    const restore=evento.target.closest('[data-nota-restaurar]');if(restore){const note=dados().find(function(n){return n.id===restore.getAttribute('data-nota-restaurar');});if(note){note.deleted=false;delete note.deletedAt;note.updatedAt=Date.now();}render();return;}
-    const purge=evento.target.closest('[data-nota-apagar]');if(purge){const list=dados(),index=list.findIndex(function(n){return n.id===purge.getAttribute('data-nota-apagar');});if(index>=0)list.splice(index,1);render();}
+    const restore=evento.target.closest('[data-nota-restaurar]');if(restore){const note=dados().find(function(n){return n.id===restore.getAttribute('data-nota-restaurar');});if(note){note.deleted=false;delete note.deletedAt;note.updatedAt=Date.now();}apagarId=null;render();return;}
+    const purge=evento.target.closest('[data-nota-apagar]');if(purge){apagarId=purge.getAttribute('data-nota-apagar');render();return;}
+    if(evento.target.closest('[data-nota-cancelar-apagar]')){apagarId=null;render();return;}
+    const confPurge=evento.target.closest('[data-nota-confirmar-apagar]');if(confPurge){const idAlvo=confPurge.getAttribute('data-nota-confirmar-apagar'),list=dados(),index=list.findIndex(function(n){return n.id===idAlvo;});if(index>=0)list.splice(index,1);apagarId=null;render();}
   }
   function alterar(evento){
     if(!evento.target.matches('[data-nota-busca]'))return;

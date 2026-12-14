@@ -43,6 +43,13 @@
     }
     return '';
   }
+  const IC_OBJ={
+    reabrir:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    arquivar:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
+    editar:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    excluir:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'
+  };
+  let deleteStepKey=null;
   function render(){
     if(!tela)return;
     const lista=dados().filter(function(o){return visibility==='all'||o.archived===(visibility==='archived');});
@@ -52,18 +59,26 @@
       const history=(o.advances||[]).slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at));});
       const steps=o.steps||[],done=steps.filter(function(s){return s.done;}).length;
       const status=o.archived?'Arquivado':left===0?'Alcançado':daysLeft<0?'Prazo encerrado':daysLeft===0?'Encerra hoje':daysLeft===1?'1 dia restante':daysLeft+' dias restantes';
-      return '<article class="rf__card rf__objetivo"><div class="rf__nota-topo"><strong>'+esc(o.name)+'</strong><div class="rf__inline-acoes"><button type="button" class="rf__texto-botao" data-objetivo-archive="'+o.id+'">'+(o.archived?'Reabrir':'Arquivar')+'</button><button type="button" class="rf__texto-botao" data-objetivo-edit="'+o.id+'">Editar</button><button type="button" class="rf__texto-botao" data-objetivo-delete="'+o.id+'">Excluir</button></div></div>'
+      const acaoArq=o.archived?'Reabrir':'Arquivar';
+      const formNoCard=recordId===o.id&&formMode&&formMode!=='create'?renderFormulario():'';
+      return '<article class="rf__card rf__objetivo"><div class="rf__nota-topo"><strong>'+esc(o.name)+'</strong><div class="rf__inline-acoes">'
+        +'<button type="button" class="rf__icone-acao" data-objetivo-archive="'+o.id+'" aria-label="'+acaoArq+'" title="'+acaoArq+'">'+(o.archived?IC_OBJ.reabrir:IC_OBJ.arquivar)+'</button>'
+        +'<button type="button" class="rf__icone-acao" data-objetivo-edit="'+o.id+'" aria-label="Editar" title="Editar">'+IC_OBJ.editar+'</button>'
+        +'<button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-objetivo-delete="'+o.id+'" aria-label="Excluir" title="Excluir">'+IC_OBJ.excluir+'</button>'
+        +'</div></div>'
+        +(deleteId===o.id?'<div class="rf__confirmar"><p>Excluir objetivo?</p><button type="button" class="rf__texto-botao" data-objetivo-cancelar-delete>Cancelar</button><button type="button" class="rf__texto-botao" data-objetivo-confirm-delete>Confirmar exclusão</button></div>':'')
+        +formNoCard
         +'<div class="rf__hero-pair"><strong>'+moeda.format(o.savedCents/100)+'</strong><span>/ '+moeda.format(o.amountCents/100)+'</span></div><div class="rf__trilho"><span style="width:'+pct.toFixed(1)+'%"></span></div>'
         +'<p class="rf__nota">'+Math.round(pct)+'% · '+status+' · De '+window.CampoData.dataBR(o.start)+' até '+window.CampoData.dataBR(o.end)+'</p>'
         +(!o.archived?'<button type="button" class="rf__botao rf__botao--secundario" data-objetivo-advance="'+o.id+'">+ Avançar no objetivo</button>':'')
-        +'<details class="rf__manage"><summary>Histórico de avanços ('+history.length+')</summary><div class="rf__manage-body"><ul class="rf__lista">'+(history.map(function(a){return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:a.id,nome:'Avanço · '+o.name,data:String(a.at).slice(0,10),tipo:'saida',tipoLancamento:'economia',valor:a.amountCents/100},{clicavel:false})+'</div><button class="rf__texto-botao" type="button" data-objetivo-correct="'+o.id+'" data-avanco="'+a.id+'">Corrigir</button></li>';}).join('')||'<li class="rf__vazio">Nenhum avanço registrado ainda.</li>')+'</ul></div></details>'
-        +'<details class="rf__manage"><summary>Minha jornada · '+done+' de '+steps.length+' etapas</summary><div class="rf__manage-body"><ul class="rf__journey">'+steps.map(function(s){return '<li><label><input type="checkbox" data-step-toggle="'+o.id+'" data-step="'+s.id+'" '+(s.done?'checked':'')+' '+(o.archived?'disabled':'')+'><span class="'+(s.done?'rf__concluido':'')+'">'+esc(s.label)+'</span></label><span class="rf__inline-acoes"><button type="button" class="rf__texto-botao" data-step-edit="'+o.id+'" data-step="'+s.id+'">Editar</button><button type="button" class="rf__texto-botao" data-step-delete="'+o.id+'" data-step="'+s.id+'">Remover</button></span></li>';}).join('')+'</ul>'
+        +'<details class="rf__manage"><summary>Histórico de avanços ('+history.length+')</summary><div class="rf__manage-body"><ul class="rf__lista">'+(history.map(function(a){return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:a.id,nome:'Avanço · '+o.name,data:String(a.at).slice(0,10),tipo:'saida',tipoLancamento:'economia',valor:a.amountCents/100},{clicavel:false})+'</div><button class="rf__icone-acao" type="button" data-objetivo-correct="'+o.id+'" data-avanco="'+a.id+'" aria-label="Corrigir avanço" title="Corrigir">'+IC_OBJ.editar+'</button></li>';}).join('')||'<li class="rf__vazio">Nenhum avanço registrado ainda.</li>')+'</ul></div></details>'
+        +'<details class="rf__manage"'+(deleteStepKey&&deleteStepKey.indexOf(o.id+':')===0?' open':'')+'><summary>Minha jornada · '+done+' de '+steps.length+' etapas</summary><div class="rf__manage-body"><ul class="rf__journey">'+steps.map(function(s){const sk=o.id+':'+s.id;return '<li><label><input type="checkbox" data-step-toggle="'+o.id+'" data-step="'+s.id+'" '+(s.done?'checked':'')+' '+(o.archived?'disabled':'')+'><span class="'+(s.done?'rf__concluido':'')+'">'+esc(s.label)+'</span></label><span class="rf__inline-acoes"><button type="button" class="rf__icone-acao" data-step-edit="'+o.id+'" data-step="'+s.id+'" aria-label="Editar etapa" title="Editar">'+IC_OBJ.editar+'</button><button type="button" class="rf__icone-acao rf__icone-acao--perigo" data-step-delete="'+o.id+'" data-step="'+s.id+'" aria-label="Remover etapa" title="Remover">'+IC_OBJ.excluir+'</button></span></li>'+(deleteStepKey===sk?'<li class="rf__confirmar"><p>Remover etapa?</p><button type="button" class="rf__texto-botao" data-step-cancel-del>Cancelar</button><button type="button" class="rf__texto-botao" data-step-confirm-del="'+o.id+'" data-step="'+s.id+'">Confirmar exclusão</button></li>':'');}).join('')+'</ul>'
         +(!o.archived?'<button type="button" class="rf__texto-botao" data-objetivo-step="'+o.id+'">+ Adicionar etapa</button>':'')+'</div></details></article>';
     }).join('');
     tela.corpo.innerHTML='<section class="rf"><button class="rf__botao" type="button" data-objetivo-novo>+ Criar objetivo</button>'
+      +(formMode==='create'?renderFormulario():'')
       +(archived?'<nav class="rf__filtros"><button type="button" data-objetivo-filter="active" class="'+(visibility==='active'?'rf__filtro--ativo':'')+'">Ativos</button><button type="button" data-objetivo-filter="archived" class="'+(visibility==='archived'?'rf__filtro--ativo':'')+'">Arquivados</button><button type="button" data-objetivo-filter="all" class="'+(visibility==='all'?'rf__filtro--ativo':'')+'">Todos</button></nav>':'')
-      +(cards||'<p class="rf__vazio">'+(visibility==='archived'?'Nenhum objetivo arquivado.':'Nenhum objetivo cadastrado.')+'</p>')
-      +renderFormulario()+(deleteId?'<div class="rf__confirmar"><p>Excluir objetivo?</p><button type="button" class="rf__texto-botao" data-objetivo-cancelar-delete>Cancelar</button><button type="button" class="rf__texto-botao" data-objetivo-confirm-delete>Confirmar exclusão</button></div>':'')+'</section>';
+      +(cards||'<p class="rf__vazio">'+(visibility==='archived'?'Nenhum objetivo arquivado.':'Nenhum objetivo cadastrado.')+'</p>')+'</section>';
     window.CampoData.iniciar(tela.corpo);
   }
   function click(e){
@@ -76,7 +91,9 @@
     const del=e.target.closest('[data-objetivo-delete]');if(del){deleteId=del.dataset.objetivoDelete;render();return;}
     const addStep=e.target.closest('[data-objetivo-step]');if(addStep){formMode='step';recordId=addStep.dataset.objetivoStep;render();return;}
     const editStepButton=e.target.closest('[data-step-edit]');if(editStepButton){formMode='edit-step';recordId=editStepButton.dataset.stepEdit;editStep=editStepButton.dataset.step;render();return;}
-    const removeStep=e.target.closest('[data-step-delete]');if(removeStep){const o=dados().find(function(x){return x.id===removeStep.dataset.stepDelete;});if(o){o.steps=o.steps.filter(function(s){return s.id!==removeStep.dataset.step;});salvarLista(dados());}render();return;}
+    const removeStep=e.target.closest('[data-step-delete]');if(removeStep){deleteStepKey=removeStep.dataset.stepDelete+':'+removeStep.dataset.step;render();return;}
+    if(e.target.closest('[data-step-cancel-del]')){deleteStepKey=null;render();return;}
+    const confStep=e.target.closest('[data-step-confirm-del]');if(confStep){const o=dados().find(function(x){return x.id===confStep.dataset.stepConfirmDel;});if(o){o.steps=o.steps.filter(function(s){return s.id!==confStep.dataset.step;});salvarLista(dados());}deleteStepKey=null;render();return;}
     if(e.target.closest('[data-objetivo-cancelar]')){formMode='';render();return;}
     if(e.target.closest('[data-objetivo-cancelar-delete]')){deleteId=null;render();return;}
     if(e.target.closest('[data-objetivo-confirm-delete]')){salvarLista(dados().filter(function(o){return o.id!==deleteId;}));deleteId=null;render();return;}
