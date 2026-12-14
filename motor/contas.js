@@ -116,6 +116,14 @@
     }, 0);
   }
 
+  function persistirExtrato(contaId, lista) {
+    const conta = porId(contaId);
+    if (conta) conta.extrato = lista;
+    const mapa = lerExtratos();
+    mapa[contaId] = lista;
+    gravarExtratos(mapa);
+  }
+
   function registrarMovimentoInterno(contaId, ev) {
     const conta = porId(contaId);
     if (!conta) return null;
@@ -129,12 +137,20 @@
       valorCents: 0
     }, ev || {});
     lista.push(item);
-    conta.extrato = lista;
-    const mapa = lerExtratos();
-    mapa[contaId] = lista;
-    gravarExtratos(mapa);
+    persistirExtrato(contaId, lista);
     sincronizar();
     return item;
+  }
+
+  function excluirMovimentoExtrato(contaId, movId) {
+    if (!contaId || !movId) return false;
+    const lista = extrato(contaId);
+    const idx = lista.findIndex(function (ev) { return ev && ev.id === movId; });
+    if (idx < 0) return false;
+    lista.splice(idx, 1);
+    persistirExtrato(contaId, lista);
+    sincronizar();
+    return true;
   }
 
   function registrarEconomia(contaId, valorCents, descricao, data, origemId) {
@@ -248,7 +264,8 @@
     registrarMovimentoInterno(contaId, {
       data: dt, sinal: '-', tipo: 'compra_rv',
       descricao: 'Compra ' + qtd + '× ' + ticker,
-      valorCents: totalCents, ticker: ticker, qtd: qtd, precoCents: precoCents
+      valorCents: totalCents, ticker: ticker, qtd: qtd, precoCents: precoCents,
+      refId: ativo && ativo.id ? ativo.id : ''
     });
     return { ok: true, ativo: ativo };
   }
@@ -288,7 +305,8 @@
       data: (registro && registro.dataAplicacao) || hojeISO(),
       sinal: '-', tipo: 'aplicacao_rf',
       descricao: 'Aplicação RF · ' + (registro.nome || registro.tipo || 'Renda Fixa'),
-      valorCents: vCents
+      valorCents: vCents,
+      refId: novo && novo.id ? novo.id : ''
     });
     return { ok: true, item: novo };
   }
@@ -328,7 +346,42 @@
     const lista = renda(contaId, chave);
     const indice = lista.findIndex(function (item) { return item.id === registroId; });
     if (indice < 0) return false;
+    const removido = lista[indice];
     lista.splice(indice, 1);
+
+    const ext = extrato(contaId);
+    let alterouExtrato = false;
+    if (chave === 'rendaFixa') {
+      const idxPorRef = ext.findIndex(function (ev) {
+        return ev && ev.tipo === 'aplicacao_rf' && ev.refId && ev.refId === registroId;
+      });
+      if (idxPorRef >= 0) {
+        ext.splice(idxPorRef, 1);
+        alterouExtrato = true;
+      } else {
+        const descAlvo = 'Aplicação RF · ' + (removido.nome || removido.tipo || 'Renda Fixa');
+        const vCents = Math.round((Number(removido.valorAplicado || removido.valor) || 0) * 100);
+        for (let i = ext.length - 1; i >= 0; i -= 1) {
+          const ev = ext[i];
+          if (ev && ev.tipo === 'aplicacao_rf' && ev.descricao === descAlvo && (!vCents || Number(ev.valorCents) === vCents)) {
+            ext.splice(i, 1);
+            alterouExtrato = true;
+            break;
+          }
+        }
+      }
+    } else if (chave === 'rendaVariavel') {
+      const tk = String(removido && removido.ticker || '').toUpperCase();
+      for (let i = ext.length - 1; i >= 0; i -= 1) {
+        const ev = ext[i];
+        if (!ev || ev.tipo !== 'compra_rv') continue;
+        if ((ev.refId && ev.refId === registroId) || (!ev.refId && tk && String(ev.ticker || '').toUpperCase() === tk)) {
+          ext.splice(i, 1);
+          alterouExtrato = true;
+        }
+      }
+    }
+    if (alterouExtrato) persistirExtrato(contaId, ext);
     sincronizar();
     return true;
   }
@@ -342,6 +395,7 @@
     arquivar: function (id) { return arquivar(id, true); },
     reativar: function (id) { return arquivar(id, false); },
     extrato: extrato,
+    excluirMovimentoExtrato: excluirMovimentoExtrato,
     saldoLivreCents: saldoLivreCents,
     registrarEconomia: registrarEconomia,
     transferir: transferir,

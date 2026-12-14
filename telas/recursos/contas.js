@@ -44,7 +44,22 @@
   }
 
   function parseValor(txt) {
-    const limpo = String(txt || '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+    let limpo = String(txt || '').trim().replace(/[^\d,.-]/g, '');
+    if (!limpo) return 0;
+    const temVirgula = limpo.indexOf(',') >= 0;
+    const temPonto = limpo.indexOf('.') >= 0;
+    if (temVirgula && temPonto) {
+      limpo = limpo.replace(/\./g, '').replace(',', '.');
+    } else if (temVirgula) {
+      limpo = limpo.replace(',', '.');
+    } else if (temPonto) {
+      const partes = limpo.split('.');
+      if (partes.length === 2 && partes[1].length >= 1 && partes[1].length <= 2) {
+        // Ponto usado como separador decimal (ex.: 10.90 ou 1.5)
+      } else {
+        limpo = limpo.replace(/\./g, '');
+      }
+    }
     const n = Number(limpo);
     return Number.isFinite(n) && n > 0 ? n : 0;
   }
@@ -286,9 +301,14 @@
     return '<ul class="lm__lista">' + itens.map(function (ev) {
       const pos = ev.sinal !== '-';
       const cor = pos ? 'var(--positive)' : 'var(--negative)';
+      const id = esc(ev.id || '');
+      const conf = confirmarExcluir === ('ext:' + ev.id);
       return '<li class="lm__item" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--color-border)">'
-        + '<div style="min-width:0"><strong style="display:block;font-size:var(--font-size-sm)">' + esc(ev.descricao || 'Movimentação') + '</strong><span style="font-size:var(--font-size-xs);color:var(--color-text-muted)">' + dataBR(ev.data) + '</span></div>'
-        + '<strong style="color:' + cor + ';white-space:nowrap">' + (pos ? '+' : '−') + ' ' + MOEDA.format((Number(ev.valorCents) || 0) / 100) + '</strong></li>';
+        + '<div style="min-width:0;flex:1"><strong style="display:block;font-size:var(--font-size-sm)">' + esc(ev.descricao || 'Movimentação') + '</strong><span style="font-size:var(--font-size-xs);color:var(--color-text-muted)">' + dataBR(ev.data) + '</span></div>'
+        + '<div style="display:flex;align-items:center;gap:6px">'
+        + '<strong style="color:' + cor + ';white-space:nowrap">' + (pos ? '+' : '−') + ' ' + MOEDA.format((Number(ev.valorCents) || 0) / 100) + '</strong>'
+        + (id ? '<button type="button" class="ct__btn-icone' + (conf ? ' ct__btn-icone--confirmar' : '') + '" data-extrato-excluir="' + id + '" aria-label="' + (conf ? 'Confirmar exclusão do lançamento' : 'Excluir lançamento') + '" title="' + (conf ? 'Confirmar exclusão' : 'Excluir lançamento') + '">' + IC_ACAO.excluir + (conf ? '<span class="ct__confirmar-txt">Confirmar?</span>' : '') + '</button>' : '')
+        + '</div></li>';
     }).join('') + '</ul>';
   }
 
@@ -475,6 +495,18 @@
       return;
     }
 
+    const extExc = e.target.closest('[data-extrato-excluir]');
+    if (extExc) {
+      const id = extExc.dataset.extratoExcluir;
+      pedirConfirmacao('ext:' + id, function () {
+        if (window.MotorContas && typeof window.MotorContas.excluirMovimentoExtrato === 'function') {
+          window.MotorContas.excluirMovimentoExtrato(contaAbertaId, id);
+        }
+        render();
+      });
+      return;
+    }
+
     const novo = e.target.closest('[data-conta-nova]'); if (novo) { abrirFormulario('novo'); return; }
     const editar = e.target.closest('[data-conta-editar]'); if (editar) { abrirFormulario('editar', editar.dataset.contaEditar); return; }
     const arquivar = e.target.closest('[data-conta-arquivar]'); if (arquivar) { if (window.MotorContas) window.MotorContas.arquivar(arquivar.dataset.contaArquivar); render(); return; }
@@ -500,6 +532,20 @@
     if (e.target.closest('[data-conta-form]') && (e.target.name === 'nome' || e.target.name === 'tonalidade')) atualizarPreview();
   }
 
+  function mostrarErroNoForm(form, msg) {
+    erroConta = msg || '';
+    if (!form) { render(); return; }
+    let el = form.querySelector('.ct-erro');
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'ct-erro';
+      const acoes = form.querySelector('.ct__acoes:last-of-type');
+      if (acoes) form.insertBefore(el, acoes);
+      else form.appendChild(el);
+    }
+    el.textContent = erroConta;
+  }
+
   function submit(e) {
     const fTransf = e.target.closest('[data-conta-transf-form]');
     if (fTransf) {
@@ -507,7 +553,7 @@
       const dest = fTransf.elements.destino.value;
       const val = parseValor(fTransf.elements.valor.value);
       const res = window.MotorContas.transferir(contaAbertaId, dest, Math.round(val * 100), hojeISO());
-      if (!res.ok) { erroConta = res.erro; render(); return; }
+      if (!res.ok) { mostrarErroNoForm(fTransf, res.erro); return; }
       acaoConta = ''; erroConta = ''; render(); return;
     }
 
@@ -517,7 +563,7 @@
       const val = parseValor(fResg.elements.valor.value);
       const desc = fResg.elements.descricao ? fResg.elements.descricao.value.trim() : '';
       const res = window.MotorContas.resgatarParaApp(contaAbertaId, Math.round(val * 100), hojeISO(), desc);
-      if (!res.ok) { erroConta = res.erro; render(); return; }
+      if (!res.ok) { mostrarErroNoForm(fResg, res.erro); return; }
       acaoConta = ''; erroConta = ''; render(); return;
     }
 
@@ -528,7 +574,7 @@
       const q = Number(fVenda.elements.quantidade.value);
       const p = parseValor(fVenda.elements.preco.value);
       const res = window.MotorContas.venderAtivo(contaAbertaId, ativoId, q, p, hojeISO());
-      if (!res.ok) { erroConta = res.erro; render(); return; }
+      if (!res.ok) { mostrarErroNoForm(fVenda, res.erro); return; }
       rvVenderId = null; erroConta = ''; render(); return;
     }
 
@@ -555,7 +601,7 @@
         if (window.MotorContas) window.MotorContas.salvarRendaFixa(c.id, item, rfEditId);
       } else if (window.MotorContas && typeof window.MotorContas.aplicarRendaFixa === 'function') {
         const res = window.MotorContas.aplicarRendaFixa(c.id, item);
-        if (!res.ok) { erroConta = res.erro; render(); return; }
+        if (!res.ok) { mostrarErroNoForm(fRf, res.erro); return; }
       }
       rfModo = ''; rfEditId = null; erroConta = ''; render();
       return;
@@ -579,7 +625,7 @@
         const preco = parseValor(fRv.elements.preco && fRv.elements.preco.value);
         const dtCompra = (fRv.elements.dataCompra && fRv.elements.dataCompra.value) || hojeISO();
         const res = window.MotorContas.comprarAtivo(c.id, { ticker: ticker, nome: nome, classe: nomesClasse[classe], quantidade: qtd, preco: preco, data: dtCompra });
-        if (!res.ok) { erroConta = res.erro; render(); return; }
+        if (!res.ok) { mostrarErroNoForm(fRv, res.erro); return; }
       }
       rvModo = ''; rvEditId = null; erroConta = ''; render();
       return;
