@@ -73,7 +73,7 @@ function applyData(l,r,s){
  const nowIso=new Date().toISOString().slice(0,10),ym=nowIso.slice(0,7);
  root.recursos.cartoes=(l.cards||[]).map(c=>({id:c.id,name:c.name,closingDay:c.closingDay,dueDay:c.dueDay,limitCents:c.limitCents,color:c.color||'grafite',tone:0,history:clone(c.history||[]),purchases:(l.purchases||[]).filter(p=>p.cardId===c.id).map(p=>({id:p.id,description:p.description,date:p.date,amountCents:p.amountCents,installments:p.installments||1,installmentMode:p.amountMode==='parcela'?'per-installment':'total',symbol:p.symbol,series:p.series?clone(p.series):undefined,structure:p.structure?clone(p.structure):undefined,allocation:p.allocation?clone(p.allocation):undefined,_v2:clone(p)}))}));
  root.recursos.contas=mapResources(r);
- if(!root.recursos.contas.length&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],_ledger:clone(a)}));
+ if(!root.recursos.contas.length&&!(r[RES[0]]&&Number(r[RES[0]].revision)>0)&&(l.bankAccounts||[]).length)root.recursos.contas=l.bankAccounts.map(a=>({id:a.id,nome:a.name,tipo:'banco',cor:labColor(a.color),tonalidade:50,arquivada:!!a.archived,rendaFixa:[],rendaVariavel:[],extrato:[],_ledger:clone(a)}));
  /* Diários (budgets) */
  const budgets=Array.isArray(l.budgets)?clone(l.budgets):[];
  const mesBudgets=budgets.filter(b=>b&&b.period===ym);

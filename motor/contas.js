@@ -57,16 +57,18 @@
   }
 
   function excluirConta(id) {
-    const lista = colecao();
-    const indice = lista.findIndex(function (conta) { return conta.id === id; });
-    if (indice < 0) return false;
-    lista.splice(indice, 1);
+    if (!porId(id)) return false;
     if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
       window.MotorSync.mutarLedger(function (l) {
         if (Array.isArray(l.bankAccounts)) l.bankAccounts = l.bankAccounts.filter(function (a) { return a && a.id !== id; });
       });
     }
-    sincronizar();
+    const lista = colecao();
+    const indice = lista.findIndex(function (conta) { return conta.id === id; });
+    if (indice >= 0) lista.splice(indice, 1);
+    if (window.MotorSync && typeof window.MotorSync.salvarAgora === 'function') window.MotorSync.salvarAgora();
+    else sincronizar();
+    document.dispatchEvent(new CustomEvent('motor-contas-atualizado'));
     return true;
   }
 
