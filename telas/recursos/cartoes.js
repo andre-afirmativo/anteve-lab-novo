@@ -93,12 +93,11 @@
       const available=r.disponivel===null?'—':moeda.format(Math.max(0,r.disponivel)/100);
       const compras=r.compras.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
       const due=mesRef()+'-'+String(cfg.dueDay).padStart(2,'0');
-      const faturas='<details class="rf__manage"><summary>Faturas do mês · 1</summary><div class="rf__manage-body"><div class="rf__metric-row"><span>Vencimento</span><strong>'+dataBR(due)+'</strong></div><div class="rf__metric-row"><span>Valor da fatura</span><strong>'+moeda.format(r.fatura/100)+'</strong></div></div></details>';
+      const abaCard=abasCartao[c.id]||'compras';
       const purchaseRows=compras.map(function(p){
         const conf=excluirId==='compra:'+p.id;
         return '<li class="lm__item"><div class="lm__linha-wrap">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-valorCompra(p)/100},{clicavel:false})+'</div><button type="button" class="rf__texto-botao" data-compra-excluir="'+esc(p.id)+'" data-compra-cartao-id="'+esc(c.id)+'">'+(conf?'Confirmar?':'Excluir')+'</button></li>';
       }).join('');
-      const purchaseList='<details class="rf__manage"><summary>Compras realizadas no mês · '+compras.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(purchaseRows||'<li class="rf__vazio">Nenhuma compra registrada neste mês.</li>')+'</ul></div></details>';
       let upcoming=[];
       if(window.MODO_DADOS_REAIS&&window.MotorFinanceiroV2&&typeof window.MotorFinanceiroV2.invoiceSchedule==='function'&&window.DADOS_OFICIAIS){
         upcoming=window.MotorFinanceiroV2.invoiceSchedule(window.DADOS_OFICIAIS.cards||[],window.DADOS_OFICIAIS.purchases||[])
@@ -114,16 +113,20 @@
         });
       }
       upcoming.sort(function(a,b){return a.date.localeCompare(b.date);});
-      const futureList='<details class="rf__manage"><summary>Próximas faturas · '+upcoming.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(upcoming.map(function(p){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-p.amountCents/100},{clicavel:false})+'</li>';}).join('')||'<li class="rf__vazio">Nenhuma fatura futura registrada.</li>')+'</ul></div></details>';
+      const corpoAba=abaCard==='futuras'
+        ?'<ul class="lm__lista">'+(upcoming.map(function(p){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:p.id,nome:p.description,data:p.date,tipo:'saida',tipoLancamento:'cartao',valor:-p.amountCents/100},{clicavel:false})+'</li>';}).join('')||'<li class="rf__vazio">Nenhuma fatura futura registrada.</li>')+'</ul>'
+        :'<ul class="lm__lista">'+(purchaseRows||'<li class="rf__vazio">Nenhuma compra registrada neste mês.</li>')+'</ul>';
       const inlineForm=cartaoAtual===c.id?(formulario==='editar'?formCartao(c):formulario==='compra'?formCompra(c):''):'';
       return '<article class="rf__cartao rf__cartao--'+tone+'"><div class="rf__cartao-topo"><strong>'+esc(c.name)+'</strong>'+CHIP_SVG+'</div>'
         +'<div class="rf__cartao-dias"><div><small>Fechamento</small><strong>Dia '+cfg.closingDay+'</strong></div><div class="rf__cartao-dir"><small>Vencimento</small><strong>Dia '+cfg.dueDay+'</strong></div></div>'
         +'<div class="rf__cartao-metricas"><div><small>Fatura do mês</small><strong>'+moeda.format(r.fatura/100)+'</strong></div><div class="rf__cartao-dir"><small>Limite disponível</small><strong class="'+dispClasse+'">'+available+'</strong></div></div>'
         +(c.limitCents===undefined?'<p class="rf__nota">Limite não informado.</p>':'<div class="rf__progresso"><div class="rf__trilho"><span style="width:'+r.percentual.toFixed(1)+'%"></span></div><div class="rf__cartao-limites"><span>Total: '+moeda.format(c.limitCents/100)+'</span><span>Utilizado: '+moeda.format(r.usada/100)+'</span></div>'+(excedido>0?'<p class="rf__cartao-excedido">Limite estimado excedido em <strong>'+moeda.format(excedido/100)+'</strong>.</p>':'')+'</div>')
-        +'<div class="ct__barra-icones"><button type="button" class="ct__btn-icone" data-cartao-editar="'+c.id+'" aria-label="Editar cartão" title="Editar cartão">'+IC_CARTAO.editar+'</button><button type="button" class="ct__btn-icone'+(excluirId===c.id?' ct__btn-icone--confirmar':'')+'" data-cartao-excluir="'+c.id+'" aria-label="'+(excluirId===c.id?'Toque novamente para confirmar exclusão':'Excluir cartão')+'" title="'+(excluirId===c.id?'Confirmar exclusão':'Excluir cartão')+'">'+IC_CARTAO.excluir+(excluirId===c.id?'<span class="ct__confirmar-txt">Confirmar?</span>':'')+'</button></div>'
+        +'<div class="ct__barra-icones"><button type="button" class="rf__texto-botao" style="margin-right:auto" data-cartao-compra="'+c.id+'">+ Registrar compra</button><button type="button" class="ct__btn-icone" data-cartao-editar="'+c.id+'" aria-label="Editar cartão" title="Editar cartão">'+IC_CARTAO.editar+'</button><button type="button" class="ct__btn-icone'+(excluirId===c.id?' ct__btn-icone--confirmar':'')+'" data-cartao-excluir="'+c.id+'" aria-label="'+(excluirId===c.id?'Toque novamente para confirmar exclusão':'Excluir cartão')+'" title="'+(excluirId===c.id?'Confirmar exclusão':'Excluir cartão')+'">'+IC_CARTAO.excluir+(excluirId===c.id?'<span class="ct__confirmar-txt">Confirmar?</span>':'')+'</button></div>'
         +inlineForm
-        +'<details class="rf__manage"><summary>Registrar compra</summary><div class="rf__manage-body"><button type="button" class="rf__texto-botao" data-cartao-compra="'+c.id+'">Registrar compra</button></div></details>'
-        +faturas+purchaseList+futureList+'</article>';
+        +'<div class="ct-det__abas" role="tablist" style="margin-top:8px">'
+        +'<button type="button" class="ct-det__aba'+(abaCard==='compras'?' ct-det__aba--ativa':'')+'" data-cartao-aba="compras" data-cartao-aba-id="'+c.id+'">Compras · '+compras.length+'</button>'
+        +'<button type="button" class="ct-det__aba'+(abaCard==='futuras'?' ct-det__aba--ativa':'')+'" data-cartao-aba="futuras" data-cartao-aba-id="'+c.id+'">Próximas · '+upcoming.length+'</button>'
+        +'</div>'+corpoAba+'</article>';
     }).join('');
     tela.corpo.innerHTML='<section class="rf"><button class="rf__botao" type="button" data-cartao-novo>Cadastrar cartão</button>'
       +(formulario==='novo'?formCartao(null):'')
@@ -186,7 +189,9 @@
       formulario='';cartaoAtual=null;render();
     }
   }
+  const abasCartao={};
   function click(e){
+    const aba=e.target.closest('[data-cartao-aba]');if(aba){abasCartao[aba.dataset.cartaoAbaId]=aba.dataset.cartaoAba;render();return;}
     const t=e.target.closest('[data-cartao-novo]');if(t){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='novo';cartaoAtual=null;render();return;}
     const ed=e.target.closest('[data-cartao-editar]');if(ed){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='editar';cartaoAtual=ed.dataset.cartaoEditar;render();return;}
     const pu=e.target.closest('[data-cartao-compra]');if(pu){e.preventDefault();clearTimeout(confirmarTimer);excluirId=null;formulario='compra';cartaoAtual=pu.dataset.cartaoCompra;render();return;}

@@ -50,11 +50,17 @@
       +'</section>'
       +'<button class="rf__botao" type="button" data-diario-novo>Adicionar Diários</button>'
       +(formulario||editBudget?'<form class="rf__form" data-diario-form><label>Tipo<select name="modo"><option value="gasto" '+(!editBudget?'selected':'')+'>Gasto diário</option><option value="orcamento" '+(editBudget?'selected':'')+'>Orçamento mensal (Diários)</option></select></label><label>Descrição<input type="text" name="nome" maxlength="80" required value="'+esc(editBudget?editBudget.description||editBudget.name||'':'')+'" placeholder="Ex.: Alimentação ou Almoço"></label><label>Valor (R$)<input type="number" inputmode="decimal" name="valor" min="0.01" step="0.01" required value="'+(editBudget?((Number(editBudget.amountCents)||0)/100).toFixed(2):'')+'"></label>'+window.CampoData.html('data','Data',editBudget?(editBudget.period+'-01'):iso)+'<div class="rf__acoes-form"><button type="button" class="rf__botao rf__botao--secundario" data-diario-cancelar>Cancelar</button><button type="submit" class="rf__botao">'+(editBudget?'Salvar orçamento':'Salvar')+'</button></div></form>':'')
-      +'<h3 class="rf__titulo-secao">Diários cadastrados</h3>'
-      +(budgetsHtml?'<ul class="rf__lista">'+budgetsHtml+'</ul>':'<p class="rf__vazio">Nenhum orçamento de Diários cadastrado para '+esc(nomeMes(ym))+'.</p>')
-      +'<h3 class="rf__titulo-secao">Lançamentos de Diários · '+esc(nomeMes(ym))+'</h3><ul class="lm__lista">'+(rows||'<li class="rf__vazio">Nenhum gasto diário neste mês.</li>')+'</ul></section>';
+      +'<div class="ct-det__abas" role="tablist">'
+      +'<button type="button" class="ct-det__aba'+(abaDiarios==='orcamentos'?' ct-det__aba--ativa':'')+'" data-diario-aba="orcamentos">Orçamentos · '+budgetsMes.length+'</button>'
+      +'<button type="button" class="ct-det__aba'+(abaDiarios==='lancamentos'?' ct-det__aba--ativa':'')+'" data-diario-aba="lancamentos">Lançamentos · '+movs.length+'</button>'
+      +'</div>'
+      +(abaDiarios==='orcamentos'
+        ?(budgetsHtml?'<ul class="rf__lista">'+budgetsHtml+'</ul>':'<p class="rf__vazio">Nenhum orçamento de Diários cadastrado para '+esc(nomeMes(ym))+'.</p>')
+        :'<ul class="lm__lista">'+(rows||'<li class="rf__vazio">Nenhum gasto diário neste mês.</li>')+'</ul>')
+      +'</section>';
     window.CampoData.iniciar(tela.corpo);
   }
+  let abaDiarios='lancamentos';
   function submit(e){
     const f=e.target.closest('[data-diario-form]');if(!f)return;
     e.preventDefault();
@@ -84,6 +90,7 @@
     document.dispatchEvent(new CustomEvent('movimentacoes-atualizadas',{detail:{data:data}}));
   }
   function clicar(e){
+    const aba=e.target.closest('[data-diario-aba]');if(aba){abaDiarios=aba.dataset.diarioAba;render();return;}
     const b=e.target.closest('[data-diario-novo]');if(b){editBudgetId=null;delBudgetId=null;formulario=!formulario;render();return;}
     if(e.target.closest('[data-diario-cancelar]')){formulario=false;editBudgetId=null;delBudgetId=null;render();return;}
     const ed=e.target.closest('[data-budget-edit]');if(ed){editBudgetId=ed.dataset.budgetEdit;delBudgetId=null;formulario=true;render();return;}

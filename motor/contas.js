@@ -87,8 +87,25 @@
     return conta[chave];
   }
 
+  function chaveExtrato() {
+    const u = window.MotorSync && typeof window.MotorSync.obterSessao === 'function' ? window.MotorSync.obterSessao() : null;
+    return 'anteve-contas-extrato-v1:' + (u && u.uid ? u.uid : 'local');
+  }
+  function lerExtratos() {
+    try { return JSON.parse(window.localStorage.getItem(chaveExtrato()) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function gravarExtratos(mapa) {
+    try { window.localStorage.setItem(chaveExtrato(), JSON.stringify(mapa || {})); } catch (_) {}
+  }
+
   function extrato(contaId) {
-    return renda(contaId, 'extrato');
+    const conta = porId(contaId);
+    if (!conta) return [];
+    const mapa = lerExtratos();
+    if (!Array.isArray(conta.extrato) || (!conta.extrato.length && Array.isArray(mapa[contaId]) && mapa[contaId].length)) {
+      conta.extrato = Array.isArray(mapa[contaId]) ? mapa[contaId].slice() : [];
+    }
+    return conta.extrato;
   }
 
   function saldoLivreCents(contaId) {
@@ -102,7 +119,7 @@
   function registrarMovimentoInterno(contaId, ev) {
     const conta = porId(contaId);
     if (!conta) return null;
-    if (!Array.isArray(conta.extrato)) conta.extrato = [];
+    const lista = extrato(contaId);
     const item = Object.assign({
       id: 'ext-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       data: hojeISO(),
@@ -111,7 +128,11 @@
       descricao: '',
       valorCents: 0
     }, ev || {});
-    conta.extrato.push(item);
+    lista.push(item);
+    conta.extrato = lista;
+    const mapa = lerExtratos();
+    mapa[contaId] = lista;
+    gravarExtratos(mapa);
     sincronizar();
     return item;
   }

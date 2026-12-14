@@ -45,6 +45,7 @@
   function removeEntradaConversion(id){
     (window.DADOS_FICTICIOS.meses||[]).forEach(function(m){m.movimentacoes=(m.movimentacoes||[]).filter(function(x){return x.cashbackConversionId!==id;});});
   }
+  let abaAtiva='registros';
   function render(){
     if(!tela)return;
     const d=dados(),entries=d.registros.filter(function(x){return x.date.slice(0,7)===mes();});
@@ -53,21 +54,31 @@
     const registros=entries.filter(function(x){return !originFilter||x.origin===originFilter;}).sort(function(a,b){return b.date.localeCompare(a.date);});
     const history=registros.map(function(x){return '<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:x.origin,data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+'<div class="rf__item-actions"><span class="rf__nota">'+(disponivel(x.origin)===x.amountCents?'Disponível':'Já convertido')+'</span>'+(podeEditar(x)?'<button type="button" class="rf__texto-botao" data-cashback-edit="'+x.id+'">Editar</button><button type="button" class="rf__texto-botao" data-cashback-delete="'+x.id+'">Excluir</button>':'')+'</div></li>';}).join('');
     const conversionRows=conversions.map(function(x){return'<li class="lm__item">'+window.LinhaMovimentacao.render({id:x.id,nome:'Conversão · '+(x.origin||'Todas as origens'),data:x.date,tipo:'entrada',tipoLancamento:'entrada',valor:x.amountCents/100},{clicavel:false})+(x.reversedAt?'<small class="rf__nota">Estornada</small>':'<button type="button" class="rf__texto-botao" data-cashback-reverter="'+x.id+'">Reverter</button>')+'</li>';}).join('');
+    let corpoAba='';
+    if(abaAtiva==='conversoes'){
+      corpoAba='<ul class="lm__lista">'+(conversionRows||'<li class="rf__vazio">Nenhuma conversão neste mês.</li>')+'</ul>';
+    }else if(abaAtiva==='origens'){
+      corpoAba='<ul class="rf__lista">'+(origins.map(function(o){return'<li><span>'+esc(o)+'</span><b>'+moeda.format(disponivel(o)/100)+'</b></li>';}).join('')||'<li class="rf__vazio">Nenhuma origem registrada.</li>')+'</ul>';
+    }else{
+      corpoAba=(origins.length>1?'<label class="rf__filtro-origem">Filtrar origem<select data-cashback-filter><option value="">Todas as origens</option>'+origins.map(function(x){return'<option value="'+esc(x)+'" '+(originFilter===x?'selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>':'')
+        +'<ul class="lm__lista">'+(history||'<li class="rf__vazio">Nenhum registro de cashback neste mês.</li>')+'</ul>';
+    }
     tela.corpo.innerHTML='<section class="rf"><div class="rf__destaque"><span>Saldo acumulado</span><strong>'+moeda.format(balance/100)+'</strong></div>'
       +'<div class="rf__resumo rf__resumo--duplo"><div><span>Registrado no mês</span><strong>'+moeda.format(total(entries)/100)+'</strong></div><div><span>Convertido no mês</span><strong>'+moeda.format(total(conversions.filter(function(x){return !x.reversedAt;}))/100)+'</strong></div></div>'
       +'<div class="rf__acoes-duplas"><button type="button" class="rf__botao" data-cashback-acao="register">+ Registrar</button><button type="button" class="rf__botao rf__botao--secundario" data-cashback-acao="convert" '+(balance<=0?'disabled':'')+'>↗ Converter</button></div>'
-      +'<details class="rf__manage"><summary>Registros de cashback · '+entries.length+'</summary><div class="rf__manage-body">'
-      +(origins.length>1?'<label class="rf__filtro-origem">Filtrar origem<select data-cashback-filter><option value="">Todas as origens</option>'+origins.map(function(x){return'<option value="'+esc(x)+'" '+(originFilter===x?'selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>':'')
-      +'<ul class="lm__lista">'+(history||'<li class="rf__vazio">Nenhum registro de cashback neste mês.</li>')+'</ul></div></details>'
-      +'<details class="rf__manage"><summary>Conversões em entrada · '+conversions.length+'</summary><div class="rf__manage-body"><ul class="lm__lista">'+(conversionRows||'<li class="rf__vazio">Nenhuma conversão neste mês.</li>')+'</ul></div></details>'
-      +'<details class="rf__manage"><summary>Saldo por origem · '+origins.length+'</summary><div class="rf__manage-body"><ul class="rf__lista">'+origins.map(function(o){return'<li><span>'+esc(o)+'</span><b>'+moeda.format(disponivel(o)/100)+'</b></li>';}).join('')+'</ul></div></details>'
       +(form()?form():'')
       +(deleteId?'<div class="rf__confirmar"><p>Excluir este registro de cashback?</p><button type="button" class="rf__texto-botao" data-cashback-cancelar-delete>Cancelar</button><button type="button" class="rf__texto-botao" data-cashback-confirm-delete>Confirmar exclusão</button></div>':'')
       +(reversalId?'<div class="rf__confirmar"><p>Reverter esta conversão?</p><button type="button" class="rf__texto-botao" data-cashback-cancelar-reversao>Cancelar</button><button type="button" class="rf__texto-botao" data-cashback-confirm-reversao>Reverter</button></div>':'')
+      +'<div class="ct-det__abas" role="tablist">'
+      +'<button type="button" class="ct-det__aba'+(abaAtiva==='registros'?' ct-det__aba--ativa':'')+'" data-cashback-aba="registros">Registros · '+entries.length+'</button>'
+      +'<button type="button" class="ct-det__aba'+(abaAtiva==='conversoes'?' ct-det__aba--ativa':'')+'" data-cashback-aba="conversoes">Conversões · '+conversions.length+'</button>'
+      +'<button type="button" class="ct-det__aba'+(abaAtiva==='origens'?' ct-det__aba--ativa':'')+'" data-cashback-aba="origens">Origens · '+origins.length+'</button>'
+      +'</div>'+corpoAba
       +'</section>';
     window.CampoData.iniciar(tela.corpo);
   }
   function click(e){
+    const aba=e.target.closest('[data-cashback-aba]');if(aba){abaAtiva=aba.dataset.cashbackAba;render();return;}
     const a=e.target.closest('[data-cashback-acao]');if(a){formMode=a.dataset.cashbackAcao;editingId=null;render();return;}
     const edit=e.target.closest('[data-cashback-edit]');if(edit){const row=dados().registros.find(function(x){return x.id===edit.dataset.cashbackEdit;});if(podeEditar(row)){editingId=row.id;formMode='edit';render();}return;}
     const del=e.target.closest('[data-cashback-delete]');if(del){deleteId=del.dataset.cashbackDelete;render();return;}
