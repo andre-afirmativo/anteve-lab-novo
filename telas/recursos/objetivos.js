@@ -19,10 +19,47 @@
   function salvarLista(lista){
     window.DADOS_FICTICIOS.recursos.objetivos=lista;
     if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.salvarNota==='function'){
-      window.MotorSync.salvarNota('objectives-history-v1',lista);
-      const steps=[];
-      lista.forEach(function(o){(o.steps||[]).forEach(function(s){steps.push(Object.assign({objectiveId:o.id},s));});});
-      window.MotorSync.salvarNota('objective-steps-v1',steps);
+      const nowIso=new Date().toISOString();
+      const limpos=lista.map(function(o){
+        const id=String(o.id||'obj-'+Date.now()).replace(/[^a-zA-Z0-9-]/g,'-');
+        const idOk=id.length>=8?id:('obj-0000-'+id);
+        o.id=idOk;
+        const start=/^\d{4}-\d{2}-\d{2}$/.test(String(o.start||''))?o.start:hoje();
+        const endRaw=/^\d{4}-\d{2}-\d{2}$/.test(String(o.end||''))?o.end:start;
+        const end=endRaw>=start?endRaw:start;
+        const item={
+          id:idOk,
+          name:String(o.name||o.nome||'Objetivo').trim().slice(0,100)||'Objetivo',
+          start:start,
+          end:end,
+          amountCents:Math.max(1,Math.round(Number(o.amountCents)||0)),
+          savedCents:Math.max(0,Math.round(Number(o.savedCents)||0)),
+          archived:!!o.archived
+        };
+        if(o.history&&typeof o.history==='object')item.history=o.history;
+        return item;
+      });
+      window.MotorSync.salvarNota('objectives-history-v1',limpos);
+      const stepGroups=lista.filter(function(o){return Array.isArray(o.steps)&&o.steps.length;}).map(function(o){
+        return {
+          objectiveId:o.id,
+          updatedAt:nowIso,
+          steps:(o.steps||[]).slice(0,50).map(function(s,idx){
+            const sid=String(s.id||'step-'+Date.now()+'-'+idx).replace(/[^a-zA-Z0-9-]/g,'-');
+            const sidOk=sid.length>=8?sid:('step-000-'+sid);
+            s.id=sidOk;
+            if(!s.createdAt)s.createdAt=nowIso;
+            return {
+              id:sidOk,
+              label:String(s.label||'Etapa').trim().slice(0,120)||'Etapa',
+              done:!!s.done,
+              createdAt:s.createdAt,
+              completedAt:s.done?(s.completedAt||nowIso):null
+            };
+          })
+        };
+      });
+      window.MotorSync.salvarNota('objective-steps-v1',stepGroups);
     }
   }
   function addStep(obj,step){obj.steps=obj.steps||[];obj.steps.push(step);}

@@ -18,7 +18,7 @@
     const r=window.DADOS_FICTICIOS||(window.DADOS_FICTICIOS={});r.recursos=r.recursos||{};
     if(!Array.isArray(r.recursos.desafios))r.recursos.desafios=[];
     r.recursos.desafios=r.recursos.desafios.map(function(g){
-      if(Array.isArray(g.slots))return g;
+      if(Array.isArray(g.slots))return hidratarDesafio(g);
       const count=Math.max(1,Number(g.total)||7),saved=Math.max(0,Number(g.progresso)||0);
       const target= g.nome==='52 semanas'?520000:14000,slots=makeSlots(target,count,'equal');
       slots.forEach(function(s,i){if(i<saved){s.savedCents=s.targetCents;s.status='done';}});
@@ -37,9 +37,67 @@
     }
     return r.recursos.desafios;
   }
+  function hidratarDesafio(g){
+    if(!Array.isArray(g.slots))return g;
+    const voids=new Set((g.events||[]).filter(function(e){return e&&e.kind==='void'&&e.ref;}).map(function(e){return e.ref;}));
+    g.slots.forEach(function(s){
+      if(s.savedCents===undefined){
+        const saved=(g.events||[]).filter(function(e){return e&&e.kind==='add'&&e.slotId===s.id&&!voids.has(e.id);}).reduce(function(a,e){return a+(Number(e.amountCents)||0);},0);
+        s.savedCents=saved;
+      }
+      if(!s.status){
+        const last=(g.events||[]).slice().reverse().find(function(e){return e&&e.slotId===s.id&&(e.kind==='missed'||e.kind==='pending');});
+        s.status=s.savedCents>=s.targetCents?'done':s.savedCents>0?'partial':(last&&last.kind==='missed'?'missed':'pending');
+      }
+    });
+    return g;
+  }
   function salvarLista(lista){
     window.DADOS_FICTICIOS.recursos.desafios=lista;
-    if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.salvarNota==='function')window.MotorSync.salvarNota('juntar-v1',lista);
+    if(window.MODO_DADOS_REAIS&&window.MotorSync&&typeof window.MotorSync.salvarNota==='function'){
+      const nowIso=new Date().toISOString();
+      const limpos=lista.map(function(g,gi){
+        const gid=String(g.id||'goal-'+Date.now()+'-'+gi).replace(/[^a-zA-Z0-9-]/g,'-');
+        const gidOk=gid.length>=8?gid:('goal-000-'+gid);
+        g.id=gidOk;
+        const start=/^\d{4}-\d{2}-\d{2}$/.test(String(g.start||''))?g.start:hoje();
+        const endRaw=/^\d{4}-\d{2}-\d{2}$/.test(String(g.end||''))?g.end:start;
+        const end=endRaw>=start?endRaw:start;
+        const rawSlots=(Array.isArray(g.slots)&&g.slots.length)?g.slots:[{id:'slot-'+Date.now()+'-0',targetCents:Math.max(1,Math.round(Number(g.targetCents)||100)),savedCents:0,status:'pending'}];
+        const slots=rawSlots.map(function(s,si){
+          const sid=String(s.id||'slot-'+Date.now()+'-'+si).replace(/[^a-zA-Z0-9-]/g,'-');
+          const sidOk=sid.length>=8?sid:('slot-000-'+sid);
+          s.id=sidOk;
+          return {id:sidOk,targetCents:Math.max(1,Math.round(Number(s.targetCents)||1))};
+        });
+        const targetSum=slots.reduce(function(a,s){return a+s.targetCents;},0);
+        const events=[];
+        rawSlots.forEach(function(s,si){
+          const saved=Math.max(0,Math.round(Number(s.savedCents)||0));
+          if(saved>0){
+            events.push({id:'evt-add-'+gidOk.slice(-8)+'-'+si,kind:'add',slotId:s.id,amountCents:saved,ref:null,at:nowIso});
+          }else if(s.status==='missed'){
+            events.push({id:'evt-mis-'+gidOk.slice(-8)+'-'+si,kind:'missed',slotId:s.id,amountCents:0,ref:null,at:nowIso});
+          }
+        });
+        return {
+          id:gidOk,
+          name:String(g.name||'Desafio').trim().slice(0,100)||'Desafio',
+          start:start,
+          end:end,
+          unit:['days','weeks','months','date'].indexOf(g.unit)>=0?g.unit:'date',
+          distribution:['equal','increasing','custom'].indexOf(g.distribution)>=0?g.distribution:'equal',
+          targetCents:targetSum,
+          createdAt:g.createdAt||nowIso,
+          closedAt:g.closedAt||null,
+          celebratedAt:g.celebratedAt||null,
+          deleted:false,
+          slots:slots,
+          events:events
+        };
+      });
+      window.MotorSync.salvarNota('juntar-v1',limpos);
+    }
   }
   function total(g){return g.slots.reduce(function(s,x){return s+x.savedCents;},0);}
   function status(g){

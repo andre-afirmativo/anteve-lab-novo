@@ -99,7 +99,7 @@ function applyData(l,r,s){
  /* Desafios, Objetivos e Lista de compras (/api/v49/notes) */
  root.recursos.desafios=clone((r['juntar-v1']&&r['juntar-v1'].items)||[]);
  const objSteps=(r['objective-steps-v1']&&r['objective-steps-v1'].items)||[];
- root.recursos.objetivos=clone((r['objectives-history-v1']&&r['objectives-history-v1'].items)||[]).map(o=>Object.assign({},o,{steps:Array.isArray(o.steps)?o.steps:objSteps.filter(st=>st&&st.objectiveId===o.id)}));
+ root.recursos.objetivos=clone((r['objectives-history-v1']&&r['objectives-history-v1'].items)||[]).map(o=>{const grp=objSteps.find(st=>st&&st.objectiveId===o.id&&Array.isArray(st.steps));return Object.assign({},o,{advances:Array.isArray(o.advances)?o.advances:[],steps:Array.isArray(o.steps)?o.steps:(grp?clone(grp.steps):objSteps.filter(st=>st&&st.objectiveId===o.id&&!Array.isArray(st.steps)))});});
  root.recursos.listaCompras=clone((r['shopping-list-v1']&&r['shopping-list-v1'].items)||[]);
  /* Lixeira e Atividades */
  root.lixeira=Array.isArray(l.trash)?clone(l.trash):[];
