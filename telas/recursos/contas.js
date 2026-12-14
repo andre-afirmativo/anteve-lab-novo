@@ -259,7 +259,8 @@
     }, 0);
     const valorAtual = lista.reduce(function (s, x) {
       const q = Number(x.quantidade) || 0, pm = (Number(x.precoMedioCents) || 0) / 100;
-      return s + (Number(x.valorAtual) || (q * pm));
+      const cot = Number(x.cotacaoAtual) || 0;
+      return s + (cot > 0 && q > 0 ? (q * cot) : (Number(x.valorAtual) || (q * pm)));
     }, 0);
     const resultadoAberto = valorAtual - valorInvestido;
 
