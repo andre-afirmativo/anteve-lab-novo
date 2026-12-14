@@ -61,6 +61,11 @@
     const indice = lista.findIndex(function (conta) { return conta.id === id; });
     if (indice < 0) return false;
     lista.splice(indice, 1);
+    if (window.MODO_DADOS_REAIS && window.MotorSync && typeof window.MotorSync.mutarLedger === 'function') {
+      window.MotorSync.mutarLedger(function (l) {
+        if (Array.isArray(l.bankAccounts)) l.bankAccounts = l.bankAccounts.filter(function (a) { return a && a.id !== id; });
+      });
+    }
     sincronizar();
     return true;
   }
